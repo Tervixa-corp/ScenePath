@@ -83,7 +83,7 @@ jobs:
           set +e
           cargo test --locked -p filmcraft-cli --test it workflows::phone_vfr_clip_extract_gain_title_to_h264_mp4 -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/media-audit.log"
           status=${PIPESTATUS[0]}
-          python3 -c 'import os, pathlib; t=pathlib.Path(os.environ["RUNNER_TEMP"],"media-audit.log").read_text(errors="replace"); lines=[l for l in t.splitlines() if "MEDIA_DIAG" in l or "expected source frame" in l or l.startswith("test result:")]; message="\n".join(lines) or "No diagnostic summary: inspect the full log"; print("::notice title=Media diagnostics::" + message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+          python3 -c 'import os, pathlib; t=pathlib.Path(os.environ["RUNNER_TEMP"],"media-audit.log").read_text(errors="replace"); lines=[l for l in t.splitlines() if "MEDIA_DIAG" in l or "expected source frame" in l or l.startswith("test result:")]; message="\n".join(lines); message += "\nLog tail:\n" + t[-1600:] if "test result: FAILED" in t else ""; print("::notice title=Media diagnostics::" + (message or "No diagnostic summary").replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
           exit "$status"
       - name: Save generated test media and log
         if: always()
@@ -113,7 +113,12 @@ jobs:
           sudo apt-get update && sudo apt-get install -y ffmpeg
           gh run download "$AUDIT_RUN_ID" --name phone-media-diagnostics --dir "$RUNNER_TEMP/media-inspect"
           find "$RUNNER_TEMP/media-inspect" -type f -print
-          python3 scripts/analyze_phone_diagnostics.py "$RUNNER_TEMP/media-inspect/media-diagnostics"
+          python3 -c 'import os, pathlib; files=list(pathlib.Path(os.environ["RUNNER_TEMP"],"media-inspect").rglob("media-audit.log")); t=files[0].read_text(errors="replace")[-3500:] if files else "No saved log found"; print("::notice title=Phone media log tail::" + t.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+          if [ -f "$RUNNER_TEMP/media-inspect/media-diagnostics/phone-source.mp4" ]; then
+            python3 scripts/analyze_phone_diagnostics.py "$RUNNER_TEMP/media-inspect/media-diagnostics"
+          else
+            echo "No generated source/export retained: the test failed before export."
+          fi
 
   windows:
     if: github.event_name != 'workflow_dispatch' || inputs.scope == 'native'
