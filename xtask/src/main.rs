@@ -74,6 +74,9 @@ const LAYERS: &[(&str, u8)] = &[
     ("automation", 5),
     ("scenepath", 6),
     ("scenepath-cli", 6),
+    ("filmcraft", 6),
+    ("cli", 6),
+    ("web", 6),
 ];
 
 /// L0 crates that are not codecs/containers (no `bitstream`-only restriction).
@@ -92,6 +95,7 @@ const SAME_LAYER: &[(&str, &str)] = &[
     ("scopes", "gpu"),
     ("gpu", "render"),
     ("scenepath-cli", "scenepath"),
+    ("cli", "filmcraft"),
     ("tts", "tts-text"),
 ];
 
