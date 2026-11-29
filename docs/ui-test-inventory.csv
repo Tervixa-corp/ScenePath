@@ -116,11 +116,11 @@ escape_drag_ui::escape_keeps_delayed_guide_releases_from_adding_moving_or_removi
 escape_drag_ui::escape_cancels_dragging_an_effect_onto_a_clip,crates/ui-egui/tests/it/escape_drag_ui.rs:245,no,not recorded in this static snapshot
 essential_sound_ui::essential_sound_panel_by_id_and_by_drag,crates/ui-egui/tests/it/essential_sound_ui.rs:40,no,not recorded in this static snapshot
 export_menu_ui::file_export_entries_ask_for_the_destination,crates/ui-egui/tests/it/export_menu_ui.rs:67,no,not recorded in this static snapshot
-export_menu_ui::cancelling_the_save_panel_writes_nothing_and_reports_no_error,crates/ui-egui/tests/it/export_menu_ui.rs:87,no,not recorded in this static snapshot
-export_menu_ui::media_from_the_menu_opens_the_export_mode,crates/ui-egui/tests/it/export_menu_ui.rs:98,no,not recorded in this static snapshot
-export_menu_ui::file_export_entries_need_an_open_sequence,crates/ui-egui/tests/it/export_menu_ui.rs:111,no,not recorded in this static snapshot
-export_menu_ui::marker_csv_menu_exports_sequence_review_notes,crates/ui-egui/tests/it/export_menu_ui.rs:120,no,not recorded in this static snapshot
-export_menu_ui::marker_csv_save_cancel_and_disabled_menu_leave_the_session_alone,crates/ui-egui/tests/it/export_menu_ui.rs:162,no,not recorded in this static snapshot
+export_menu_ui::cancelling_the_save_panel_writes_nothing_and_reports_no_error,crates/ui-egui/tests/it/export_menu_ui.rs:92,no,not recorded in this static snapshot
+export_menu_ui::media_from_the_menu_opens_the_export_mode,crates/ui-egui/tests/it/export_menu_ui.rs:103,no,not recorded in this static snapshot
+export_menu_ui::file_export_entries_need_an_open_sequence,crates/ui-egui/tests/it/export_menu_ui.rs:116,no,not recorded in this static snapshot
+export_menu_ui::marker_csv_menu_exports_sequence_review_notes,crates/ui-egui/tests/it/export_menu_ui.rs:125,no,not recorded in this static snapshot
+export_menu_ui::marker_csv_save_cancel_and_disabled_menu_leave_the_session_alone,crates/ui-egui/tests/it/export_menu_ui.rs:167,no,not recorded in this static snapshot
 export_ui::single_frame_in_out_warning_updates_with_range_and_marks,crates/ui-egui/tests/it/export_ui.rs:56,no,not recorded in this static snapshot
 export_ui::export_mode_settings_and_summary,crates/ui-egui/tests/it/export_ui.rs:80,no,not recorded in this static snapshot
 export_ui::gif_export_exposes_binary_alpha_option,crates/ui-egui/tests/it/export_ui.rs:134,no,not recorded in this static snapshot

@@ -60,7 +60,7 @@ const SAVED: [(&str, &str); 6] = [
     ("file.exportFcpxml", "fcpxml"),
     ("file.exportOtio", "otio"),
     ("file.exportAle", "ale"),
-    ("file.exportSelectionProject", "fcproj"),
+    ("file.exportSelectionProject", "spproj"),
 ];
 
 #[test]
@@ -79,6 +79,11 @@ fn file_export_entries_ask_for_the_destination() {
         assert!(suggested.ends_with(&format!(".{ext}")) && suggested.len() > ext.len() + 1, "{id}: {suggested}");
         let written = dir.join(&suggested);
         assert!(written.metadata().is_ok_and(|m| m.len() > 0), "{id} wrote nothing at {} ({r})", written.display());
+        if id == "file.exportSelectionProject" {
+            let mut reopened = Session::default();
+            reopened.execute("file.open", json!({"path": written.to_string_lossy()})).expect("exported ScenePath project must reopen");
+            assert!(reopened.project.items.values().any(|item| item.name.ends_with(".mp4")), "the selected clip must be in the exported project");
+        }
     }
     assert_eq!(asked.lock().unwrap().len(), SAVED.len());
 }
