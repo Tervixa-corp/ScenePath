@@ -1,4 +1,4 @@
-asset:        graphic_rich_text.png
+asset:        crates/golden/goldens/graphic_rich_text.png
 title:        Per-character text styles and a box pinned around the text
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

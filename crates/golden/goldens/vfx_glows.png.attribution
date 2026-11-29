@@ -1,4 +1,4 @@
-asset:        vfx_glows.png
+asset:        crates/golden/goldens/vfx_glows.png
 title:        Wonder Glow and Glint
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

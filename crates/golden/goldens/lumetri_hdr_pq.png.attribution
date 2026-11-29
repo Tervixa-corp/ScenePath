@@ -1,4 +1,4 @@
-asset:        lumetri_hdr_pq.png
+asset:        crates/golden/goldens/lumetri_hdr_pq.png
 title:        Color Grading in a Rec. 2100 PQ sequence (HDR White, HDR Specular), tone mapped
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

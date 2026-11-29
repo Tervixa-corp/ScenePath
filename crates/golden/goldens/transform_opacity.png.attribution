@@ -1,4 +1,4 @@
-asset:        transform_opacity.png
+asset:        crates/golden/goldens/transform_opacity.png
 title:        Motion transform and opacity
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

@@ -1,4 +1,4 @@
-asset:        fr.tsv
+asset:        crates/ui-egui/src/i18n/fr.tsv
 title:        French interface translation catalog
 author:       FilmCraft contributors
 source:       original work

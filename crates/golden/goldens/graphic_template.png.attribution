@@ -1,4 +1,4 @@
-asset:        graphic_template.png
+asset:        crates/golden/goldens/graphic_template.png
 title:        Graphics template (Lower Third – Slab) with overridden properties
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

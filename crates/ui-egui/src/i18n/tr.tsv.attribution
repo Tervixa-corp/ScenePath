@@ -1,4 +1,4 @@
-asset:        tr.tsv
+asset:        crates/ui-egui/src/i18n/tr.tsv
 title:        Turkish interface translation catalog
 author:       FilmCraft contributors
 source:       original work

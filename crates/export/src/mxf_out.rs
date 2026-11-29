@@ -11,8 +11,8 @@ use crate::{ColorSignal, EncodedPacket, ExportError, ExportSettings, Format, H26
 
 /// The identification set FilmCraft's MXF files carry (company, product, version).
 fn named(cfg: &mut WriterConfig) {
-    cfg.company = "FilmCraft".into();
-    cfg.product = "FilmCraft".into();
+    cfg.company = "Tervixa Corp".into();
+    cfg.product = "Tervixa ScenePath".into();
     cfg.version = env!("CARGO_PKG_VERSION").into();
 }
 

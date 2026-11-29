@@ -1,4 +1,4 @@
-asset:        lumetri_basic.png
+asset:        crates/golden/goldens/lumetri_basic.png
 title:        Color Grading basic correction
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

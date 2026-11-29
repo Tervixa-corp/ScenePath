@@ -273,7 +273,7 @@ keyframes_ui::a_line_separates_added_effects_from_the_fixed_ones,crates/ui-egui/
 keyframes_ui::effect_dropped_on_effect_controls_applies_to_the_selected_clip,crates/ui-egui/tests/it/keyframes_ui.rs:736,no,not recorded in this static snapshot
 keyframes_ui::keyframe_menu_has_premieres_rows_and_checks_the_current_interpolation,crates/ui-egui/tests/it/keyframes_ui.rs:784,no,not recorded in this static snapshot
 keyframes_ui::keyframe_menu_clear_deletes_only_the_clicked_keyframe_of_a_selection,crates/ui-egui/tests/it/keyframes_ui.rs:817,no,not recorded in this static snapshot
-links_ui::upstream_promotional_links_are_not_presented_as_scenepath_links,crates/ui-egui/tests/it/links_ui.rs:20,no,not recorded in this static snapshot
+links_ui::community_links_everywhere,crates/ui-egui/tests/it/links_ui.rs:23,no,not recorded in this static snapshot
 marked_playback_position::program_range_playback_rests_on_inclusive_out_frame,crates/ui-egui/tests/it/marked_playback_position.rs:8,no,not recorded in this static snapshot
 marker_edit_ui::double_clicking_a_marker_opens_the_dialog_and_ok_applies_the_fields,crates/ui-egui/tests/it/marker_edit_ui.rs:42,no,not recorded in this static snapshot
 marker_edit_ui::cancel_leaves_the_marker_alone,crates/ui-egui/tests/it/marker_edit_ui.rs:61,no,not recorded in this static snapshot

@@ -1,0 +1,28 @@
+[package]
+autotests = false
+name = "craft-jpeg"
+description = "Clean-room JPEG decoder and 8-bit optimized baseline encoder (ITU-T T.81)."
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+
+[features]
+default = []
+parallel = ["dep:rayon"]
+
+[dependencies]
+thiserror = { version = "2" }
+rayon = { version = "1", optional = true }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

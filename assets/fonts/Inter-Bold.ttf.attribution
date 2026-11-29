@@ -1,4 +1,4 @@
-asset:        Inter-Bold.ttf
+asset:        assets/fonts/Inter-Bold.ttf
 title:        Inter Bold (text engine / graphics)
 author:       The Inter Project Authors (Rasmus Andersson et al.)
 source:       https://github.com/rsms/inter (release v4.1, extras/ttf)

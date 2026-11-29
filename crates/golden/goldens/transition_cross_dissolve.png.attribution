@@ -1,4 +1,4 @@
-asset:        transition_cross_dissolve.png
+asset:        crates/golden/goldens/transition_cross_dissolve.png
 title:        Cross Dissolve at 50%
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

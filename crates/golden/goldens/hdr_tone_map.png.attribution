@@ -1,4 +1,4 @@
-asset:        hdr_tone_map.png
+asset:        crates/golden/goldens/hdr_tone_map.png
 title:        Colour management: Rec. 2100 PQ footage tone mapped into a Rec. 709 sequence
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

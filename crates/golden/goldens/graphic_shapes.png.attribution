@@ -1,4 +1,4 @@
-asset:        graphic_shapes.png
+asset:        crates/golden/goldens/graphic_shapes.png
 title:        Graphic clip: ellipse, polygon, path and rotated text with background
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

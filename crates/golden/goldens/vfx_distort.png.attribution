@@ -1,4 +1,4 @@
-asset:        vfx_distort.png
+asset:        crates/golden/goldens/vfx_distort.png
 title:        Corner Pin over Turbulent Displace
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

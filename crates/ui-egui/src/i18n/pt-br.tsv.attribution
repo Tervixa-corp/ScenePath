@@ -1,4 +1,4 @@
-asset:        pt-br.tsv
+asset:        crates/ui-egui/src/i18n/pt-br.tsv
 title:        Brazilian Portuguese interface translation catalog
 author:       FilmCraft contributors
 source:       original work

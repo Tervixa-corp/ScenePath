@@ -111,7 +111,7 @@ impl FileDialog {
     /// `None` for dialogs that don't save, or that accept any name.
     fn save_extensions(&self) -> Option<Vec<String>> {
         match self {
-            Self::SaveProject { .. } => Some(vec!["fcproj".to_string()]),
+            Self::SaveProject { .. } => Some(vec!["spproj".to_string(), "fcproj".to_string()]),
             Self::SaveAs { exts, adds_ext: true, .. } if exts.iter().any(|e| !e.is_empty() && e != "*") => Some(exts.clone()),
             _ => None,
         }
@@ -255,7 +255,7 @@ pub(crate) const EXPORT_SAVE_DIALOGS: [(&str, &str, &str); 7] = [
     ("file.exportFcpxml", "FCPXML", "fcpxml"),
     ("file.exportOtio", "OpenTimelineIO", "otio"),
     ("file.exportAle", "Avid Log Exchange", "ale"),
-    ("file.exportSelectionProject", "FilmCraft Project", "fcproj"),
+    ("file.exportSelectionProject", "ScenePath Project", "spproj"),
 ];
 
 /// `then` for `dialog`: a save dialog's answer gets its extension ([`with_save_extension`]), and
@@ -283,12 +283,12 @@ mod tests {
 
     #[test]
     fn a_saved_name_gets_the_first_extension_unless_it_has_one_of_them() {
-        let project = exts(&["fcproj"]);
-        assert_eq!(with_save_extension("/edits/cut", &project), "/edits/cut.fcproj");
-        assert_eq!(with_save_extension("/edits/cut.", &project), "/edits/cut.fcproj");
-        assert_eq!(with_save_extension("/edits/a.filmcraft", &project), "/edits/a.filmcraft.fcproj");
-        assert_eq!(with_save_extension("/edits/v1.2 final", &project), "/edits/v1.2 final.fcproj");
-        for kept in ["/edits/cut.fcproj", "/edits/CUT.FCPROJ", "/edits/Cut.FcProj", r"C:\Edits\cut.fcproj"] {
+        let project = exts(&["spproj", "fcproj"]);
+        assert_eq!(with_save_extension("/edits/cut", &project), "/edits/cut.spproj");
+        assert_eq!(with_save_extension("/edits/cut.", &project), "/edits/cut.spproj");
+        assert_eq!(with_save_extension("/edits/a.filmcraft", &project), "/edits/a.filmcraft.spproj");
+        assert_eq!(with_save_extension("/edits/v1.2 final", &project), "/edits/v1.2 final.spproj");
+        for kept in ["/edits/cut.spproj", "/edits/CUT.SPPROJ", "/edits/cut.fcproj", "/edits/CUT.FCPROJ", "/edits/Cut.FcProj", r"C:\Edits\cut.spproj"] {
             assert_eq!(with_save_extension(kept, &project), kept);
         }
         // any of several extensions is kept; none gets the first

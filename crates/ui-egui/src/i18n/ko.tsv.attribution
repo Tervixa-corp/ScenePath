@@ -1,4 +1,4 @@
-asset:        ko.tsv
+asset:        crates/ui-egui/src/i18n/ko.tsv
 title:        Korean interface translation catalog
 author:       FilmCraft contributors
 source:       original work

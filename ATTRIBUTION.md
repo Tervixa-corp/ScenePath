@@ -204,6 +204,29 @@ The following geometric images were created for this fork with scripted ImageMag
 | `assets/app-icon/filmcraft.ico` | Geometric artwork generated for ScenePath using ImageMagick; derivatives resized or packaged from that artwork | Not yet selected |
 | `assets/app-icon/hicolor/128x128/apps/ai.storyteller.filmcraft.png` | Geometric artwork generated for ScenePath using ImageMagick; derivatives resized or packaged from that artwork | Not yet selected |
 | `assets/app-icon/hicolor/256x256/apps/ai.storyteller.filmcraft.png` | Geometric artwork generated for ScenePath using ImageMagick; derivatives resized or packaged from that artwork | Not yet selected |
-| `assets/app-icon/hicolor/256x256/apps/in.tervixa.scenepath.png` | Geometric artwork generated for ScenePath using ImageMagick; derivatives resized or packaged from that artwork | Not yet selected |
-| `assets/app-icon/hicolor/512x512/apps/in.tervixa.scenepath.png` | Geometric artwork generated for ScenePath using ImageMagick; derivatives resized or packaged from that artwork | Not yet selected |
-| `assets/app-icon/scenepath.png` | Geometric artwork generated for ScenePath using ImageMagick; derivatives resized or packaged from that artwork | Not yet selected |
+| `assets/app-icon/hicolor/256x256/apps/in.tervixa.scenepath.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/512x512/apps/in.tervixa.scenepath.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/app-icon/scenepath.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+
+## Additional assets introduced on main
+
+Existing main-branch sidecars and their stated terms are preserved below; ScenePath product artwork licensing and redistribution still require owner review.
+
+| Asset | Author | Source | Licence |
+|---|---|---|---|
+| `assets/app-icon/hicolor/128x128/apps/in.tervixa.scenepath.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/16x16/apps/in.tervixa.scenepath.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/24x24/apps/in.tervixa.scenepath.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/32x32/apps/in.tervixa.scenepath.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/48x48/apps/in.tervixa.scenepath.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/app-icon/hicolor/64x64/apps/in.tervixa.scenepath.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/app-icon/scenepath-1024.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/app-icon/scenepath-macos-512.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/app-icon/scenepath-nightly-macos-512.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/app-icon/scenepath-nightly.ico` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/app-icon/scenepath-nightly.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/app-icon/scenepath.ico` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/app-icon/scenepath.svg` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/brand/scenepath-logo-dark.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/brand/scenepath-logo-light.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+| `assets/brand/scenepath-logo.svg` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |

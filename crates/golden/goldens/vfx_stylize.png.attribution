@@ -1,4 +1,4 @@
-asset:        vfx_stylize.png
+asset:        crates/golden/goldens/vfx_stylize.png
 title:        Channel Mix, Color Emboss and Rounded Crop
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

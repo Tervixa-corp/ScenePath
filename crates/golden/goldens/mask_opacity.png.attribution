@@ -1,4 +1,4 @@
-asset:        mask_opacity.png
+asset:        crates/golden/goldens/mask_opacity.png
 title:        Masks: feathered ellipse opacity mask on a rotated top layer
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

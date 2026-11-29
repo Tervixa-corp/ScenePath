@@ -1,4 +1,4 @@
-asset:        text_burnin.png
+asset:        crates/golden/goldens/text_burnin.png
 title:        Timecode and Clip Name burn-in text
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

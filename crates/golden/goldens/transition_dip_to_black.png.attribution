@@ -1,4 +1,4 @@
-asset:        transition_dip_to_black.png
+asset:        crates/golden/goldens/transition_dip_to_black.png
 title:        Dip to Black at 25%
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

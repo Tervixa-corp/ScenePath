@@ -38,3 +38,7 @@ This is a modified source copy of [FilmCraft](https://github.com/storytold/filmc
 Generate an original short test video with changing frames and audible tone using a locally installed FFmpeg; checksum the source. Open ScenePath, create a project, import the clip, add it to the timeline, split/trim/move, undo/redo, save, close and reopen, then export. Independently use `ffprobe` and FFmpeg to inspect streams, duration, frame order and audio, and compare the source checksum. Test missing media, malformed input and output conflicts. Record actual results and tolerances; none of this has yet been run here.
 
 Follow-up edits and verification results: [verification notes](docs/VERIFICATION-2026-11-29.md).
+
+## Integration in progress
+
+The merged source also contains the independently developed `scenepath` and `scenepath-cli` packages, vendored craft-libs and a separate Windows packaging workflow from main. The two sets of application entry points and installer recipes have not yet been unified. Their combined builds, output files, licenses and runtime behavior require verification before redistribution. See [the reconciliation checklist](docs/MERGE-RECONCILIATION.md).

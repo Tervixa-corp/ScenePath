@@ -1,4 +1,4 @@
-asset:        sv.tsv
+asset:        crates/ui-egui/src/i18n/sv.tsv
 title:        Swedish interface translation catalog
 author:       FilmCraft contributors
 source:       original work

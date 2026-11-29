@@ -1,4 +1,4 @@
-asset:        mask_blur.png
+asset:        crates/golden/goldens/mask_blur.png
 title:        Masks: Gaussian Blur inside a feathered ellipse mask
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

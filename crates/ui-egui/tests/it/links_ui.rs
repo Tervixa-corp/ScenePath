@@ -1,5 +1,8 @@
-//! Headless tests for ScenePath's deliberate removal of upstream promotional links. The upstream
-//! FilmCraft help remains explicitly labeled and only opens when requested by the user.
+//! Headless UI test of the community links: Help menu commands, the header Discord button, the
+//! About dialog and the Home (Import) screen.
+//!
+//! Set `FILMCRAFT_UI_SNAPSHOT_DIR=<dir>` to also render the window offscreen with wgpu and write
+//! `links-*.png` there; without it no GPU is needed.
 
 use crate::support::{Drive, Launch, builder, demo_session, driver, save_snapshot, with_snapshots};
 use filmcraft_ui_egui::links;
@@ -17,31 +20,43 @@ impl Driver {
 }
 
 #[test]
-fn upstream_promotional_links_are_not_presented_as_scenepath_links() {
+fn community_links_everywhere() {
     let mut d = Driver::demo();
+    // Product-owned links may open only on explicit request, never as an upstream brand.
+    for (_, _, url) in links::ALL {
+        assert!(url.starts_with("https://tervixa.in") || url.starts_with("https://forge.tervixa.in") || url.starts_with("https://github.com/Tervixa-corp/ScenePath"), "{url}");
+    }
+    // Help menu: every link is a command that reports the URL it opened.
+    for (id, _, url) in links::ALL {
+        let r = d.ok("engine.execute", json!({"command": id, "params": {}}));
+        assert_eq!(r["url"], json!(url), "{id}");
+    }
     let menu = d.ok("ui.menu.list", json!({}));
     let text = menu.to_string();
-    for (id, _, _) in links::ALL {
-        assert!(!text.contains(id), "upstream promotional command {id} must not appear in the menu");
+    for (id, label, _) in links::ALL {
+        assert!(text.contains(id) && text.contains(label), "Help menu lists {id}");
     }
-    assert!(text.contains("help.filmcraftHelp"), "the explicitly labeled upstream help remains available");
-    assert!(text.contains("FilmCraft upstream help (online)"), "users must know that help is upstream and online");
-    assert!(d.ids("header.discord").is_empty(), "no upstream Discord button in the header");
+    assert!(text.contains("ScenePath help (online)"), "help is labeled online");
+    // Header: the Tervixa Forge button is always there.
+    assert_eq!(d.ids("header.discord"), vec!["header.discord".to_string()]);
     d.snapshot("header");
-
+    // About dialog: Discord first, then website, app page, GitHub, issues.
     d.ok("engine.execute", json!({"command": "app.about", "params": {}}));
     d.frames(3);
     let about = d.ids("about.");
     for id in ["about.discord", "about.website", "about.appPage", "about.github", "about.reportIssue"] {
-        assert!(!about.iter().any(|a| a == id), "upstream link {id} in About: {about:?}");
+        assert!(about.iter().any(|a| a == id), "{id} in {about:?}");
     }
     d.snapshot("about");
     d.ok("ui.key", json!({"key": "Escape"}));
     d.frames(3);
     assert!(d.ids("about.").is_empty(), "Escape closes About");
-
+    // Home screen (Import mode): community links.
     d.ok("engine.execute", json!({"command": "mode.import", "params": {}}));
     d.frames(3);
-    assert!(d.ids("import.link.").is_empty(), "Home does not advertise upstream community links as ScenePath links");
+    let home = d.ids("import.link.");
+    for id in ["import.link.discord", "import.link.website", "import.link.appPage", "import.link.github"] {
+        assert!(home.iter().any(|a| a == id), "{id} in {home:?}");
+    }
     d.snapshot("home");
 }

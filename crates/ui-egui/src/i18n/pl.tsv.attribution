@@ -1,4 +1,4 @@
-asset:        pl.tsv
+asset:        crates/ui-egui/src/i18n/pl.tsv
 title:        Polish interface translation catalog
 author:       FilmCraft contributors
 source:       original work

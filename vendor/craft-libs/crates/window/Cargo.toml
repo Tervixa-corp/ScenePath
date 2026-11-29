@@ -1,0 +1,48 @@
+[package]
+name = "craft-window"
+description = "Decide who draws the window frame (the desktop or the app) so every Craft app gets the same titlebar and borders per desktop, make an app-drawn strip act as the title bar, and keep the window list, cascade placement and Window menu for apps with one window per document."
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+
+[features]
+ui = ["dep:egui"]
+appkit = ["dep:objc2", "dep:objc2-app-kit", "dep:objc2-foundation", "dep:muda", "dep:craft-appkit"]
+
+[dependencies]
+egui = { version = "0.37", "default-features" = false, optional = true }
+craft-atomic = { path = "../atomic" }
+craft-behavior = { path = "../behavior" }
+craft-host = { path = "../host" }
+craft-settings = { path = "../settings" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1" }
+
+[target."cfg(any(target_os = \"linux\", target_os = \"freebsd\", target_os = \"openbsd\", target_os = \"netbsd\"))".dependencies]
+wayland-client = "0.31"
+x11rb = { version = "0.13", "default-features" = false, features = ["xkb"] }
+
+[target."cfg(target_os = \"macos\")".dependencies]
+craft-appkit = { path = "../appkit", optional = true }
+muda = { version = "0.21.2", "default-features" = false, optional = true }
+objc2 = { version = "0.6.4", "default-features" = false, features = ["std"], optional = true }
+objc2-app-kit = { version = "0.3.2", "default-features" = false, features = ["std", "NSApplication", "NSButton", "NSControl", "NSEvent", "NSMenu", "NSMenuItem", "NSResponder", "NSScreen", "NSTextInputContext", "NSUserInterfaceLayout", "NSView", "NSWindow"], optional = true }
+objc2-foundation = { version = "0.3.2", "default-features" = false, features = ["std", "NSArray", "NSBundle", "NSEnumerator", "NSGeometry", "NSLocale", "NSProcessInfo", "NSString"], optional = true }
+
+[target."cfg(windows)".dependencies]
+winsafe = { version = "0.0.29", "default-features" = false, features = ["user"] }
+craft-win32 = { path = "../win32" }
+raw-window-handle = "0.6"
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

@@ -532,17 +532,17 @@ pub fn default_data_dir() -> Option<PathBuf> {
         return Some(root.to_path_buf());
     }
     let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
-    if let Some(d) = env("FILMCRAFT_DATA_DIR") {
+    if let Some(d) = env("SCENEPATH_DATA_DIR").or_else(|| env("FILMCRAFT_DATA_DIR")) {
         return Some(d);
     }
     if let Some(d) = std::env::current_exe().ok().and_then(|exe| exe.parent().and_then(portable_data_dir)) {
         return Some(d);
     }
     if cfg!(target_os = "macos") {
-        return env("HOME").map(|h| h.join("Library/Application Support/ScenePath"));
+        return env("HOME").map(|h| h.join("Library/Application Support/Tervixa ScenePath"));
     }
     if cfg!(windows) {
-        return env("APPDATA").map(|h| h.join("ScenePath"));
+        return env("APPDATA").map(|h| h.join("Tervixa").join("ScenePath"));
     }
     env("XDG_DATA_HOME").map(|d| d.join("scenepath")).or_else(|| env("HOME").map(|h| h.join(".local/share/scenepath")))
 }

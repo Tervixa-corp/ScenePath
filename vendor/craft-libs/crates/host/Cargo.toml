@@ -1,0 +1,30 @@
+[package]
+name = "craft-host"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+description = "The shared services of a Craft app (identity, language, settings sections, commands, jobs), installed once and read by every library feature"
+
+[features]
+ui = ["dep:egui"]
+
+[dependencies]
+bitflags = { version = "2" }
+craft-i18n = { path = "../i18n" }
+egui = { version = "0.37", "default-features" = false, optional = true }
+serde = { version = "1", features = ["derive"] }
+web-time = "1.1"
+toml = { version = "1.1", "default-features" = false, features = ["std", "parse", "serde"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

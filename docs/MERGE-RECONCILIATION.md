@@ -53,3 +53,7 @@ presence resolves the owner’s undecided product artwork licence.
 
 The user selected `arena/9004c8e3-scenepath` for deletion after safe integration; it is
 not deleted while PR #1 remains conflicted and unfinished.
+
+## Candidate merge in progress
+
+The branch now contains a candidate merge with the main snapshot above. Conflicting source files were resolved using the candidate upstream baseline, with manual resolution of the overlapping product identity, UI links, update policy, data paths and attribution. Main's current app icons and their existing sidecars were retained; the owner must still review product-artwork licensing. Both application package families and both packaging approaches remain and must be unified deliberately rather than silently removing one. A regenerated lockfile and validation of the integrated result are still required. The 125 mechanically clean merges were not independently behavior-verified.

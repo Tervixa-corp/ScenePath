@@ -1,4 +1,4 @@
-asset:        ru.tsv
+asset:        crates/ui-egui/src/i18n/ru.tsv
 title:        Russian interface translation catalog
 author:       FilmCraft contributors
 source:       original work

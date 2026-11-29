@@ -13,11 +13,14 @@ class ScaffoldChecks(unittest.TestCase):
         self.assertIn("app.disable_updates();", main)
         self.assertNotIn("app.set_startup_update_check(", main)
         self.assertNotIn("craft_update::self_update::finish(", main)
+        app = self.read("apps/scenepath/src/main.rs")
+        self.assertIn("app.disable_updates();", app)
+        self.assertNotIn("craft_update::self_update::finish(", app)
 
     def test_data_directory_is_separate(self):
         source = self.read("crates/engine/src/autosave.rs")
-        self.assertIn('h.join("Library/Application Support/ScenePath")', source)
-        self.assertIn('h.join("ScenePath")', source)
+        self.assertIn('h.join("Library/Application Support/Tervixa ScenePath")', source)
+        self.assertIn('h.join("Tervixa").join("ScenePath")', source)
         self.assertIn('d.join("scenepath")', source)
 
     def test_restricted_brand_art_is_not_embedded(self):

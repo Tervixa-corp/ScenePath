@@ -5436,7 +5436,7 @@ fn write_project(s: &mut Session, path: &str, adopt: bool) -> Result<Value> {
 }
 
 fn schema_backup_path(path: &str, schema: u32) -> String {
-    let stem = path.strip_suffix(".fcproj").unwrap_or(path);
+    let stem = path.strip_suffix(".spproj").or_else(|| path.strip_suffix(".fcproj")).unwrap_or(path);
     format!("{stem} (schema v{schema} backup).fcproj")
 }
 

@@ -1,4 +1,4 @@
-asset:        crop.png
+asset:        crates/golden/goldens/crop.png
 title:        Crop effect
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

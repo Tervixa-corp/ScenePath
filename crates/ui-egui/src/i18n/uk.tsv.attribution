@@ -1,4 +1,4 @@
-asset:        uk.tsv
+asset:        crates/ui-egui/src/i18n/uk.tsv
 title:        Ukrainian interface translation catalog
 author:       FilmCraft contributors
 source:       original work

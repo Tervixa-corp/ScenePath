@@ -1,4 +1,4 @@
-asset:        vfx_spacer_stroke_shadow.png
+asset:        crates/golden/goldens/vfx_spacer_stroke_shadow.png
 title:        Spacer, Stroke and Long Shadow over a Gradient
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

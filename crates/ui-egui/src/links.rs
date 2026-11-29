@@ -1,28 +1,27 @@
 //! Community and project links (Help menu, About dialog, header Discord button, Home screen).
 //!
-//! FilmCraft is part of the ArtCraft family: the community lives on the ArtCraft Discord, every
-//! app has a page on the ArtCraft website and a public GitHub repository.
+//! Explicit, user-initiated links to ScenePath and Tervixa. These are not used at startup.
 
 /// The app's short name, used in the website and repository URLs.
-pub const APP: &str = "filmcraft";
+pub const APP: &str = "ScenePath";
 
-/// The ArtCraft community Discord.
-pub const DISCORD: &str = "https://discord.gg/artcraft";
-/// The ArtCraft website.
-pub const WEBSITE: &str = "https://getartcraft.com";
-/// FilmCraft's page on the ArtCraft website.
-pub const APP_PAGE: &str = "https://getartcraft.com/apps/filmcraft";
-/// FilmCraft's source repository.
-pub const GITHUB: &str = "https://github.com/storytold/filmcraft";
-/// New issue on FilmCraft's repository.
-pub const ISSUES: &str = "https://github.com/storytold/filmcraft/issues";
+/// Tervixa Forge website (legacy command id: `help.discord`).
+pub const DISCORD: &str = "https://forge.tervixa.in";
+/// Tervixa website.
+pub const WEBSITE: &str = "https://tervixa.in";
+/// ScenePath's project page.
+pub const APP_PAGE: &str = "https://github.com/Tervixa-corp/ScenePath";
+/// ScenePath's source repository.
+pub const GITHUB: &str = "https://github.com/Tervixa-corp/ScenePath";
+/// New issue on ScenePath's repository.
+pub const ISSUES: &str = "https://github.com/Tervixa-corp/ScenePath/issues";
 
 /// (command id, label, url) for every link, in menu order.
 pub const ALL: [(&str, &str, &str); 5] = [
-    ("help.discord", "Join the ArtCraft Discord…", DISCORD),
-    ("help.website", "ArtCraft Website", WEBSITE),
-    ("help.appPage", "FilmCraft on getartcraft.com", APP_PAGE),
-    ("help.github", "FilmCraft on GitHub", GITHUB),
+    ("help.discord", "Tervixa Forge…", DISCORD),
+    ("help.website", "Tervixa Website", WEBSITE),
+    ("help.appPage", "ScenePath Project Page", APP_PAGE),
+    ("help.github", "ScenePath on GitHub", GITHUB),
     ("help.reportIssue", "Report an Issue…", ISSUES),
 ];
 
@@ -49,8 +48,8 @@ pub fn menu_hint(command: &str) -> Option<String> {
         match command {
             "help.revealLogFiles" => tl!("Saves this session's log and shows it in your file manager."),
             "help.systemCompatibilityReport" => tl!("Shows a report on this computer."),
-            "app.about" => tl!("Shows the version, community links and credits in a FilmCraft window."),
-            "app.checkForUpdates" => tl!("Looks for a newer FilmCraft release and offers to update."),
+            "app.about" => tl!("Shows the version, community links and credits in a ScenePath window."),
+            "app.checkForUpdates" => tl!("Looks for a newer ScenePath release and offers to update."),
             _ => return None,
         }
         .to_string(),
@@ -127,8 +126,8 @@ mod tests {
 
     #[test]
     fn urls_follow_the_artcraft_scheme() {
-        assert_eq!(APP_PAGE, format!("{WEBSITE}/apps/{APP}"));
-        assert_eq!(GITHUB, format!("https://github.com/storytold/{APP}"));
+        assert_eq!(APP_PAGE, format!("https://github.com/Tervixa-corp/{APP}"));
+        assert_eq!(GITHUB, format!("https://github.com/Tervixa-corp/{APP}"));
         assert!(ALL.iter().all(|(id, _, u)| id.starts_with("help.") && u.starts_with("https://")));
         assert_eq!(url_for("help.discord"), Some(DISCORD));
         assert_eq!(url_for("help.nope"), None);

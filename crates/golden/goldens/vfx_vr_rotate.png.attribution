@@ -1,4 +1,4 @@
-asset:        vfx_vr_rotate.png
+asset:        crates/golden/goldens/vfx_vr_rotate.png
 title:        VR Rotate Sphere
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

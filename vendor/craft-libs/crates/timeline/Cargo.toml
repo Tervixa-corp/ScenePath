@@ -1,0 +1,43 @@
+[package]
+name = "craft-timeline"
+description = "Timelines for Craft apps: exact media time, frame rates, timecode, the playback clock, frame cache and frame server; the ruler, tracks, clips, keyframes, graph editor, transport and render queue."
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+autotests = false
+
+[lib]
+harness = false
+
+[features]
+suite = ["screen-testing", "craft-ui/suite"]
+default = []
+ui = ["dep:craft-behavior", "dep:craft-keymap", "dep:craft-theme", "dep:craft-ui", "dep:egui"]
+"screen-testing" = ["ui", "craft-ui/testing"]
+xml = ["dep:craft-xml"]
+otio = ["dep:serde_json"]
+
+[dependencies]
+craft-behavior = { path = "../behavior", optional = true }
+craft-keymap = { path = "../keymap", optional = true }
+craft-time = { path = "../time" }
+craft-theme = { path = "../theme", optional = true }
+craft-ui = { path = "../ui", optional = true }
+craft-xml = { path = "../xml", optional = true }
+egui = { version = "0.37", "default-features" = false, optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", optional = true }
+web-time = "1.1"
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

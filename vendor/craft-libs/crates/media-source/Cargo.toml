@@ -1,0 +1,32 @@
+[package]
+name = "craft-media-source"
+description = "Compositor MediaSource trait and a pluggable open_bytes / open_reader registry"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+
+[features]
+y4m = ["dep:craft-y4m"]
+
+[dependencies]
+craft-audio = { path = "../audio" }
+craft-color = { path = "../color" }
+craft-frame = { path = "../frame" }
+craft-media = { path = "../media", "default-features" = false }
+craft-time = { path = "../time" }
+craft-y4m = { path = "../y4m", optional = true }
+serde = { version = "1", features = ["derive"] }
+thiserror = { version = "2" }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

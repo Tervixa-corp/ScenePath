@@ -11,6 +11,7 @@ on:
         type: choice
         options:
           - native
+          - regenerate-lock
           - media-audit
           - media-inspect
           - ui-audit
@@ -58,6 +59,34 @@ jobs:
             python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "media-tests.log").read_text(errors="replace")[-1800:]; print("::error title=Media workflow failure::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
           fi
           exit "$status"
+
+  regenerate-lock:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'regenerate-lock'
+    name: Resolve combined workspace lockfile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Resolve workspace and publish the lockfile as an unattached Git blob
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          cargo metadata --format-version 1 > /dev/null
+          sha=$(gh api --method POST "repos/${{ github.repository }}/git/blobs" -f encoding=utf-8 -F content=@Cargo.lock --jq .sha)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "Failed to create lockfile blob"; exit 1; }
+          echo "::notice title=Resolved Cargo.lock blob::$sha"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: combined-cargo-lock
+          path: Cargo.lock
+          if-no-files-found: error
+          retention-days: 7
 
   media-audit:
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'media-audit'

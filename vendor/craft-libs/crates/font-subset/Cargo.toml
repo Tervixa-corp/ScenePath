@@ -1,0 +1,27 @@
+[package]
+name = "craft-font-subset"
+description = "The font subsetter: HarfBuzz closure, CFF and CFF2, variable-font instancing, licence-aware renaming and WOFF2. Native only."
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+
+[dependencies]
+brotli = { version = "9.1", "default-features" = false, features = ["std"] }
+harfbuzz-subset-sys = { git = "https://github.com/storytold/harfbuzz.git", rev = "f32ed1e548eaa8852bff47e49a90629a013a2faa" }
+skrifa = "0.49"
+thiserror = { version = "2" }
+unicode-normalization = "0.1.26"
+write-fonts = { version = "0.55", features = ["read"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

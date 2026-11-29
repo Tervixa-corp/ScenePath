@@ -39,7 +39,7 @@ pub fn show(app: &mut FilmcraftApp, ctx: &egui::Context) {
     match d {
         Dialog::About => {
             egui::Window::new(tl!("About ScenePath"))
-                .id(egui::Id::unique("About FilmCraft"))
+                .id(egui::Id::unique("About ScenePath"))
                 .open(&mut open)
                 .collapsible(false)
                 .resizable(false)
@@ -467,6 +467,8 @@ fn about(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
 /// Automation ids: `about.discord`, `about.website`, `about.appPage`, `about.github`,
 /// `about.reportIssue`.
 fn about_tab(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
+    use crate::icons::{self, Icon};
+    use crate::links;
     let t = app.tokens;
     ui.set_width(380.0);
     // Original ScenePath wordmark.
@@ -477,5 +479,39 @@ fn about_tab(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
     ui.label(tlf!("Version {version}", version = crate::os_window::display_version()));
     ui.label(tl!("An experimental native video editor by Tervixa Forge, based on FilmCraft."));
     ui.add_space(10.0);
-    ui.label(egui::RichText::new("Based on FilmCraft, copyright 2026 ArtCraft Team and contributors. See NOTICE for credits and third-party terms.").small().color(t.text_dim));
+    let mut link = |ui: &mut egui::Ui, id: &str, icon: Icon, label: &str, url: &str, primary: bool| {
+        let size = egui::vec2(ui.available_width(), if primary { 36.0 } else { 28.0 });
+        let (r, resp) = ui.allocate_exact_size(size, egui::Sense::click());
+        let resp = resp.on_hover_text(url);
+        app.auto.add(&format!("about.{id}"), r, label);
+        let bg = if primary {
+            if resp.hovered() { t.accent_hover } else { t.accent }
+        } else if resp.hovered() {
+            t.hover
+        } else {
+            egui::Color32::TRANSPARENT
+        };
+        ui.painter().rect_filled(r, 6.0, bg);
+        let fg = if primary { egui::Color32::WHITE } else { t.text };
+        let ir = egui::Rect::from_center_size(egui::pos2(r.min.x + 20.0, r.center().y), egui::vec2(18.0, 18.0));
+        icons::paint(ui.painter(), ir, icon, fg);
+        ui.painter().text(
+            egui::pos2(r.min.x + 40.0, r.center().y),
+            egui::Align2::LEFT_CENTER,
+            label,
+            crate::theme::Tokens::ui(if primary { 14.0 } else { 13.0 }),
+            fg,
+        );
+        if resp.clicked() {
+            links::open(app, ui.ctx(), url);
+        }
+    };
+    link(ui, "discord", Icon::Globe, tl!("Tervixa Forge"), links::DISCORD, true);
+    ui.add_space(6.0);
+    link(ui, "website", Icon::Globe, "tervixa.in", links::WEBSITE, false);
+    link(ui, "appPage", Icon::Code, tl!("ScenePath Project Page"), links::APP_PAGE, false);
+    link(ui, "github", Icon::Code, tl!("Source code on GitHub"), links::GITHUB, false);
+    link(ui, "reportIssue", Icon::Code, tl!("Report an issue"), links::ISSUES, false);
+    ui.add_space(10.0);
+    ui.label(egui::RichText::new(tl!("Derived from open-source FilmCraft (MIT OR Apache-2.0). Bundled fonts: Inter, Noto Serif, Noto Sans CJK JP and JetBrains Mono (SIL OFL 1.1).")).small().color(t.text_dim));
 }

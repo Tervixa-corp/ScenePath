@@ -1,0 +1,23 @@
+[package]
+name = "craft-win32"
+description = "The Win32 window-procedure subclassing and window-handle calls that need `unsafe`, behind a safe API, so no other crate allows `unsafe`."
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+
+[target."cfg(windows)".dependencies]
+winsafe = { version = "0.0.29", "default-features" = false, features = ["user", "comctl"] }
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

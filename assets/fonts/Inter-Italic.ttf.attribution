@@ -1,4 +1,4 @@
-asset:        Inter-Italic.ttf
+asset:        assets/fonts/Inter-Italic.ttf
 title:        Inter Italic (text engine / graphics)
 author:       The Inter Project Authors (Rasmus Andersson et al.)
 source:       https://github.com/rsms/inter (release v4.1, extras/ttf)

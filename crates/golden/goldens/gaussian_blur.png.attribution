@@ -1,4 +1,4 @@
-asset:        gaussian_blur.png
+asset:        crates/golden/goldens/gaussian_blur.png
 title:        Gaussian Blur effect
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

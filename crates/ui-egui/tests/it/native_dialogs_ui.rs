@@ -207,18 +207,18 @@ fn save_as_adds_the_project_extension_and_asks_before_replacing_what_that_names(
     };
     // no extension: `cut` is saved as `cut.fcproj`
     save_as(&mut d, s(&dir.join("cut")));
-    assert!(dir.join("cut.fcproj").is_file());
+    assert!(dir.join("cut.spproj").is_file());
     assert!(!dir.join("cut").exists());
-    assert_eq!(d.app().session.path.as_deref(), Some(s(&dir.join("cut.fcproj")).as_str()));
+    assert_eq!(d.app().session.path.as_deref(), Some(s(&dir.join("cut.spproj")).as_str()));
     // another extension keeps it and adds ours; an upper-case `.FCPROJ` is kept as typed
     save_as(&mut d, s(&dir.join("a.filmcraft")));
-    assert!(dir.join("a.filmcraft.fcproj").is_file());
+    assert!(dir.join("a.filmcraft.spproj").is_file());
     save_as(&mut d, s(&dir.join("UPPER.FCPROJ")));
     assert!(dir.join("UPPER.FCPROJ").is_file());
     assert!(d.app().overwrite_prompt_path().is_none());
 
     // `keep` + `.fcproj` is an existing file: nothing is written until the user answers
-    let keep = dir.join("keep.fcproj");
+    let keep = dir.join("keep.spproj");
     std::fs::write(&keep, "not a project").unwrap();
     save_as(&mut d, s(&dir.join("keep")));
     assert_eq!(d.app().overwrite_prompt_path(), Some(s(&keep).as_str()));

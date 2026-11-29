@@ -1,4 +1,4 @@
-asset:        mask_inverted.png
+asset:        crates/golden/goldens/mask_inverted.png
 title:        Masks: Mosaic outside an inverted ellipse mask at 80% opacity
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

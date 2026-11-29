@@ -1,6 +1,6 @@
-asset: assets/app-icon/scenepath.png
-title: ScenePath geometric application icon
-author: Created for ScenePath with scripted ImageMagick geometry
-source: Original artwork generated in this workspace; derivatives resized or packaged locally
-license: Not yet selected by the ScenePath owner
-added: 2026-11-29
+asset:        assets/app-icon/scenepath.png
+title:        Tervixa ScenePath 512px app icon
+author:       Tervixa Forge (Tervixa Corp)
+source:       original work generated for Tervixa ScenePath
+license:      MIT OR Apache-2.0
+added:        2026-11-29

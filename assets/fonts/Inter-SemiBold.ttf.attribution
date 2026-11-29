@@ -1,4 +1,4 @@
-asset:        Inter-SemiBold.ttf
+asset:        assets/fonts/Inter-SemiBold.ttf
 title:        Inter SemiBold (UI typeface; caption burn-in font)
 author:       The Inter Project Authors (Rasmus Andersson et al.)
 source:       https://github.com/rsms/inter

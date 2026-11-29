@@ -1,4 +1,4 @@
-asset:        id.tsv
+asset:        crates/ui-egui/src/i18n/id.tsv
 title:        Indonesian interface translation catalog
 author:       FilmCraft contributors
 source:       original work

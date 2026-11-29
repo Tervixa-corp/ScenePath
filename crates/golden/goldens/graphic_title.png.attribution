@@ -1,4 +1,4 @@
-asset:        graphic_title.png
+asset:        crates/golden/goldens/graphic_title.png
 title:        Graphic clip: title text with stroke and shadow, lower-third bar
 author:       FilmCraft contributors
 source:       original work (rendered by FilmCraft's own renderer from a procedurally generated project; no external media)

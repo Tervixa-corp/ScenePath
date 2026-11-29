@@ -1,4 +1,4 @@
-asset:        cs.tsv
+asset:        crates/ui-egui/src/i18n/cs.tsv
 title:        Czech interface translation catalog
 author:       FilmCraft contributors
 source:       original work
