@@ -1,6 +1,7 @@
 //! The Tools panel. The buttons run along the panel's longer side and wrap onto further lines when
-//! it is too short to hold them. Grouped tools show a small flyout triangle; right-click, a long
-//! press or pressing and dragging opens the group to pick another tool.
+//! it is too short to hold them. If they still do not fit, a More tools menu exposes the remaining
+//! tools. Grouped tools show a small flyout triangle; right-click, a long press or pressing and
+//! dragging opens the group to pick another tool.
 
 use egui::{Rect, Sense, pos2, vec2};
 
@@ -62,14 +63,18 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
     }
     let groups = Tool::groups();
     let count = groups.len();
-    for (i, group) in groups.into_iter().enumerate() {
+    let capacity = (0..count).take_while(|&i| button_pos(rect, i, count).is_some()).count();
+    // Reserve the last available slot for an accessible overflow menu instead of silently
+    // dropping groups. When not even one normal button fits, use the panel's own rectangle.
+    let shown = if capacity < count { capacity.saturating_sub(1) } else { count };
+    for (i, group) in groups.iter().take(shown).enumerate() {
         let Some(at) = button_pos(rect, i, count) else { break };
         let current = if group.contains(&app.ui.tool) { app.ui.tool } else { group[0] };
         let r = Rect::from_min_size(at, vec2(SIZE, SIZE));
         let tip = tooltip(app, current);
         let resp = ui.interact(r, egui::Id::unique(("tool", format!("{:?}", group[0]))), Sense::click_and_drag()).on_hover_text(tip);
         resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, resp.enabled(), app.ui.tool == current, current.label()));
-        for tl in &group {
+        for tl in group {
             if *tl == current {
                 app.auto.add_response(&format!("tools.{tl:?}"), &resp, tl.label());
             } else {
@@ -117,7 +122,7 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
             };
             let close_behavior = if held && resp.clicked() { egui::PopupCloseBehavior::IgnoreClicks } else { egui::PopupCloseBehavior::CloseOnClickOutside };
             egui::Popup::menu(&resp).open_memory(command).close_behavior(close_behavior).show(|ui| {
-                for tl in &group {
+                for tl in group {
                     let row = ui.selectable_label(app.ui.tool == *tl, flyout_label(app, *tl));
                     app.auto.add_response(&format!("tools.select.{tl:?}"), &row, tl.label());
                     // letting go over a row of a flyout this press opened picks that tool
@@ -129,6 +134,35 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
                 }
             });
         }
+    }
+    if shown < count && rect.is_positive() {
+        let more_rect = button_pos(rect, shown, count).map_or(rect, |at| Rect::from_min_size(at, vec2(SIZE, SIZE)));
+        let label = tl!("More tools");
+        let resp = ui.interact(more_rect, egui::Id::unique("tools-overflow"), Sense::click()).on_hover_text(label);
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, resp.enabled(), label));
+        app.auto.add_response("tools.more", &resp, label);
+        if resp.hovered() {
+            ui.painter().rect_filled(more_rect, 4.0, t.hover);
+        }
+        if resp.has_focus() {
+            ui.painter().rect_stroke(more_rect.shrink(2.0), 4.0, egui::Stroke::new(1.5, t.focus), egui::StrokeKind::Inside);
+        }
+        let radius = (more_rect.width().min(more_rect.height()) / 16.0).clamp(0.5, 2.0);
+        for offset in [-3.0 * radius, 0.0, 3.0 * radius] {
+            ui.painter().circle_filled(more_rect.center() + vec2(offset, 0.0), radius, t.icon);
+        }
+        egui::Popup::menu(&resp).show(|ui| {
+            egui::ScrollArea::vertical().id_salt("tools-overflow-list").max_height(360.0).show(ui, |ui| {
+                for tool in groups.iter().skip(shown).flatten() {
+                    let row = ui.selectable_label(app.ui.tool == *tool, flyout_label(app, *tool));
+                    app.auto.add_response(&format!("tools.overflow.{tool:?}"), &row, tool.label());
+                    if row.clicked() {
+                        app.ui.tool = *tool;
+                        ui.close();
+                    }
+                }
+            });
+        });
     }
 }
 
@@ -155,10 +189,14 @@ mod tests {
     }
 
     fn frame(app: &mut FilmcraftApp, ctx: &egui::Context, time: f64, events: Vec<egui::Event>) {
+        frame_in(app, ctx, time, events, vec2(42.0, 700.0));
+    }
+
+    fn frame_in(app: &mut FilmcraftApp, ctx: &egui::Context, time: f64, events: Vec<egui::Event>, panel_size: egui::Vec2) {
         app.auto.begin_frame();
         let mut out = ctx.run_ui(
             egui::RawInput { time: Some(time), events, screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(1000.0, 800.0))), ..Default::default() },
-            |ui| show(app, ui, Rect::from_min_size(egui::Pos2::ZERO, vec2(42.0, 700.0))),
+            |ui| show(app, ui, Rect::from_min_size(egui::Pos2::ZERO, panel_size)),
         );
         out.textures_delta.clear();
     }
@@ -234,6 +272,34 @@ mod tests {
         assert!(button_pos(Rect::from_min_size(egui::Pos2::ZERO, vec2(0.0, 0.0)), 0, 8).is_none());
         assert!(button_pos(Rect::from_min_size(egui::Pos2::ZERO, vec2(30.0, 30.0)), 5, 8).is_none());
         let _ = button_pos(Rect::from_min_size(egui::Pos2::ZERO, vec2(f32::NAN, 50.0)), 1, 8);
+    }
+
+    #[test]
+    fn compact_panel_exposes_hidden_tools_and_they_can_be_selected() {
+        let mut app = FilmcraftApp::new(filmcraft_engine::Session::default());
+        let ctx = egui::Context::default();
+        crate::theme::install(&ctx, &app.tokens);
+        let size = vec2(42.0, 150.0);
+        frame_in(&mut app, &ctx, 0.0, vec![], size);
+        frame_in(&mut app, &ctx, 0.1, vec![], size);
+        let more = center_of(&app, "tools.more").expect("overflow is exposed");
+        frame_in(&mut app, &ctx, 1.0, vec![egui::Event::PointerMoved(more), primary(more, true)], size);
+        frame_in(&mut app, &ctx, 1.05, vec![primary(more, false)], size);
+        frame_in(&mut app, &ctx, 1.1, vec![], size);
+        let razor = center_of(&app, "tools.overflow.Razor").expect("hidden tool is in the menu");
+        assert!(center_of(&app, "tools.overflow.VerticalType").is_some(), "last group is in the scrollable menu");
+        frame_in(&mut app, &ctx, 2.0, vec![egui::Event::PointerMoved(razor), primary(razor, true)], size);
+        frame_in(&mut app, &ctx, 2.05, vec![primary(razor, false)], size);
+        assert_eq!(app.ui.tool, Tool::Razor);
+    }
+
+    #[test]
+    fn tiny_positive_panel_still_exposes_overflow() {
+        let mut app = FilmcraftApp::new(filmcraft_engine::Session::default());
+        let ctx = egui::Context::default();
+        crate::theme::install(&ctx, &app.tokens);
+        frame_in(&mut app, &ctx, 0.0, vec![], vec2(24.0, 24.0));
+        assert!(center_of(&app, "tools.more").is_some());
     }
 
     #[test]

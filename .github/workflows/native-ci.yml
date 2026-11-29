@@ -12,13 +12,14 @@ on:
         options:
           - native
           - ui-audit
+          - ui-tools
 
 permissions:
   contents: read
 
 jobs:
   linux:
-    if: github.event_name != 'workflow_dispatch' || inputs.scope != 'ui-audit'
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'native'
     name: Linux native build and media tests
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -51,7 +52,7 @@ jobs:
           exit "$status"
 
   windows:
-    if: github.event_name != 'workflow_dispatch' || inputs.scope != 'ui-audit'
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'native'
     name: Windows native build and unsigned installer
     runs-on: windows-2022
     timeout-minutes: 120
@@ -119,3 +120,33 @@ jobs:
           path: ${{ runner.temp }}/ui-audit.log
           if-no-files-found: warn
           retention-days: 14
+
+  ui-tools:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'ui-tools'
+    name: Tools panel regression tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_BUILD_JOBS: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install native development dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev
+      - name: Test tools panel
+        shell: bash
+        run: |
+          set +e
+          cargo test --locked -p filmcraft-ui-egui --lib panels::tools::tests -- --test-threads=2 2>&1 | tee "$RUNNER_TEMP/tools-tests.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "tools-tests.log").read_text(errors="replace")[-1800:]; print("::error title=Tools regression failure::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+          else
+            python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "tools-tests.log").read_text(errors="replace"); print("::notice title=Tools regression result::" + next((line for line in reversed(text.splitlines()) if line.startswith("test result:")), "No test summary found"))'
+          fi
+          exit "$status"
