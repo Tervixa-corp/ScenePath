@@ -414,9 +414,8 @@ pub fn font_families() -> Vec<FontFamily> {
     vec![FontFamily::Proportional, FontFamily::Monospace, FontFamily::Name("semibold".into()), FontFamily::Name("medium".into())]
 }
 
-/// Install the Latin UI fonts, Chinese fallback (craft-fonts or an installed face), Japanese
-/// craft-fonts, Arabic and Hebrew fallbacks (craft-fonts or installed faces, `crate::rtl`) and
-/// egui visuals. Document names keep their glyphs in every interface language.
+/// Install Latin and regional fonts, a bundled CJK fallback, and egui visuals. Other scripts
+/// may require craft-fonts or system faces; not every Unicode character is covered.
 pub fn install(ctx: &egui::Context, t: &Tokens) {
     let mut fonts = FontDefinitions::default();
     fonts.font_data.insert("inter".into(), Arc::new(FontData::from_static(filmcraft_text::fonts::INTER_REGULAR)));
@@ -430,6 +429,16 @@ pub fn install(ctx: &egui::Context, t: &Tokens) {
     // Japanese before Chinese: the two share code points, and Japanese text must keep Japanese
     // glyph forms; Chinese faces still cover the hanzi Japanese fonts lack
     add_craft_fonts(&mut fonts);
+    // A Japanese system font must precede the generic bundled CJK fallback; a later
+    // lowest-priority insertion would be shadowed by it for shared Han characters.
+    if !crate::i18n::craft_japanese_font()
+        && let Some(font) = crate::i18n::system_japanese_font()
+    {
+        fonts.font_data.insert(crate::i18n::JAPANESE_FONT.into(), font);
+        for stack in fonts.families.values_mut() {
+            stack.push(crate::i18n::JAPANESE_FONT.into());
+        }
+    }
     crate::cjk::install(&mut fonts);
     crate::rtl::install(&mut fonts);
     // Always retain an offline CJK fallback, even on systems without matching fonts. Add it
