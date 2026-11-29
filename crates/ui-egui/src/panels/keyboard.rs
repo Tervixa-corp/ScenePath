@@ -133,11 +133,11 @@ pub const COMMANDS: &[UiCommand] = &[
     uic!("mixer.showHideTracks", "Show/Hide Tracks…", [], None),
     uic!("mixer.meterInputOnly", "Meter Input(s) Only", [], None),
     uic!("graphics.beginTextEditing", "Begin Text Editing for a Graphic Layer", [], Some("Cmd+Alt+'")),
-    uic!("help.filmcraftHelp", "ScenePath Help…", ["Help"], Some("F1")),
+    uic!("help.filmcraftHelp", "ScenePath help (online)…", ["Help"], Some("F1")),
     uic!("app.quit", "Quit ScenePath", [], Some("Cmd+Q")),
 ];
 
-/// FilmCraft's documentation (Help ▸ FilmCraft Help…, F1).
+/// ScenePath's online documentation (Help ▸ ScenePath help…, F1).
 pub const HELP_URL: &str = "https://github.com/Tervixa-corp/ScenePath/tree/main/docs";
 
 const HEIGHT_STEP: f32 = 12.0;

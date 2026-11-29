@@ -23,8 +23,7 @@ pub(crate) fn craft_fonts() -> impl Iterator<Item = &'static filmcraft_text::fon
     filmcraft_text::fonts::CRAFT_FONTS.iter().filter(|f| f.scripts.iter().any(|s| matches!(*s, "Hans" | "Hant")))
 }
 
-// Hangul: neither the UI fonts nor the Chinese/Japanese fallbacks have it, so typed, pasted and
-// IME-composed Korean drew as missing-glyph boxes (artcraft#2093).
+// Prefer an installed regional Hangul face over the bundled generic CJK fallback.
 const KOREAN_SAMPLE: &str = "한국어입력테스트";
 const KOREAN_PREFERRED: &[&str] = &["Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR", "Source Han Sans K", "NanumGothic"];
 
@@ -80,16 +79,16 @@ fn find_system_font(sample: &str, preferred: &[&str]) -> Option<Arc<FontData>> {
     Some(Arc::new(FontData::from_blob(Arc::new(face.data()?), face.info.index)))
 }
 
-/// Whether [`install`] has a Hangul face to add (an installed system face; none is bundled).
-/// The Korean interface needs one.
+/// Korean is available through the bundled CJK fallback.
 pub(crate) fn korean_available() -> bool {
-    korean_font().is_some()
+    // theme::install always appends the bundled CJK fallback.
+    true
 }
 
-/// Whether [`install`] has a Chinese face to add: craft-fonts Hans/Hant faces, or an installed
-/// system face (scanned once per process). The Simplified Chinese interface needs one.
+/// Chinese is available through the bundled CJK fallback.
 pub(crate) fn available() -> bool {
-    craft_fonts().next().is_some() || system_font().is_some()
+    // theme::install always appends the bundled CJK fallback.
+    true
 }
 
 /// Append Chinese faces after the Latin UI fonts and the Japanese fallbacks. This keeps the

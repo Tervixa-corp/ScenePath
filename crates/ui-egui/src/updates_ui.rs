@@ -71,7 +71,7 @@ pub(crate) fn check(app: &mut FilmcraftApp) -> Result<Value, String> {
     #[cfg(not(target_arch = "wasm32"))]
     {
         if app.updates_rt.disabled {
-            return Err("Automatic network update checks are disabled in Tervixa ScenePath.".into());
+            return Err("Updates are not available in this experimental ScenePath build.".into());
         }
         app.updates_rt.check_requested = true;
         app.updates_rt.manual_window_open = true;
@@ -360,6 +360,6 @@ mod nightly_tests {
         let mut app = crate::FilmcraftApp::new(filmcraft_engine::Session::default());
         app.set_startup_update_check(true);
         app.disable_updates();
-        assert!(super::check(&mut app).unwrap_err().contains("Tervixa ScenePath"));
+        assert!(super::check(&mut app).unwrap_err().contains("ScenePath"));
     }
 }

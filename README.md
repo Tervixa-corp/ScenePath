@@ -1,70 +1,44 @@
-# Tervixa ScenePath
+# Tervixa ScenePath — experimental native editor
 
-> **"Every scene has a story."**  
-> Built by **Tervixa Forge** (**Tervixa Corp**) — 100% Native Rust Desktop Non-Linear Video Editor (NLE) & Headless CLI.
+ScenePath is a work-in-progress Rust desktop editor by Tervixa Forge, based on FilmCraft. This is **not a release**, not a verified editing workflow, and not feature- or reliability-equivalent to Premiere Pro or FilmCraft. Do not use this build for irreplaceable work; back up projects and source media first. “ScenePath” is a working name, not a claim of trademark clearance.
 
----
+## Build and run
 
-## Overview
+- Rust **1.95 or newer**, Cargo, a working native C toolchain, network access to GitHub and crates.io for dependencies, a desktop session and an appropriate graphics driver are required.
+- Linux (development target): install ALSA, X11 and Wayland development packages and `pkg-config`, then run `cargo run --locked -p filmcraft -- --empty`. Depending on the distribution the packages include `libasound2-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev libwayland-dev libxkbcommon-dev`. Linux desktop compilation passed in GitHub CI; a graphical run has not been verified here.
+- Windows: install Rust and the Visual Studio C++ build tools; `cargo run --locked -p filmcraft -- --empty`. macOS: install Rust and Xcode command-line tools. Windows release compilation and a `--version` smoke test passed in GitHub CI; GUI use and macOS remain untested.
+- The candidate integration contains both `scenepath` and legacy `filmcraft` native app/CLI packages; they are not yet unified. Project dialogs default to `.spproj` and also accept `.fcproj`; the schema derives from FilmCraft. Comprehensive compatibility and migration have not been verified. ScenePath uses separate default settings/recovery folders.
+- A nonfunctional web-package stub retains the upstream manifest for the pinned lockfile; **ScenePath has no browser UI or embedded webview**.
 
-**Tervixa ScenePath** (short name: **ScenePath**) is a local-first, 100% native Rust desktop non-linear video editor (`scenepath` / `scenepath.exe`) and headless automation CLI / MCP server (`scenepath-cli` / `scenepath-cli.exe`).
+### Experimental Windows setup
 
-- **100% Self-Contained Native Rust Codebase (`1,165,236+` `.rs` lines / 11.65+ Lakh LOC)**: Ships `3,314` `.rs` source files across `98` in-repo native Rust crates (`30` NLE engine & UI crates + `scenepath` desktop app + `scenepath-cli` CLI/MCP server + `xtask` + `64` vendored pure-Rust media/codec/GPU/UI foundation crates in `vendor/craft-libs`).
-- **Zero Webview / Zero Electron**: Rendered natively on the GPU via `wgpu` (DirectX 12 on Windows, Metal on macOS, Vulkan on Linux) and `egui`/`eframe`, with native OS windowing (`winit`), native file pickers (`rfd`), native OS accessibility (`accesskit`), and low-latency native audio (`cpal` / WASAPI / CoreAudio / PipeWire-ALSA).
-- **Local-First & Privacy-Respecting**: Runs completely offline on your workstation. Zero mandatory sign-in, zero subscription or paywall, zero export watermarks, zero telemetry, and **automatic startup network update checks disabled by default**.
-- **Static Windows Runtime (`+crt-static`)**: Both `scenepath.exe` and `scenepath-cli.exe` statically link the Windows C runtime, so `Tervixa-ScenePath-Setup.exe` (`setup.exe`) installs and launches cleanly on fresh Windows 10/11 systems without requiring a separate Visual C++ Redistributable.
+`.github/workflows/windows-experimental.yml` is a manual GitHub Actions workflow: it runs selected foundation tests, builds the native executable, uses Inno Setup 6 and uploads an unsigned `setup.exe` as an Actions artifact. It does not publish a release. The separate manual workflow has not been dispatched; native CI built an unsigned installer artifact, but installation and dependency/codec licensing must be tested and audited before redistribution. The branch and draft PR were pushed. No signing or release has been performed. The installer version is supplied from the workspace version by the workflow; manual Inno Setup runs must pass `/DAppVersion=<workspace version>`. The installer uses a per-user folder and does not need administrator access; Windows may warn because it is unsigned.
 
----
+## Comparison and implementation plan
 
-## Complete Workbench & Feature Matrix
+See [the source audit, reference comparison and ordered plan](docs/COMPARISON-AND-PLAN.md), the [screen/tool test plan](docs/SCREEN-AND-TOOL-TEST-PLAN.md), the [literal UI command inventory](docs/ui-command-inventory.csv) and the [UI integration-test declaration inventory](docs/ui-test-inventory.csv). The inventory is not a functional test or an exhaustive list of controls.
 
-Tervixa ScenePath provides a complete professional NLE workbench (`Import` · `Edit` · `Export` mode header, customizable workspaces, and dockable multi-tab panels):
+## Current status
 
-| Area | Included Capabilities |
-|---|---|
-| **Workspaces & Docking** | `Editing`, `Color`, `Effects`, `Audio`, `Captions and Graphics`, `Assembly`, `Review`, custom saved workspaces, floating OS windows, panel maximize (`~`), and 17 UI languages. |
-| **Project, Bins & Media Browser** | Hierarchical bins, search bins, list & thumbnail icon views with hover-scrub, metadata columns, proxy attach/reconnect, offline media relinking, and non-destructive `.spproj` (plus `.fcproj`-compatible) atomic project saves with auto-save & crash recovery. |
-| **Source & Program Monitors** | Dual monitor transport (`J`/`K`/`L` shuttle, `I`/`O` marks, frame step, loop, safe margins, rulers/guides, zoom `Fit`/`100%`, comparison split/reference view, Trim Monitor, Slip Monitor, and Multicam angle view). |
-| **Multitrack Timeline & Tools** | Unlimited V/A/Caption tracks, Selection (`V`), Track Select Forward/Backward (`A`), Ripple Edit (`B`), Roll Edit (`N`), Rate Stretch (`R`), Razor (`C`), Slip (`Y`), Slide (`U`), Pen (`P`), Hand (`H`), Zoom (`Z`), Type (`T`) & Shape tools, snapping, linked selection, nested sequences, multicam cutting, audio waveforms, clip/track keyframes, and markers. |
-| **Effects, Motion & Masks** | Keyframeable Motion (Position, Scale, Rotation, Anchor Point, Anti-flicker), Opacity & blend modes, Crop, Time Remapping / Optical-flow-aware speed & freeze frames, Bezier/ellipse/rectangle effect masks, transitions (Cross Dissolve, Dip to Black/White, Wipes, Slides, Constant Power/Gain audio fades), and `.prfpset` / JSON preset import/export. |
-| **Color Grading & Video Scopes** | Linear-light 32-bit float compositing, HDR (PQ / HLG / ITU-R BT.2390 EETF tone mapping), Basic Correction, Creative, RGB & HSL Curves, Color Wheels & Match, HSL Secondary, Vignette, `.cube` / `.3dl` LUT import & export, plus real-time **Waveform**, **RGB Parade**, **Vectorscope (YUV/HLS)**, and **Histogram** scopes. |
-| **Audio Mixers, DSP & Essential Sound** | Audio Clip Mixer & Audio Track Mixer with submixes, pan, solo/mute, voiceover recording, **Essential Sound** (Dialogue, Music, SFX, Ambience, Auto-Ducking, Loudness auto-match), Parametric EQ, Compressor, Limiter, DeEsser, Noise/Hum reduction, Reverb, Delay, LUFS / True-Peak metering, and Music Remix duration retiming. |
-| **Text, Transcript, Captions & TTS** | Pure-Rust CPU **Whisper** speech-to-text transcription with word timestamps & speaker labels, text-based timeline editing, **SRT / WebVTT / SCC / MCC / EBU-STL / TTML** closed & open captions, **Kokoro-82M** neural voices & built-in formant TTS narration, and **Graphics** vector shapes, rich typography, and `.fcgt` motion graphics templates. |
-| **Codecs, Export & Interchange** | Pure-Rust & OS-accelerated decode/encode across **H.264, HEVC, AV1, VP9, VP8, Apple ProRes, Avid DNxHD/DNxHR, MPEG-2, MJPEG, CinemaDNG, DPX, OpenEXR, PNG, TIFF, WebP, GIF, WAV, AIFF, FLAC, AAC, MP3, Opus, Ogg Vorbis**, MP4/MOV/MKV/WebM/MXF/AVI containers, Quick Export & Batch Queue, and **CMX 3600 EDL, FCPXML, OpenTimelineIO (`.otio`), AAF, OMF, and ALE** interchange. |
+- **Implemented in imported upstream code, not verified in this fork:** native egui/eframe desktop, media import and native codecs, timeline operations, undo/redo, project save and recovery, playback and export, numerous effects, color and audio panels. Upstream calls its own editor alpha; upstream feature descriptions are not proof that these paths work in this fork.
+- **Modified but not runtime-verified:** original geometric app icon and text wordmark, window name, separate default data folder, upstream auto-updater disabled, default demo disabled, experimental Windows packaging. Internal IDs, translation strings, file formats, some UI text and legacy helpers still say FilmCraft; rebranding and privacy review are incomplete.
+- **Not verified:** format/lint, native GUI launch, interactive import/edit/save/reopen/playback/export, installation/uninstall, accessibility, performance, network behavior, and macOS. A synthetic camera/ProRes workflow passed, while a phone VFR/H.264 export comparison failed (see verification notes). Some upstream menus may expose partial functionality or refer to upstream help; do not assume every button works. No claim of frame-exact export or synchronized playback is made here.
+- **Not implemented:** ScenePath-specific complete visual identity, validated production-grade workflows, a complete third-party dependency/codec redistribution audit, and full professional parity. No public distribution is authorized by this work.
 
----
+## Architecture and privacy
 
-## Building & Installing on Windows
+The imported layered Rust workspace separates exact-time and project data (`crates/time`, `project`, `format`), commands and undo (`edit`, `engine`), media/codecs, rendering/GPU/export, and the native egui UI. The selected upstream backend implements media codecs in Rust with platform APIs for some hardware paths, not FFmpeg; FFmpeg is an external test oracle in upstream tests. The desktop updater is disabled rather than pointed at FilmCraft releases. Optional speech/voice model features are not enabled by the default desktop build; upstream code includes optional downloads. Other inherited networking and links still require a thorough audit before promising no network access. Editing and saving are intended to be local, but have not been independently verified here.
 
-### Automated GitHub Actions Installer (`setup.exe`)
+## Provenance and terms
 
-Pushes to `arena/**` or `main` (and manual `workflow_dispatch` runs) trigger `.github/workflows/windows-installer.yml` on `windows-latest`, which:
-1. Verifies crate architecture boundaries (`cargo run -p xtask -- layers`) and asset attribution sidecars (`cargo run -p xtask -- assets`).
-2. Compiles native `scenepath.exe` (Windows GUI subsystem `2`, embedded `scenepath.ico` + `VERSIONINFO`) and `scenepath-cli.exe` (Windows Console subsystem `3`) with `+crt-static`, Whisper speech-to-text, and Kokoro neural TTS enabled.
-3. Packages **`Tervixa-ScenePath-Setup.exe`** (`setup.exe`) via NSIS (`packaging/windows/installer.nsi`) and **`Tervixa-ScenePath-Windows-x64-Portable.zip`**.
-4. Performs an automated silent install (`Tervixa-ScenePath-Setup.exe /S`), runs an end-to-end `.spproj` save + H.264 `.mp4` export verification with `scenepath-cli.exe`, and uploads the installer artifacts.
+This is a modified source copy of [FilmCraft](https://github.com/storytold/filmcraft), revision `99073f6e407140f9da3850a7d376de7d44d14a18` (2026-11-29). Its code is MIT OR Apache-2.0, at the recipient's choice; see `LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE` and `ATTRIBUTION.md`. The ScenePath product's own license has not been selected. ArtCraft's restricted brand artwork and upstream app icon are not included; ScenePath's icon is newly drawn. The unchanged upstream notice mentions files that were intentionally not copied. Attribution lists upstream assets, including some not present in this fork. Bundled Inter, Noto Serif, Noto Sans CJK JP and JetBrains Mono fonts retain their OFL notices. Pinned Git and Cargo dependencies have their own terms: inspect `Cargo.lock`, upstream notices and dependency source, including fonts and codec/patent obligations, before redistribution. This is not legal clearance. See `docs/DECISIONS.md`.
 
-### Local Developer Build (Windows PowerShell 7 + Rust 1.95+ + NSIS)
+## Reproducible acceptance test to run next
 
-```powershell
-# Build release executables, verify PE headers, and generate dist\release\Tervixa-ScenePath-Setup.exe:
-pwsh ./packaging/windows/package.ps1 -Arch x64
-```
+Generate an original short test video with changing frames and audible tone using a locally installed FFmpeg; checksum the source. Open ScenePath, create a project, import the clip, add it to the timeline, split/trim/move, undo/redo, save, close and reopen, then export. Independently use `ffprobe` and FFmpeg to inspect streams, duration, frame order and audio, and compare the source checksum. Test missing media, malformed input and output conflicts. Record actual results and tolerances; none of this has yet been run here.
 
-### Headless CLI & MCP Server (`scenepath-cli`)
+Follow-up edits and verification results: [verification notes](docs/VERIFICATION-2026-11-29.md).
 
-```powershell
-scenepath-cli --version
-scenepath-cli commands
-scenepath-cli probe clip.mp4
-scenepath-cli --project MyEdit.spproj export Render.mp4 --format h264
-scenepath-cli mcp
-```
+## Integration in progress
 
----
-
-## Provenance, Attribution & Licensing
-
-- **Upstream Foundation**: Derived from open-source **FilmCraft** (`storytold/filmcraft`) and **craft-libs** (`storytold/craft-libs`), `Copyright (c) 2026 ArtCraft Team and the FilmCraft contributors`, used under their dual **`MIT OR Apache-2.0`** licenses (`LICENSE-MIT`, `LICENSE-APACHE`).
-- **ScenePath Product License Status**: Tervixa Corp has not yet finalized or announced a license for Tervixa ScenePath's own product distribution as a whole; upstream `MIT OR Apache-2.0` crates and `SIL OFL 1.1` fonts retain their respective open licenses in full (see `NOTICE`, `THIRD_PARTY_LICENSES.md`, and `ATTRIBUTION.md`).
-- **Trademark Compliance & Working Name Caveat**: All ArtCraft brand marks, logos, icons, and domains have been removed and replaced with original Tervixa ScenePath artwork. Tervixa ScenePath is an independent product by Tervixa Forge (Tervixa Corp) and is not affiliated with or endorsed by ArtCraft or Adobe Inc. *"Tervixa ScenePath"* and *"ScenePath"* are working names without completed formal trademark registration and remain configurable in `assets/brand/branding.json`.
+The merged source also contains the independently developed `scenepath` and `scenepath-cli` packages, vendored craft-libs and a separate Windows packaging workflow from main. The two sets of application entry points and installer recipes have not yet been unified. Their combined builds, output files, licenses and runtime behavior require verification before redistribution. See [the reconciliation checklist](docs/MERGE-RECONCILIATION.md).

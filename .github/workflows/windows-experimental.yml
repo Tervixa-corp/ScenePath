@@ -1,0 +1,37 @@
+name: Experimental Windows installer
+
+# Explicit manual run only. This does not publish a release or sign the binary.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify Rust version
+        run: rustc --version
+      - name: Test editing foundations
+        run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
+      - name: Build native editor
+        run: cargo build --locked --release -p filmcraft
+      - name: Build unsigned setup.exe
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "Inno Setup 6 was not found on this runner" }
+          $version = python -c "import tomllib; print(tomllib.load(open('Cargo.toml', 'rb'))['workspace']['package']['version'])"
+          if ($LASTEXITCODE -ne 0 -or -not $version) { throw "Unable to read workspace version" }
+          & $iscc "/DAppVersion=$version" packaging/windows/scenepath.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scenepath-windows-experimental-unsigned
+          path: packaging/windows/output/setup.exe
+          if-no-files-found: error
+          retention-days: 14

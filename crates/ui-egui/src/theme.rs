@@ -414,9 +414,8 @@ pub fn font_families() -> Vec<FontFamily> {
     vec![FontFamily::Proportional, FontFamily::Monospace, FontFamily::Name("semibold".into()), FontFamily::Name("medium".into())]
 }
 
-/// Install the Latin UI fonts, Chinese fallback (craft-fonts or an installed face), Japanese
-/// craft-fonts, Arabic and Hebrew fallbacks (craft-fonts or installed faces, `crate::rtl`) and
-/// egui visuals. Document names keep their glyphs in every interface language.
+/// Install Latin and regional fonts, a bundled CJK fallback, and egui visuals. Other scripts
+/// may require craft-fonts or system faces; not every Unicode character is covered.
 pub fn install(ctx: &egui::Context, t: &Tokens) {
     let mut fonts = FontDefinitions::default();
     fonts.font_data.insert("inter".into(), Arc::new(FontData::from_static(filmcraft_text::fonts::INTER_REGULAR)));
@@ -430,8 +429,24 @@ pub fn install(ctx: &egui::Context, t: &Tokens) {
     // Japanese before Chinese: the two share code points, and Japanese text must keep Japanese
     // glyph forms; Chinese faces still cover the hanzi Japanese fonts lack
     add_craft_fonts(&mut fonts);
+    // A Japanese system font must precede the generic bundled CJK fallback; a later
+    // lowest-priority insertion would be shadowed by it for shared Han characters.
+    if !crate::i18n::craft_japanese_font()
+        && let Some(font) = crate::i18n::system_japanese_font()
+    {
+        fonts.font_data.insert(crate::i18n::JAPANESE_FONT.into(), font);
+        for stack in fonts.families.values_mut() {
+            stack.push(crate::i18n::JAPANESE_FONT.into());
+        }
+    }
     crate::cjk::install(&mut fonts);
     crate::rtl::install(&mut fonts);
+    // Always retain an offline CJK fallback, even on systems without matching fonts. Add it
+    // after regional system/craft faces so those can preserve language-specific glyph forms.
+    fonts.font_data.insert("bundled-cjk".into(), Arc::new(FontData::from_static(filmcraft_text::fonts::NOTO_CJK_REGULAR)));
+    for stack in fonts.families.values_mut() {
+        stack.push("bundled-cjk".into());
+    }
     craft_ui::fonts::load(ctx, fonts);
     apply_visuals(ctx, t);
 }
@@ -681,7 +696,7 @@ mod tests {
                 // craft-fonts) and the Hangul face (none is in craft-fonts)
                 let stack: Vec<&String> = stack
                     .iter()
-                    .filter(|n| !crate::rtl::is_system_face(n) && n.as_str() != crate::cjk::KOREAN_FACE && n.as_str() != crate::cjk::THAI_FACE)
+                    .filter(|n| !crate::rtl::is_system_face(n) && n.as_str() != crate::cjk::KOREAN_FACE && n.as_str() != crate::cjk::THAI_FACE && n.as_str() != "bundled-cjk")
                     .collect();
                 let first = stack.iter().position(|n| n.starts_with("craft:")).unwrap_or(stack.len());
                 assert!(first > 0 && stack[first..].iter().all(|n| n.starts_with("craft:")), "{family:?}: {stack:?}");
@@ -700,6 +715,19 @@ mod tests {
         let galley = ctx.fonts_mut(|f| f.layout_no_wrap(JAPANESE.into(), FontId::new(13.0, FontFamily::Proportional), Color32::WHITE));
         assert_eq!(galley.rows.iter().map(|r| r.glyphs.len()).sum::<usize>(), JAPANESE.chars().count());
         assert!(galley.size().x > 13.0 * 4.0, "{:?}", galley.size());
+    }
+
+    #[test]
+    fn bundled_cjk_renders_without_a_system_font() {
+        let ctx = installed();
+        ctx.fonts_mut(|fonts| {
+            for family in [FontFamily::Proportional, FontFamily::Monospace] {
+                let font = FontId::new(13.0, family);
+                for ch in "日本語にほんご한국어中文轨道".chars() {
+                    assert!(fonts.has_glyph(&font, ch), "missing {ch} in {font:?}");
+                }
+            }
+        });
     }
 
     /// Latin text keeps its UI faces, with or without craft-fonts and system Chinese fonts.

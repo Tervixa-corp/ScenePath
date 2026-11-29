@@ -73,6 +73,16 @@ fn every_panel_opens_from_the_window_menu() {
     }
 }
 
+#[test]
+fn libraries_reports_that_it_is_unavailable_and_points_to_local_project_media() {
+    let mut d = Driver::demo();
+    d.ok("ui.menu.invoke", json!({"id": "window.panel.Libraries"}));
+    d.frames(3);
+    assert!(d.has("panel.tab.Libraries"));
+    let label = d.label("libraries.unavailable");
+    assert!(label.contains("not available") && label.contains("Project panel"), "{label}");
+}
+
 /// #284 point 3: the panel menu's Maximize Frame keeps the layout (Restore Frame brings it back),
 /// and closing every panel still leaves a dock that Window ▸ can reopen panels into.
 #[test]

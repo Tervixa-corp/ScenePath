@@ -526,12 +526,10 @@ fn switch_and_check(app: &mut App, ctx: &egui::Context, name: &str, lang: Langua
 fn language_commands_switch_and_persist_without_a_document() {
     let mut app = App::new(filmcraft_engine::Session::default());
     let ctx = egui::Context::default();
-    // Japanese needs an installed font (see `japanese_needs_an_installed_font`); skip that step without one
-    if craft_japanese_font() || system_japanese_font().is_some() {
-        switch(&mut app, &ctx, "app.language.japanese");
-        assert_eq!(app.ui.language, Language::Ja);
-        assert_ui_persists(&app, Language::Ja, "ja");
-    }
+    // Japanese is available offline with the bundled CJK font.
+    switch(&mut app, &ctx, "app.language.japanese");
+    assert_eq!(app.ui.language, Language::Ja);
+    assert_ui_persists(&app, Language::Ja, "ja");
     switch(&mut app, &ctx, "app.language.spanish");
     assert_eq!(app.ui.language, Language::Es);
     assert_restart_keeps(&app, Language::Es);
@@ -767,19 +765,13 @@ fn czech_renders_with_bundled_fonts() {
 }
 
 #[test]
-fn japanese_needs_an_installed_font() {
+fn japanese_works_with_the_bundled_or_installed_font() {
     let mut app = crate::FilmcraftApp::new(filmcraft_engine::Session::default());
     let ctx = egui::Context::default();
     crate::theme::install(&ctx, &crate::theme::Tokens::for_kind(crate::theme::ThemeKind::default()));
     let r = crate::menus::invoke(&mut app, &ctx, "app.language.japanese", serde_json::json!({}));
     let craft = craft_japanese_font();
-    if !craft && system_japanese_font().is_none() {
-        // no craft-fonts and no system font: refused, and the interface stays English
-        assert!(r.is_err(), "{r:?}");
-        assert_eq!(app.ui.language, Language::En);
-        return;
-    }
-    assert!(r.is_ok(), "{r:?}");
+    assert!(r.is_ok(), "the bundled CJK fallback supports Japanese: {r:?}");
     let mut output = ctx.run_ui(egui::RawInput::default(), |_| {});
     output.textures_delta.clear();
     ctx.fonts_mut(|fonts| {
@@ -790,11 +782,12 @@ fn japanese_needs_an_installed_font() {
             let mut stack = fonts.definitions().families.get(&family).cloned().unwrap_or_default();
             stack.retain(|n| !crate::rtl::is_system_face(n));
             stack.retain(|n| n != crate::cjk::KOREAN_FACE && n != "system-chinese");
+            assert!(stack.iter().any(|n| n == "bundled-cjk"), "{family:?}: {stack:?}");
             if craft {
-                assert!(stack.last().is_some_and(|n| n.starts_with("craft:")), "{family:?}: {stack:?}");
+                assert!(stack.iter().any(|n| n.starts_with("craft:")), "{family:?}: {stack:?}");
                 assert!(!stack.iter().any(|n| n == JAPANESE_FONT), "{family:?}: {stack:?}");
-            } else {
-                assert_eq!(stack.last().map(String::as_str), Some(JAPANESE_FONT), "{family:?}: {stack:?}");
+            } else if system_japanese_font().is_some() {
+                assert!(stack.iter().any(|n| n == JAPANESE_FONT), "{family:?}: {stack:?}");
             }
         }
         // and the glyphs resolve. (Only families whose replacement-box face is another font:

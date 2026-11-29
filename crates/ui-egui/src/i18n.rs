@@ -422,9 +422,9 @@ const PREFERRED_JAPANESE: &[&str] = &[
     "VL Gothic",
 ];
 
-const JAPANESE_FONT: &str = "system-japanese";
+pub(crate) const JAPANESE_FONT: &str = "system-japanese";
 
-/// A Japanese font already installed on this system, for the interface (none is bundled). Looked up
+/// A Japanese font already installed on this system, for the interface. Looked up
 /// once per process: the system font folders are scanned on first use (name tables only), then the
 /// chosen face's file is read. `None` on the web and on systems without a Japanese font.
 pub fn system_japanese_font() -> Option<Arc<egui::FontData>> {
@@ -457,14 +457,15 @@ pub fn craft_japanese_font() -> bool {
 }
 
 /// Japanese for the interface: true when built with the craft-fonts (already installed by
-/// `theme::install`). Otherwise add the system's Japanese font as the last fallback of every theme font family, from the next
-/// pass on. Returns false (and changes nothing) when no Japanese font is installed. Call it again
-/// after `theme::install`, which replaces the font definitions.
+/// `theme::install`). Otherwise add the system's Japanese font when available. The bundled CJK
+/// fallback permits offline use when neither is installed. Call after `theme::install`, which
+/// replaces the font definitions.
 pub fn install_japanese_font(ctx: &egui::Context) -> bool {
     if craft_japanese_font() {
         return true;
     }
-    let Some(font) = system_japanese_font() else { return false };
+    // The theme always installs Noto Sans CJK as an offline fallback.
+    let Some(font) = system_japanese_font() else { return true };
     let families = crate::theme::font_families()
         .into_iter()
         .map(|family| egui::epaint::text::InsertFontFamily { family, priority: egui::epaint::text::FontPriority::Lowest })
@@ -474,16 +475,14 @@ pub fn install_japanese_font(ctx: &egui::Context) -> bool {
     true
 }
 
-/// Whether the interface can show Simplified Chinese: `theme::install` always adds a Chinese
-/// fallback face when there is one (craft-fonts Hans/Hant faces, otherwise an installed system
-/// face, see `cjk.rs`), so nothing needs installing here. False on systems without either.
+/// Whether the interface can show Simplified Chinese: theme installation includes an offline CJK
+/// fallback, in addition to any regional craft-fonts or installed system faces.
 pub fn chinese_font_available() -> bool {
     crate::cjk::available()
 }
 
-/// Whether the interface can show Korean: `theme::install` adds an installed system Hangul face
-/// (Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR…, see `cjk.rs`) when there is one; none
-/// is bundled. False on systems (and the web) without one.
+/// Whether the interface can show Korean: theme installation includes an offline CJK fallback,
+/// in addition to any installed regional Hangul face.
 pub fn korean_font_available() -> bool {
     crate::cjk::korean_available()
 }

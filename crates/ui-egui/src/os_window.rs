@@ -54,7 +54,7 @@ pub fn app_id() -> &'static str {
 pub const fn name_for(identity: LaunchIdentity) -> &'static str {
     match identity {
         LaunchIdentity::Stable => "Tervixa ScenePath",
-        LaunchIdentity::NightlyV1 => "Tervixa ScenePath Nightly",
+        LaunchIdentity::NightlyV1 => "Tervixa ScenePath (experimental)",
     }
 }
 

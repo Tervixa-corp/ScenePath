@@ -1,0 +1,8 @@
+asset:        NotoSansCJKjp-Regular.otf
+title:        Noto Sans CJK JP Regular
+author:      The Noto Project Authors and contributors
+source:       https://github.com/notofonts/noto-cjk/blob/main/Sans/OTF/Japanese/NotoSansCJKjp-Regular.otf
+license:      OFL-1.1
+license-file: assets/fonts/OFL-NotoSansCJK.txt
+added:        2026-11-29 for ScenePath
+notes:        Unmodified version 2.004 font; upstream Git blob f56224957fb13a81b4c14bac34f2f058a017f9fb. Used as a bundled CJK fallback; license and copyright metadata are retained in the font.

@@ -1,20 +1,19 @@
 //! Community and project links (Help menu, About dialog, header Discord button, Home screen).
 //!
-//! FilmCraft is part of the ArtCraft family: the community lives on the ArtCraft Discord, every
-//! app has a page on the ArtCraft website and a public GitHub repository.
+//! Explicit, user-initiated links to ScenePath and Tervixa. These are not used at startup.
 
 /// The app's short name, used in the website and repository URLs.
 pub const APP: &str = "ScenePath";
 
-/// The ArtCraft community Discord.
+/// Tervixa Forge website (legacy command id: `help.discord`).
 pub const DISCORD: &str = "https://forge.tervixa.in";
-/// The ArtCraft website.
+/// Tervixa website.
 pub const WEBSITE: &str = "https://tervixa.in";
-/// FilmCraft's page on the ArtCraft website.
+/// ScenePath's project page.
 pub const APP_PAGE: &str = "https://github.com/Tervixa-corp/ScenePath";
-/// FilmCraft's source repository.
+/// ScenePath's source repository.
 pub const GITHUB: &str = "https://github.com/Tervixa-corp/ScenePath";
-/// New issue on FilmCraft's repository.
+/// New issue on ScenePath's repository.
 pub const ISSUES: &str = "https://github.com/Tervixa-corp/ScenePath/issues";
 
 /// (command id, label, url) for every link, in menu order.

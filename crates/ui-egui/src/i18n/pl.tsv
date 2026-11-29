@@ -133,7 +133,7 @@
 	Fill frame	Wypełnij klatkę
 	ScenePath Help…	Pomoc ScenePath…
 	ScenePath on GitHub	ScenePath w serwisie GitHub
-	ScenePath Project Page	ScenePath w tervixa.in
+	ScenePath Project Page	ScenePath Project Page
 	Find Next	Znajdź następny
 	Find…	Znajdź…
 	Fit	Dopasuj
@@ -176,7 +176,7 @@
 	Insert Frame Hold Segment	Wstaw segment stopklatki
 	Install Motion Graphics Template…	Zainstaluj szablon grafiki ruchomej…
 	Interpret Footage…	Interpretuj materiał…
-	Tervixa Forge…	Dołącz do Discorda Tervixa…
+	Tervixa Forge…	Tervixa Forge…
 	Keyboard Shortcuts…	Skróty klawiaturowe…
 	Label	Etykieta
 	Labels…	Etykiety…
@@ -371,7 +371,7 @@
 	Master volume: use the Audio Track Mixer	Głośność główna: użyj miksera ścieżek audio
 	Search	Szukaj
 	Quick Export	Szybki eksport
-	Tervixa Forge — Every scene has a story.	Dołącz do Discorda Tervixa (forge.tervixa.in)
+	Tervixa Forge — Every scene has a story.	Tervixa Forge — Every scene has a story.
 	Cancel	Anuluj
 	OK	OK
 	Interpret Footage	Interpretuj materiał
@@ -415,7 +415,7 @@
 	Delete Empty Caption Tracks	Usuń puste ścieżki napisów
 	Version {version}	Wersja {version}
 	A clean-room, pure-Rust non-linear video editor. Part of the Tervixa family.	Niezależnie stworzony nieliniowy edytor wideo w czystym Ruście. Część rodziny Tervixa.
-	Tervixa Forge	Dołącz do Discorda Tervixa
+	Tervixa Forge	Tervixa Forge
 	Source code on GitHub	Kod źródłowy w serwisie GitHub
 	Report an issue	Zgłoś problem
 	MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).	MIT LUB Apache-2.0. Czcionki: Inter, Noto Serif i JetBrains Mono (SIL OFL 1.1).

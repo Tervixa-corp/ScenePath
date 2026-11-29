@@ -22,6 +22,10 @@ impl Driver {
 #[test]
 fn community_links_everywhere() {
     let mut d = Driver::demo();
+    // Product-owned links may open only on explicit request, never as an upstream brand.
+    for (_, _, url) in links::ALL {
+        assert!(url.starts_with("https://tervixa.in") || url.starts_with("https://forge.tervixa.in") || url.starts_with("https://github.com/Tervixa-corp/ScenePath"), "{url}");
+    }
     // Help menu: every link is a command that reports the URL it opened.
     for (id, _, url) in links::ALL {
         let r = d.ok("engine.execute", json!({"command": id, "params": {}}));
@@ -32,7 +36,8 @@ fn community_links_everywhere() {
     for (id, label, _) in links::ALL {
         assert!(text.contains(id) && text.contains(label), "Help menu lists {id}");
     }
-    // Header: the Discord button is always there.
+    assert!(text.contains("ScenePath help (online)"), "help is labeled online");
+    // Header: the Tervixa Forge button is always there.
     assert_eq!(d.ids("header.discord"), vec!["header.discord".to_string()]);
     d.snapshot("header");
     // About dialog: Discord first, then website, app page, GitHub, issues.

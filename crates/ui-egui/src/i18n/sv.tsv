@@ -136,7 +136,7 @@
 	Fill frame	Fyll bildrutan
 	ScenePath Help…	ScenePath-hjälp…
 	ScenePath on GitHub	ScenePath på GitHub
-	ScenePath Project Page	ScenePath på tervixa.in
+	ScenePath Project Page	ScenePath Project Page
 	Find Next	Sök nästa
 	Find…	Sök…
 	Fit	Anpassa
@@ -179,7 +179,7 @@
 	Insert Frame Hold Segment	Infoga frysbildssegment
 	Install Motion Graphics Template…	Installera rörlig grafik-mall…
 	Interpret Footage…	Tolka material…
-	Tervixa Forge…	Gå med i Tervixa på Discord…
+	Tervixa Forge…	Tervixa Forge…
 	Keyboard Shortcuts…	Kortkommandon…
 	Label	Etikett
 	Labels…	Etiketter…
@@ -374,7 +374,7 @@
 	Master volume: use the Audio Track Mixer	Huvudvolym: använd ljudspårsmixern
 	Search	Sök
 	Quick Export	Snabbexport
-	Tervixa Forge — Every scene has a story.	Gå med i Tervixa på Discord (forge.tervixa.in)
+	Tervixa Forge — Every scene has a story.	Tervixa Forge — Every scene has a story.
 	Cancel	Avbryt
 	OK	OK
 	Interpret Footage	Tolka material
@@ -418,7 +418,7 @@
 	Delete Empty Caption Tracks	Radera tomma undertextspår
 	Version {version}	Version {version}
 	A clean-room, pure-Rust non-linear video editor. Part of the Tervixa family.	En icke-linjär videoredigerare i ren Rust, utvecklad enligt clean room-metoden. En del av Tervixa-familjen.
-	Tervixa Forge	Gå med i Tervixa på Discord
+	Tervixa Forge	Tervixa Forge
 	Source code on GitHub	Källkod på GitHub
 	Report an issue	Rapportera ett problem
 	MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).	MIT OR Apache-2.0. Typsnitt: Inter, Noto Serif och JetBrains Mono (SIL OFL 1.1).

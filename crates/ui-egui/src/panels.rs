@@ -171,7 +171,11 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, p: PanelKind, rect: Rect)
         PanelKind::EssentialSound => essential_sound::show(app, ui, rect),
         PanelKind::TextToSpeech => tts::show(app, ui, rect),
         PanelKind::ProjectNotes => notes::show(app, ui, rect),
-        other => crate::dock::placeholder(ui, rect, &app.tokens, &tlf!("{panel} — coming in a later milestone", panel = crate::i18n::t(other.title()))),
+        PanelKind::Libraries => {
+            let label = tl!("Libraries are not available yet. Use the Project panel to import and organize local media.");
+            let response = ui.put(rect, egui::Label::new(egui::RichText::new(label).color(app.tokens.text_dim)).wrap());
+            app.auto.add_response("libraries.unavailable", &response, label);
+        }
     }
 }
 

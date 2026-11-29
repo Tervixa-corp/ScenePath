@@ -207,12 +207,6 @@ fn runnable_argv(internal: bool, argv: Vec<std::ffi::OsString>, launch: &launch_
 fn main() -> eframe::Result {
     let Some(arguments) = prepare_launch() else { return Ok(()) };
     let nightly = launch_profile::current().is_nightly();
-    // Windows: the update helper is a copy of this program started with `--finish-update`. A
-    // Nightly is updated by ArtCraft Launcher, never by the stable updater.
-    #[cfg(windows)]
-    if !nightly && let Some(result) = craft_update::self_update::finish(&filmcraft_ui_egui::UPDATE_APP, &arguments) {
-        std::process::exit(i32::from(result.is_err()));
-    }
     // Windows: the graphics test start (graphics/probe.rs) is this program started with
     // `--test-graphics-start <mode>`. It creates the device the window would, then exits.
     let args: Vec<std::ffi::OsString> = arguments.clone();

@@ -1,0 +1,259 @@
+name: Native build and tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Test scope
+        required: true
+        default: native
+        type: choice
+        options:
+          - native
+          - media-audit
+          - media-inspect
+          - ui-audit
+          - ui-tools
+          - ui-log
+      run-id:
+        description: Run ID to inspect when scope is ui-log or media-inspect
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  linux:
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'native'
+    name: Linux native build and media tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install native dependencies and media oracles
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev ffmpeg
+      - name: Static scaffold checks
+        run: python3 -m unittest discover -s tests -v
+      - name: Compile native desktop
+        run: cargo check --locked -p filmcraft
+      - name: Test editing foundations
+        run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
+      - name: Test headless real-media workflows
+        env:
+          FILMCRAFT_REQUIRE_ORACLES: '1'
+          CARGO_TERM_COLOR: never
+        shell: bash
+        run: |
+          set +e
+          cargo test --quiet --locked -p filmcraft-cli --test it workflows:: 2>&1 | tee "$RUNNER_TEMP/media-tests.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "media-tests.log").read_text(errors="replace")[-1800:]; print("::error title=Media workflow failure::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+          fi
+          exit "$status"
+
+  media-audit:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'media-audit'
+    name: Phone media export diagnostics
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_BUILD_JOBS: 2
+      FILMCRAFT_REQUIRE_ORACLES: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install media oracles
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev ffmpeg
+      - name: Run phone export acceptance test with diagnostics
+        env:
+          SCENEPATH_MEDIA_DIAGNOSTICS: ${{ runner.temp }}/media-diagnostics
+        shell: bash
+        run: |
+          set +e
+          cargo test --locked -p filmcraft-cli --test it workflows::phone_vfr_clip_extract_gain_title_to_h264_mp4 -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/media-audit.log"
+          status=${PIPESTATUS[0]}
+          python3 -c 'import os, pathlib; t=pathlib.Path(os.environ["RUNNER_TEMP"],"media-audit.log").read_text(errors="replace"); lines=[l for l in t.splitlines() if "MEDIA_DIAG" in l or "expected source frame" in l or l.startswith("test result:")]; message="\n".join(lines); message += "\nLog tail:\n" + t[-1600:] if "test result: FAILED" in t else ""; print("::notice title=Media diagnostics::" + (message or "No diagnostic summary").replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+          exit "$status"
+      - name: Save generated test media and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-media-diagnostics
+          path: |
+            ${{ runner.temp }}/media-diagnostics/
+            ${{ runner.temp }}/media-audit.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  media-inspect:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'media-inspect'
+    name: Compare saved synthetic phone media
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and analyze generated source and export
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUDIT_RUN_ID: ${{ inputs.run-id }}
+        shell: bash
+        run: |
+          [[ "$AUDIT_RUN_ID" =~ ^[0-9]+$ ]] || { echo "A numeric media audit run ID is required"; exit 1; }
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          gh run download "$AUDIT_RUN_ID" --name phone-media-diagnostics --dir "$RUNNER_TEMP/media-inspect"
+          find "$RUNNER_TEMP/media-inspect" -type f -print
+          python3 -c 'import os, pathlib; files=list(pathlib.Path(os.environ["RUNNER_TEMP"],"media-inspect").rglob("media-audit.log")); t=files[0].read_text(errors="replace")[-3500:] if files else "No saved log found"; print("::notice title=Phone media log tail::" + t.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+          if [ -f "$RUNNER_TEMP/media-inspect/media-diagnostics/phone-source.mp4" ]; then
+            python3 scripts/analyze_phone_diagnostics.py "$RUNNER_TEMP/media-inspect/media-diagnostics"
+          else
+            echo "No generated source/export retained: the test failed before export."
+          fi
+
+  windows:
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'native'
+    name: Windows native build and unsigned installer
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Test editing foundations
+        run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
+      - name: Build native desktop
+        run: cargo build --locked --release -p filmcraft
+      - name: Smoke test command-line version
+        shell: pwsh
+        run: |
+          & target/release/filmcraft.exe --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build unsigned installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "Inno Setup 6 was not found on this runner" }
+          $version = python -c "import tomllib; print(tomllib.load(open('Cargo.toml', 'rb'))['workspace']['package']['version'])"
+          if ($LASTEXITCODE -ne 0 -or -not $version) { throw "Unable to read workspace version" }
+          & $iscc "/DAppVersion=$version" packaging/windows/scenepath.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scenepath-windows-experimental-unsigned
+          path: packaging/windows/output/setup.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  ui-audit:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'ui-audit'
+    name: Headless UI integration audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_BUILD_JOBS: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install native development dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev ffmpeg
+      - name: Run headless egui integration suite
+        shell: bash
+        run: |
+          set +e
+          cargo test --locked -p filmcraft-ui-egui --test it -- --test-threads=2 2>&1 | tee "$RUNNER_TEMP/ui-audit.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "ui-audit.log").read_text(errors="replace")[-1800:]; print("::error title=UI integration audit failure::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+          fi
+          exit "$status"
+      - name: Save test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-audit-log
+          path: ${{ runner.temp }}/ui-audit.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  ui-tools:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'ui-tools'
+    name: Tools and CJK regression tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_BUILD_JOBS: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install native development dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev
+      - name: Test tools panel
+        shell: bash
+        run: |
+          set +e
+          cargo test --locked -p filmcraft-ui-egui --lib panels::tools::tests -- --test-threads=2 2>&1 | tee "$RUNNER_TEMP/tools-tests.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "tools-tests.log").read_text(errors="replace")[-1800:]; print("::error title=Tools regression failure::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+          else
+            python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "tools-tests.log").read_text(errors="replace"); print("::notice title=Tools regression result::" + next((line for line in reversed(text.splitlines()) if line.startswith("test result:")), "No test summary found"))'
+          fi
+          exit "$status"
+
+      - name: Test bundled CJK in text and UI
+        shell: bash
+        run: |
+          set -o pipefail
+          for test in \
+            "-p filmcraft-text --lib bundled_cjk_covers" \
+            "-p filmcraft-ui-egui --lib bundled_cjk_renders" \
+            "-p filmcraft-ui-egui --lib japanese_works_with_the_bundled_or_installed_font"; do
+            set +e
+            cargo test --locked $test -- --test-threads=2 2>&1 | tee "$RUNNER_TEMP/cjk-tests.log"
+            status=${PIPESTATUS[0]}
+            set -e
+            if [ "$status" -ne 0 ]; then
+              python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "cjk-tests.log").read_text(errors="replace")[-1800:]; print("::error title=CJK regression failure::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+              exit "$status"
+            fi
+          done
+
+  ui-log:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'ui-log'
+    name: Inspect UI audit failures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read recorded failure details
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUDIT_RUN_ID: ${{ inputs.run-id }}
+        shell: bash
+        run: |
+          [[ "$AUDIT_RUN_ID" =~ ^[0-9]+$ ]] || { echo "A numeric UI audit run ID is required"; exit 1; }
+          gh run download "$AUDIT_RUN_ID" --name ui-audit-log --dir "$RUNNER_TEMP/ui-log"
+          python3 scripts/ci_ui_diagnostics.py "$RUNNER_TEMP/ui-log/ui-audit.log" 0
+      - name: Read remaining failure details
+        shell: bash
+        run: python3 scripts/ci_ui_diagnostics.py "$RUNNER_TEMP/ui-log/ui-audit.log" 10

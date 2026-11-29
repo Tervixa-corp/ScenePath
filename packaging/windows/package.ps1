@@ -9,8 +9,8 @@
     Tervixa-ScenePath-Windows-<arch>-Portable.zip     Portable bundle (scenepath.exe + scenepath-cli.exe + portable.txt)
     SHA256SUMS.txt                                    Cryptographic SHA-256 digests of all release artifacts
 
-  Both binaries link the C runtime statically (+crt-static), so neither setup.exe nor the portable
-  bundle requires installing any Visual C++ Redistributable on clean Windows 10/11 machines.
+  Both binaries are built with +crt-static. Other runtime dependencies and behavior on a clean
+  Windows installation still need independent verification.
 #>
 param(
   [ValidateSet('x64', 'arm64')] [string] $Arch = 'x64',
@@ -56,7 +56,7 @@ if (-not $SkipBuild) {
   [Environment]::SetEnvironmentVariable($flagVar, '-C target-feature=+crt-static')
 
   Invoke-Native "cargo build ($Target)" {
-    cargo build --release -p scenepath -p scenepath-cli `
+    cargo build --locked --release -p scenepath -p scenepath-cli `
       --features "scenepath/whisper,scenepath/neural-voices,scenepath-cli/whisper" `
       --target $Target
   }

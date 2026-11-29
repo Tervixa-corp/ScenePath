@@ -189,13 +189,23 @@ const FH: usize = 60;
 /// Every video frame of `input`, scaled to 80×60 in `pix_fmt` (`gray` or `rgb24`). `vf` goes
 /// first in the filter chain (e.g. `fps=30` to see a VFR file as an editor shows it).
 fn frames(ffmpeg: &Path, input: &str, vf: Option<&str>, pix_fmt: &str) -> Vec<Vec<u8>> {
+    assert!(matches!(pix_fmt, "gray" | "rgb24"));
+    // Direct `format=gray` uses different luma coefficients when one stream is untagged and the
+    // other tagged BT.709. Decode both to RGB and apply one luma formula for a fair comparison.
     let chain = match vf {
-        Some(f) => format!("{f},scale={FW}:{FH}:flags=area,format={pix_fmt}"),
-        None => format!("scale={FW}:{FH}:flags=area,format={pix_fmt}"),
+        Some(f) => format!("{f},scale={FW}:{FH}:flags=area,format=rgb24"),
+        None => format!("scale={FW}:{FH}:flags=area,format=rgb24"),
     };
-    let bpp = if pix_fmt == "gray" { 1 } else { 3 };
     let raw = ffmpeg_raw(ffmpeg, &[], input, &["-map", "0:v:0", "-vf", &chain, "-fps_mode", "passthrough", "-f", "rawvideo"]);
-    raw.chunks_exact(FW * FH * bpp).map(<[u8]>::to_vec).collect()
+    raw.chunks_exact(FW * FH * 3)
+        .map(|frame| {
+            if pix_fmt == "rgb24" {
+                frame.to_vec()
+            } else {
+                frame.chunks_exact(3).map(|p| ((2126 * u32::from(p[0]) + 7152 * u32::from(p[1]) + 722 * u32::from(p[2]) + 5000) / 10000) as u8).collect()
+            }
+        })
+        .collect()
 }
 
 /// Mean absolute difference of two equally sized frames.

@@ -129,7 +129,7 @@
 	Fill frame	Ispuni kadar
 	ScenePath Help…	Pomoć za ScenePath…
 	ScenePath on GitHub	ScenePath na GitHubu
-	ScenePath Project Page	ScenePath na tervixa.in
+	ScenePath Project Page	ScenePath Project Page
 	Find Next	Pronađi sljedeće
 	Find…	Pronađi…
 	Fit	Uklopi
@@ -172,7 +172,7 @@
 	Insert Frame Hold Segment	Umetni segment zadržavanja sličice
 	Install Motion Graphics Template…	Instaliraj predložak animirane grafike…
 	Interpret Footage…	Interpretiraj snimak…
-	Tervixa Forge…	Pridružite se Tervixa Discordu…
+	Tervixa Forge…	Tervixa Forge…
 	Keyboard Shortcuts…	Prečice na tastaturi…
 	Label	Oznaka
 	Labels…	Oznake…
@@ -393,7 +393,7 @@
 	Master volume: use the Audio Track Mixer	Glavna jačina: koristite mikser audio traka
 	Search	Pretraga
 	Quick Export	Brzi izvoz
-	Tervixa Forge — Every scene has a story.	Pridružite se Tervixa Discordu (forge.tervixa.in)
+	Tervixa Forge — Every scene has a story.	Tervixa Forge — Every scene has a story.
 	Cancel	Otkaži
 	OK	U redu
 	Interpret Footage	Interpretiraj snimak
@@ -437,7 +437,7 @@
 	Delete Empty Caption Tracks	Izbriši prazne trake titlova
 	Version {version}	Verzija {version}
 	A clean-room, pure-Rust non-linear video editor. Part of the Tervixa family.	Nelinearni video uređivač u čistom Rustu, napisan od nule. Dio porodice Tervixa.
-	Tervixa Forge	Pridružite se Tervixa Discordu
+	Tervixa Forge	Tervixa Forge
 	Source code on GitHub	Izvorni kod na GitHubu
 	Report an issue	Prijavi problem
 	MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).	MIT OR Apache-2.0. Fontovi: Inter, Noto Serif i JetBrains Mono (SIL OFL 1.1).

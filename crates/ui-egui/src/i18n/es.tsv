@@ -139,7 +139,7 @@
 	Fill frame	Rellenar fotograma
 	ScenePath Help…	Ayuda de ScenePath…
 	ScenePath on GitHub	ScenePath en GitHub
-	ScenePath Project Page	ScenePath en tervixa.in
+	ScenePath Project Page	ScenePath Project Page
 	Find Next	Buscar siguiente
 	Find…	Buscar…
 	Fit	Ajustar
@@ -185,7 +185,7 @@
 	Insert Frame Hold Segment	Insertar segmento de fotograma congelado
 	Install Motion Graphics Template…	Instalar plantilla de animación…
 	Interpret Footage…	Interpretar material…
-	Tervixa Forge…	Únete al Discord de Tervixa…
+	Tervixa Forge…	Tervixa Forge…
 	Keyboard Shortcuts…	Atajos de teclado…
 	Label	Etiqueta
 	Labels…	Etiquetas…
@@ -382,7 +382,7 @@
 	Master volume: use the Audio Track Mixer	Volumen maestro: usa el mezclador de pistas de audio
 	Search	Buscar
 	Quick Export	Exportación rápida
-	Tervixa Forge — Every scene has a story.	Únete al Discord de Tervixa (forge.tervixa.in)
+	Tervixa Forge — Every scene has a story.	Tervixa Forge — Every scene has a story.
 	Cancel	Cancelar
 	OK	Aceptar
 	Interpret Footage	Interpretar material
@@ -426,7 +426,7 @@
 	Delete Empty Caption Tracks	Eliminar pistas de subtítulos vacías
 	Version {version}	Versión {version}
 	A clean-room, pure-Rust non-linear video editor. Part of the Tervixa family.	Un editor de video no lineal en Rust puro, desarrollado en sala limpia. Parte de la familia Tervixa.
-	Tervixa Forge	Únete al Discord de Tervixa
+	Tervixa Forge	Tervixa Forge
 	Source code on GitHub	Código fuente en GitHub
 	Report an issue	Informar de un problema
 	MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).	MIT OR Apache-2.0. Fuentes: Inter, Noto Serif y JetBrains Mono (SIL OFL 1.1).
@@ -3759,3 +3759,9 @@
 	Toggle Color Grading Section	Alternar sección de gradación de color
 	Color Grading Section	Sección de gradación de color
 	Read Video Scopes	Leer medidores de vídeo
+
+	More tools	Más herramientas
+	Libraries are not available yet. Use the Project panel to import and organize local media.	Las bibliotecas aún no están disponibles. Usa el panel Proyecto para importar y organizar archivos locales.
+
+	ScenePath help (online)…	Ayuda de ScenePath (en línea)…
+	Derived from open-source FilmCraft (MIT OR Apache-2.0). Bundled fonts: Inter, Noto Serif, Noto Sans CJK JP and JetBrains Mono (SIL OFL 1.1).	Basado en FilmCraft de código abierto (MIT o Apache-2.0). Fuentes incluidas: Inter, Noto Serif, Noto Sans CJK JP y JetBrains Mono (SIL OFL 1.1).
