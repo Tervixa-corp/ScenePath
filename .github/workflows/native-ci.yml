@@ -13,9 +13,15 @@ on:
           - native
           - ui-audit
           - ui-tools
+          - ui-log
+      run-id:
+        description: Run ID to inspect when scope is ui-log
+        required: false
+        type: string
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   linux:
@@ -150,3 +156,20 @@ jobs:
             python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "tools-tests.log").read_text(errors="replace"); print("::notice title=Tools regression result::" + next((line for line in reversed(text.splitlines()) if line.startswith("test result:")), "No test summary found"))'
           fi
           exit "$status"
+
+  ui-log:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'ui-log'
+    name: Inspect UI audit failures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read recorded failure details
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUDIT_RUN_ID: ${{ inputs.run-id }}
+        shell: bash
+        run: |
+          [[ "$AUDIT_RUN_ID" =~ ^[0-9]+$ ]] || { echo "A numeric UI audit run ID is required"; exit 1; }
+          gh run download "$AUDIT_RUN_ID" --name ui-audit-log --dir "$RUNNER_TEMP/ui-log"
+          python3 scripts/ci_ui_diagnostics.py "$RUNNER_TEMP/ui-log/ui-audit.log"
