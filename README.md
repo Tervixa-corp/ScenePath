@@ -7,7 +7,7 @@ ScenePath is a work-in-progress Rust desktop editor by Tervixa Forge, based on F
 - Rust **1.95 or newer**, Cargo, a working native C toolchain, network access to GitHub and crates.io for dependencies, a desktop session and an appropriate graphics driver are required.
 - Linux (development target): install ALSA, X11 and Wayland development packages and `pkg-config`, then run `cargo run --locked -p filmcraft -- --empty`. Depending on the distribution the packages include `libasound2-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev libwayland-dev libxkbcommon-dev`. Linux desktop compilation passed in GitHub CI; a graphical run has not been verified here.
 - Windows: install Rust and the Visual Studio C++ build tools; `cargo run --locked -p filmcraft -- --empty`. macOS: install Rust and Xcode command-line tools. Windows release compilation and a `--version` smoke test passed in GitHub CI; GUI use and macOS remain untested.
-- The executable retains the internal Cargo name `filmcraft`; project files currently use the upstream `.fcproj` format. ScenePath uses separate default settings/recovery folders. Existing FilmCraft projects have not been compatibility-tested.
+- The candidate integration contains both `scenepath` and legacy `filmcraft` native app/CLI packages; they are not yet unified. Project dialogs default to `.spproj` and also accept `.fcproj`; the schema derives from FilmCraft. Comprehensive compatibility and migration have not been verified. ScenePath uses separate default settings/recovery folders.
 - A nonfunctional web-package stub retains the upstream manifest for the pinned lockfile; **ScenePath has no browser UI or embedded webview**.
 
 ### Experimental Windows setup
