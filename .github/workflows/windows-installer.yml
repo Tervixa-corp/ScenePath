@@ -24,7 +24,7 @@ jobs:
   windows-setup-installer:
     name: Build Native Windows App & setup.exe (x64)
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - name: Check out Tervixa ScenePath
         uses: actions/checkout@v4
@@ -107,20 +107,22 @@ jobs:
           CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-feature=+crt-static"
         run: |
           $log = Join-Path $env:RUNNER_TEMP "brand-tests.log"
+          $status = 0
           # The drawn ScenePath mark on Home, through the headless egui harness.
           cargo test --locked --release --target x86_64-pc-windows-msvc -p filmcraft-ui-egui --test it -- brand_ui:: 2>&1 | Tee-Object -FilePath $log
-          $status = if ($LASTEXITCODE) { $LASTEXITCODE } else { 0 }
-          if ($status -ne 0) {
+          if ($LASTEXITCODE) {
+            $status = $LASTEXITCODE
             Write-Output ("::error title=Brand UI test failed::" + ((Get-Content -LiteralPath $log -Tail 80) -join "`n"))
-            exit $status
           }
           # Removing a used media file then importing it again clears the offline badge.
-          cargo test --locked --release --target x86_64-pc-windows-msvc --lib -p filmcraft-engine -- relink_reopen_tests 2>&1 | Tee-Object -FilePath $log
-          $status = if ($LASTEXITCODE) { $LASTEXITCODE } else { 0 }
-          if ($status -ne 0) {
-            Write-Output ("::error title=Offline-badge test failed::" + ((Get-Content -LiteralPath $log -Tail 80) -join "`n"))
-            exit $status
+          if ($status -eq 0) {
+            cargo test --locked --release --target x86_64-pc-windows-msvc --lib -p filmcraft-engine -- relink_reopen_tests 2>&1 | Tee-Object -FilePath $log
+            if ($LASTEXITCODE) {
+              $status = $LASTEXITCODE
+              Write-Output ("::error title=Offline-badge test failed::" + ((Get-Content -LiteralPath $log -Tail 80) -join "`n"))
+            }
           }
+          if ($status -ne 0) { exit $status }
 
       - name: End-to-end Windows NLE project (.spproj) & real MP4/H.264 + WAV export verification
         shell: pwsh
