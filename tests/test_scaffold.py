@@ -28,6 +28,13 @@ class ScaffoldChecks(unittest.TestCase):
         self.assertNotIn("include_bytes!", self.read("crates/ui-egui/src/brand.rs"))
         self.assertIn("TERVIXA FORGE", self.read("crates/ui-egui/src/brand.rs"))
 
+    def test_windows_packaging_does_not_mask_validation_failures(self):
+        workflow = self.read(".github/workflows/windows-installer.yml")
+        for check in ("layers", "assets"):
+            self.assertIn(f"cargo run --locked -p xtask -- {check}\n          if ($LASTEXITCODE -ne 0) {{ exit $LASTEXITCODE }}", workflow)
+        package = self.read("packaging/windows/package.ps1")
+        self.assertIn("cargo build --locked --release -p scenepath -p scenepath-cli", package)
+
     def test_installer_is_manual_and_not_a_release(self):
         workflow = self.read(".github/workflows/windows-experimental.yml")
         self.assertIn("workflow_dispatch", workflow)

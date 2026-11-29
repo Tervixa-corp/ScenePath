@@ -56,8 +56,10 @@ jobs:
         run: |
           rustc --version
           cargo --version
-          cargo run -p xtask -- layers
-          cargo run -p xtask -- assets
+          cargo run --locked -p xtask -- layers
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo run --locked -p xtask -- assets
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build scenepath.exe, scenepath-cli.exe, and Tervixa-ScenePath-Setup.exe (setup.exe)
         shell: pwsh
@@ -76,7 +78,7 @@ jobs:
           FILMCRAFT_REQUIRE_WINRES: "1"
           CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-feature=+crt-static"
         run: |
-          cargo test --release --target x86_64-pc-windows-msvc --lib `
+          cargo test --locked --release --target x86_64-pc-windows-msvc --lib `
             -p scenepath -p scenepath-cli -p filmcraft-ui-egui -p filmcraft-format -p filmcraft-captions
 
       - name: End-to-end Windows NLE project (.spproj) & real MP4/H.264 + WAV export verification
