@@ -1,0 +1,63 @@
+name: Native build and tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux native build and media tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install native dependencies and media oracles
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev ffmpeg
+      - name: Static scaffold checks
+        run: python3 -m unittest discover -s tests -v
+      - name: Compile native desktop
+        run: cargo check --locked -p filmcraft
+      - name: Test editing foundations
+        run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
+      - name: Test headless real-media workflows
+        env:
+          FILMCRAFT_REQUIRE_ORACLES: '1'
+        run: cargo test --locked -p filmcraft-cli --test it workflows::
+
+  windows:
+    name: Windows native build and unsigned installer
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Test editing foundations
+        run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
+      - name: Build native desktop
+        run: cargo build --locked --release -p filmcraft
+      - name: Smoke test command-line version
+        shell: pwsh
+        run: |
+          & target/release/filmcraft.exe --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build unsigned installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "Inno Setup 6 was not found on this runner" }
+          & $iscc packaging/windows/scenepath.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scenepath-windows-experimental-unsigned
+          path: packaging/windows/output/setup.exe
+          if-no-files-found: error
+          retention-days: 14

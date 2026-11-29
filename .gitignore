@@ -1,0 +1,5 @@
+/target/
+/packaging/windows/output/
+*.log
+__pycache__/
+*.py[cod]

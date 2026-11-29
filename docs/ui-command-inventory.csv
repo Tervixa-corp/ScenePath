@@ -1,0 +1,231 @@
+command_id,label,menu_path,source,runtime_test
+app.about,About ScenePath,Help,crates/ui-egui/src/menus.rs:165,not run
+app.keyboardShortcuts,Keyboard Shortcuts…,Edit,crates/ui-egui/src/menus.rs:166,not run
+app.language.bosnian,Bosanski,Edit > Language,crates/ui-egui/src/menus.rs:33,not run
+app.language.chinese,简体中文,Edit > Language,crates/ui-egui/src/menus.rs:46,not run
+app.language.czech,Čeština,Edit > Language,crates/ui-egui/src/menus.rs:34,not run
+app.language.english,English,Edit > Language,crates/ui-egui/src/menus.rs:29,not run
+app.language.french,Français,Edit > Language,crates/ui-egui/src/menus.rs:37,not run
+app.language.german,Deutsch,Edit > Language,crates/ui-egui/src/menus.rs:35,not run
+app.language.indonesian,Bahasa Indonesia,Edit > Language,crates/ui-egui/src/menus.rs:32,not run
+app.language.italian,Italiano,Edit > Language,crates/ui-egui/src/menus.rs:38,not run
+app.language.japanese,日本語,Edit > Language,crates/ui-egui/src/menus.rs:45,not run
+app.language.korean,한국어,Edit > Language,crates/ui-egui/src/menus.rs:47,not run
+app.language.polish,Polski,Edit > Language,crates/ui-egui/src/menus.rs:39,not run
+app.language.portuguese,Português (Brasil),Edit > Language,crates/ui-egui/src/menus.rs:40,not run
+app.language.russian,Русский,Edit > Language,crates/ui-egui/src/menus.rs:43,not run
+app.language.spanish,Español,Edit > Language,crates/ui-egui/src/menus.rs:36,not run
+app.language.swedish,Svenska,Edit > Language,crates/ui-egui/src/menus.rs:41,not run
+app.language.turkish,Türkçe,Edit > Language,crates/ui-egui/src/menus.rs:42,not run
+app.language.ukrainian,Українська,Edit > Language,crates/ui-egui/src/menus.rs:44,not run
+app.quit,Quit FilmCraft,,crates/ui-egui/src/panels/keyboard.rs:137,not run
+app.settings.appearance,Appearance…,Edit > Preferences,crates/ui-egui/src/menus.rs:168,not run
+app.settings.audio,Audio…,Edit > Preferences,crates/ui-egui/src/menus.rs:169,not run
+app.settings.audioHardware,Audio Hardware…,Edit > Preferences,crates/ui-egui/src/menus.rs:170,not run
+app.settings.autoSave,Auto Save…,Edit > Preferences,crates/ui-egui/src/menus.rs:171,not run
+app.settings.color,Color…,Edit > Preferences,crates/ui-egui/src/menus.rs:172,not run
+app.settings.general,General…,Edit > Preferences,crates/ui-egui/src/menus.rs:167,not run
+app.settings.graphics,Graphics…,Edit > Preferences,crates/ui-egui/src/menus.rs:173,not run
+app.settings.labels,Labels…,Edit > Preferences,crates/ui-egui/src/menus.rs:174,not run
+app.settings.media,Media…,Edit > Preferences,crates/ui-egui/src/menus.rs:175,not run
+app.settings.mediaAnalysis,Media Analysis & Transcription…,Edit > Preferences,crates/ui-egui/src/menus.rs:176,not run
+app.settings.mediaCache,Media Cache…,Edit > Preferences,crates/ui-egui/src/menus.rs:177,not run
+app.settings.memory,Memory…,Edit > Preferences,crates/ui-egui/src/menus.rs:178,not run
+app.settings.playback,Playback…,Edit > Preferences,crates/ui-egui/src/menus.rs:179,not run
+app.settings.plugins,Plugins…,Edit > Preferences,crates/ui-egui/src/menus.rs:180,not run
+app.settings.timeline,Timeline…,Edit > Preferences,crates/ui-egui/src/menus.rs:181,not run
+app.settings.trim,Trim…,Edit > Preferences,crates/ui-egui/src/menus.rs:182,not run
+export.preview.first,Go to In,,crates/ui-egui/src/menus.rs:53,not run
+export.preview.last,Go to Out,,crates/ui-egui/src/menus.rs:54,not run
+export.preview.seek,Set Playhead,,crates/ui-egui/src/menus.rs:52,not run
+export.preview.stepBack,Step Back 1 Frame,,crates/ui-egui/src/menus.rs:55,not run
+export.preview.stepForward,Step Forward 1 Frame,,crates/ui-egui/src/menus.rs:56,not run
+export.preview.toggle,Play/Stop,,crates/ui-egui/src/menus.rs:51,not run
+graphics.beginTextEditing,Begin Text Editing for a Graphic Layer,,crates/ui-egui/src/panels/keyboard.rs:135,not run
+help.filmcraftHelp,FilmCraft Help…,Help,crates/ui-egui/src/panels/keyboard.rs:136,not run
+help.revealLogFiles,Reveal Log Files…,Help,crates/ui-egui/src/menus.rs:163,not run
+help.systemCompatibilityReport,System Compatibility Report…,Help,crates/ui-egui/src/menus.rs:164,not run
+mixer.meterInputOnly,Meter Input(s) Only,,crates/ui-egui/src/panels/keyboard.rs:134,not run
+mixer.showHideTracks,Show/Hide Tracks…,,crates/ui-egui/src/panels/keyboard.rs:133,not run
+mode.edit,Edit,,crates/ui-egui/src/menus.rs:161,not run
+mode.export,Export,File > Export,crates/ui-egui/src/menus.rs:162,not run
+mode.import,Import,,crates/ui-egui/src/menus.rs:160,not run
+multicam.editCamerasDialog,Edit Cameras…,,crates/ui-egui/src/menus.rs:118,not run
+multicam.recordToggle,Multi-Camera Record On/Off Toggle,,crates/ui-egui/src/menus.rs:117,not run
+multicam.toggleView,Multi-Camera View,View,crates/ui-egui/src/menus.rs:116,not run
+panel.selectFindBox,Select Find Box,,crates/ui-egui/src/panels/keyboard.rs:70,not run
+playback.forward,Shuttle Right,,crates/ui-egui/src/menus.rs:58,not run
+playback.inToOut,Play In to Out,,crates/ui-egui/src/menus.rs:64,not run
+playback.inToOutPreroll,Play In to Out with Preroll/Postroll,,crates/ui-egui/src/panels/keyboard.rs:77,not run
+playback.loop,Loop,,crates/ui-egui/src/menus.rs:65,not run
+playback.playAround,Play Around,,crates/ui-egui/src/menus.rs:63,not run
+playback.reverse,Shuttle Left,,crates/ui-egui/src/menus.rs:60,not run
+playback.slowForward,Shuttle Slow Right,,crates/ui-egui/src/menus.rs:61,not run
+playback.slowReverse,Shuttle Slow Left,,crates/ui-egui/src/menus.rs:62,not run
+playback.stop,Shuttle Stop,,crates/ui-egui/src/menus.rs:59,not run
+playback.toOut,Play from Playhead to Out Point,,crates/ui-egui/src/panels/keyboard.rs:78,not run
+playback.toggle,Play/Stop,,crates/ui-egui/src/menus.rs:57,not run
+projectPanel.closeBinTab,Close Bin,,crates/ui-egui/src/panels/keyboard.rs:110,not run
+projectPanel.extendDown,Extend Selection Down,,crates/ui-egui/src/panels/keyboard.rs:102,not run
+projectPanel.extendLeft,Extend Selection Left,,crates/ui-egui/src/panels/keyboard.rs:103,not run
+projectPanel.extendRight,Extend Selection Right,,crates/ui-egui/src/panels/keyboard.rs:104,not run
+projectPanel.extendUp,Extend Selection Up,,crates/ui-egui/src/panels/keyboard.rs:101,not run
+projectPanel.freeformOptions,Freeform View Options…,,crates/ui-egui/src/panels/keyboard.rs:114,not run
+projectPanel.hoverScrub,Hover Scrub,,crates/ui-egui/src/panels/keyboard.rs:90,not run
+projectPanel.manageViewPresets,Manage Saved View Presets,,crates/ui-egui/src/panels/keyboard.rs:113,not run
+projectPanel.markIn,Mark In (Hover Scrub),,crates/ui-egui/src/panels/keyboard.rs:105,not run
+projectPanel.markOut,Mark Out (Hover Scrub),,crates/ui-egui/src/panels/keyboard.rs:106,not run
+projectPanel.metadataDisplay,Metadata Display…,,crates/ui-egui/src/panels/keyboard.rs:111,not run
+projectPanel.moveDown,Move Selection Down,,crates/ui-egui/src/panels/keyboard.rs:94,not run
+projectPanel.moveEnd,Move Selection End,,crates/ui-egui/src/panels/keyboard.rs:98,not run
+projectPanel.moveHome,Move Selection Home,,crates/ui-egui/src/panels/keyboard.rs:97,not run
+projectPanel.moveLeft,Move Selection Left,,crates/ui-egui/src/panels/keyboard.rs:95,not run
+projectPanel.movePageDown,Move Selection Page Down,,crates/ui-egui/src/panels/keyboard.rs:100,not run
+projectPanel.movePageUp,Move Selection Page Up,,crates/ui-egui/src/panels/keyboard.rs:99,not run
+projectPanel.moveRight,Move Selection Right,,crates/ui-egui/src/panels/keyboard.rs:96,not run
+projectPanel.moveUp,Move Selection Up,,crates/ui-egui/src/panels/keyboard.rs:93,not run
+projectPanel.newPanel,New Project Panel,Window,crates/ui-egui/src/panels/keyboard.rs:117,not run
+projectPanel.openBin,Open Bin,,crates/ui-egui/src/panels/keyboard.rs:108,not run
+projectPanel.rename,Rename,,crates/ui-egui/src/panels/keyboard.rs:107,not run
+projectPanel.revealProject,Reveal Project in Finder…,,crates/ui-egui/src/panels/keyboard.rs:116,not run
+projectPanel.saveArrangement,Save Arrangement…,,crates/ui-egui/src/panels/keyboard.rs:115,not run
+projectPanel.saveViewPresetAs,Save As New View Preset,,crates/ui-egui/src/panels/keyboard.rs:112,not run
+projectPanel.thumbnailLarger,Thumbnail Size Next,,crates/ui-egui/src/panels/keyboard.rs:91,not run
+projectPanel.thumbnailSmaller,Thumbnail Size Previous,,crates/ui-egui/src/panels/keyboard.rs:92,not run
+projectPanel.toggleView,Toggle View,,crates/ui-egui/src/panels/keyboard.rs:89,not run
+projectPanel.up,Up One Level,,crates/ui-egui/src/panels/keyboard.rs:109,not run
+projectPanel.viewIcon,Icon,,crates/ui-egui/src/panels/keyboard.rs:88,not run
+projectPanel.viewList,List,,crates/ui-egui/src/panels/keyboard.rs:87,not run
+script.addMarkAtSelection,Add Script Mark,,crates/ui-egui/src/menus.rs:135,not run
+script.findInScript,Find in Script,,crates/ui-egui/src/menus.rs:134,not run
+script.openPanel,Open Script,,crates/ui-egui/src/menus.rs:133,not run
+script.thumbnailBack,Script Thumbnail Back,,crates/ui-egui/src/menus.rs:137,not run
+script.thumbnailForward,Script Thumbnail Forward,,crates/ui-egui/src/menus.rs:138,not run
+script.toggleOffscreen,Toggle Script Offscreen,,crates/ui-egui/src/menus.rs:136,not run
+source.playback.play,Play Source,,crates/ui-egui/src/menus.rs:49,not run
+source.playback.stop,Stop Source,,crates/ui-egui/src/menus.rs:50,not run
+source.playback.toggle,Source Play/Stop,,crates/ui-egui/src/menus.rs:48,not run
+textPanel.delete,Delete,,crates/ui-egui/src/panels/keyboard.rs:130,not run
+textPanel.nextLine,Navigate to Next Line,,crates/ui-egui/src/panels/keyboard.rs:123,not run
+textPanel.nextWord,Navigate to Next Word,,crates/ui-egui/src/panels/keyboard.rs:119,not run
+textPanel.prevLine,Navigate to Previous Line,,crates/ui-egui/src/panels/keyboard.rs:122,not run
+textPanel.prevWord,Navigate to Previous Word,,crates/ui-egui/src/panels/keyboard.rs:118,not run
+textPanel.rippleDelete,Ripple Delete,,crates/ui-egui/src/panels/keyboard.rs:131,not run
+textPanel.segmentEnd,Navigate to End of Segment,,crates/ui-egui/src/panels/keyboard.rs:127,not run
+textPanel.segmentStart,Navigate to Start of Segment,,crates/ui-egui/src/panels/keyboard.rs:126,not run
+textPanel.selectNextLine,Select to Next Line,,crates/ui-egui/src/panels/keyboard.rs:125,not run
+textPanel.selectNextWord,Select to Next Word,,crates/ui-egui/src/panels/keyboard.rs:121,not run
+textPanel.selectPrevLine,Select to Previous Line,,crates/ui-egui/src/panels/keyboard.rs:124,not run
+textPanel.selectPrevWord,Select to Previous Word,,crates/ui-egui/src/panels/keyboard.rs:120,not run
+textPanel.selectToSegmentEnd,Select to Segment End,,crates/ui-egui/src/panels/keyboard.rs:129,not run
+textPanel.selectToSegmentStart,Select to Segment Start,,crates/ui-egui/src/panels/keyboard.rs:128,not run
+textPanel.showProgramTranscript,Show Program Transcript,,crates/ui-egui/src/panels/keyboard.rs:132,not run
+timeline.decreaseAudioHeight,Decrease Audio Tracks Height,,crates/ui-egui/src/panels/keyboard.rs:84,not run
+timeline.decreaseVideoHeight,Decrease Video Tracks Height,,crates/ui-egui/src/panels/keyboard.rs:82,not run
+timeline.expandAllTracks,Expand All Tracks,,crates/ui-egui/src/panels/keyboard.rs:79,not run
+timeline.increaseAudioHeight,Increase Audio Tracks Height,,crates/ui-egui/src/panels/keyboard.rs:83,not run
+timeline.increaseVideoHeight,Increase Video Tracks Height,,crates/ui-egui/src/panels/keyboard.rs:81,not run
+timeline.minimizeAllTracks,Minimize All Tracks,,crates/ui-egui/src/panels/keyboard.rs:80,not run
+timeline.nextScreen,Show Next Screen,,crates/ui-egui/src/panels/keyboard.rs:85,not run
+timeline.prevScreen,Show Previous Screen,,crates/ui-egui/src/panels/keyboard.rs:86,not run
+tool.hand,Hand Tool,,crates/ui-egui/src/menus.rs:156,not run
+tool.pen,Pen Tool,,crates/ui-egui/src/menus.rs:155,not run
+tool.rateStretch,Rate Stretch Tool,,crates/ui-egui/src/menus.rs:150,not run
+tool.razor,Razor Tool,,crates/ui-egui/src/menus.rs:152,not run
+tool.remix,Remix Tool,,crates/ui-egui/src/menus.rs:151,not run
+tool.ripple,Ripple Edit Tool,,crates/ui-egui/src/menus.rs:148,not run
+tool.rolling,Rolling Edit Tool,,crates/ui-egui/src/menus.rs:149,not run
+tool.selection,Selection Tool,,crates/ui-egui/src/menus.rs:145,not run
+tool.slide,Slide Tool,,crates/ui-egui/src/menus.rs:154,not run
+tool.slip,Slip Tool,,crates/ui-egui/src/menus.rs:153,not run
+tool.trackSelectBackward,Track Select Backward Tool,,crates/ui-egui/src/menus.rs:147,not run
+tool.trackSelectForward,Track Select Forward Tool,,crates/ui-egui/src/menus.rs:146,not run
+tool.type,Type Tool,,crates/ui-egui/src/menus.rs:158,not run
+tool.verticalType,Vertical Type Tool,,crates/ui-egui/src/menus.rs:159,not run
+tool.zoom,Zoom Tool,,crates/ui-egui/src/menus.rs:157,not run
+view.addGuide,Add Guide…,View,crates/ui-egui/src/menus.rs:104,not run
+view.appearanceMode.next,Next Appearance Mode,View > Appearance,crates/ui-egui/src/menus.rs:125,not run
+view.clearGuides,Clear Guides,View,crates/ui-egui/src/menus.rs:105,not run
+view.compare.setReference,Set Comparison Reference,,crates/ui-egui/src/menus.rs:114,not run
+view.display.alpha,Alpha,View > Display Mode,crates/ui-egui/src/menus.rs:82,not run
+view.display.audioWaveform,Audio Waveform,View > Display Mode,crates/ui-egui/src/menus.rs:87,not run
+view.display.blue,Blue,View > Display Mode,crates/ui-egui/src/menus.rs:85,not run
+view.display.comparison,Comparison View,View > Display Mode,crates/ui-egui/src/menus.rs:88,not run
+view.display.composite,Composite Video,View > Display Mode,crates/ui-egui/src/menus.rs:81,not run
+view.display.green,Green,View > Display Mode,crates/ui-egui/src/menus.rs:84,not run
+view.display.multicam,Multi-Camera,View > Display Mode,crates/ui-egui/src/menus.rs:86,not run
+view.display.red,Red,View > Display Mode,crates/ui-egui/src/menus.rs:83,not run
+view.display.videoAndWaveform,Video and Audio Waveform Split,View > Display Mode,crates/ui-egui/src/menus.rs:89,not run
+view.dynamicAudioWaveforms,Dynamic Audio Waveforms,View,crates/ui-egui/src/menus.rs:115,not run
+view.fullScreenProgram,Full Screen Program Monitor,,crates/ui-egui/src/panels/keyboard.rs:65,not run
+view.guideTemplates.apply,Apply Guide Template,,crates/ui-egui/src/menus.rs:112,not run
+view.guideTemplates.delete,Delete Guide Template,,crates/ui-egui/src/menus.rs:113,not run
+view.guideTemplates.manage,Manage Guides…,View > Guide Templates,crates/ui-egui/src/menus.rs:111,not run
+view.guideTemplates.save,Save Guides as Template…,View > Guide Templates,crates/ui-egui/src/menus.rs:110,not run
+view.highQualityPlayback,High Quality Playback,View,crates/ui-egui/src/menus.rs:80,not run
+view.lockGuides,Lock Guides,View,crates/ui-egui/src/menus.rs:103,not run
+view.magnification.10,10%,View > Magnification,crates/ui-egui/src/menus.rs:91,not run
+view.magnification.100,100%,View > Magnification,crates/ui-egui/src/menus.rs:95,not run
+view.magnification.150,150%,View > Magnification,crates/ui-egui/src/menus.rs:96,not run
+view.magnification.1600,1600%,View > Magnification,crates/ui-egui/src/menus.rs:100,not run
+view.magnification.200,200%,View > Magnification,crates/ui-egui/src/menus.rs:97,not run
+view.magnification.25,25%,View > Magnification,crates/ui-egui/src/menus.rs:92,not run
+view.magnification.400,400%,View > Magnification,crates/ui-egui/src/menus.rs:98,not run
+view.magnification.50,50%,View > Magnification,crates/ui-egui/src/menus.rs:93,not run
+view.magnification.75,75%,View > Magnification,crates/ui-egui/src/menus.rs:94,not run
+view.magnification.800,800%,View > Magnification,crates/ui-egui/src/menus.rs:99,not run
+view.magnification.fit,Fit,View > Magnification,crates/ui-egui/src/menus.rs:90,not run
+view.pausedRes.eighth,1/8,View > Paused Resolution,crates/ui-egui/src/menus.rs:78,not run
+view.pausedRes.full,Full,View > Paused Resolution,crates/ui-egui/src/menus.rs:75,not run
+view.pausedRes.half,1/2,View > Paused Resolution,crates/ui-egui/src/menus.rs:76,not run
+view.pausedRes.quarter,1/4,View > Paused Resolution,crates/ui-egui/src/menus.rs:77,not run
+view.pausedRes.sixteenth,1/16,View > Paused Resolution,crates/ui-egui/src/menus.rs:79,not run
+view.playbackRes.eighth,1/8,View > Playback Resolution,crates/ui-egui/src/menus.rs:73,not run
+view.playbackRes.full,Full,View > Playback Resolution,crates/ui-egui/src/menus.rs:70,not run
+view.playbackRes.half,1/2,View > Playback Resolution,crates/ui-egui/src/menus.rs:71,not run
+view.playbackRes.quarter,1/4,View > Playback Resolution,crates/ui-egui/src/menus.rs:72,not run
+view.playbackRes.sixteenth,1/16,View > Playback Resolution,crates/ui-egui/src/menus.rs:74,not run
+view.programZoom100,Zoom Program Monitor to 100%,,crates/ui-egui/src/panels/keyboard.rs:73,not run
+view.programZoomFit,Zoom Program Monitor to Fit,,crates/ui-egui/src/panels/keyboard.rs:74,not run
+view.resetInterfaceZoom,Reset Interface Zoom,View,crates/ui-egui/src/menus.rs:69,not run
+view.safeMargins,Safe Margins,View > Guide Templates,crates/ui-egui/src/menus.rs:109,not run
+view.showGuides,Show Guides,View,crates/ui-egui/src/menus.rs:102,not run
+view.showRulers,Show Rulers,View,crates/ui-egui/src/menus.rs:101,not run
+view.snapInProgramMonitor,Snap in Program Monitor,View,crates/ui-egui/src/menus.rs:106,not run
+view.sourceZoom100,Zoom Source Monitor to 100%,,crates/ui-egui/src/panels/keyboard.rs:75,not run
+view.sourceZoomFit,Zoom Source Monitor to Fit,,crates/ui-egui/src/panels/keyboard.rs:76,not run
+view.theme.dark,Darkest,View > Appearance,crates/ui-egui/src/menus.rs:122,not run
+view.theme.light,Light,View > Appearance,crates/ui-egui/src/menus.rs:124,not run
+view.theme.medium,Dark,View > Appearance,crates/ui-egui/src/menus.rs:123,not run
+view.transparencyGrid,Transparency Grid,,crates/ui-egui/src/menus.rs:108,not run
+view.zoomIn,Zoom In,View,crates/ui-egui/src/menus.rs:66,not run
+view.zoomOut,Zoom Out,View,crates/ui-egui/src/menus.rs:67,not run
+view.zoomToSequence,Zoom to Sequence,View,crates/ui-egui/src/menus.rs:68,not run
+voiceover.recordToggle,Voice-over Record,,crates/ui-egui/src/menus.rs:119,not run
+voiceover.settingsDialog,Voice-Over Record Settings…,,crates/ui-egui/src/menus.rs:120,not run
+window.closePanel,Close Panel,,crates/ui-egui/src/menus.rs:28,not run
+window.dockAction,Docking Action,,crates/ui-egui/src/menus.rs:25,not run
+window.dockPanel,Dock Panel,,crates/ui-egui/src/menus.rs:26,not run
+window.floatPanel,Undock Panel,,crates/ui-egui/src/menus.rs:27,not run
+window.maximizeFrame,Maximize or Restore Active Frame,,crates/ui-egui/src/panels/keyboard.rs:62,not run
+window.maximizeFrameUnderCursor,Maximize or Restore Frame Under Cursor,,crates/ui-egui/src/panels/keyboard.rs:63,not run
+window.nextPanel,Select Next Panel,,crates/ui-egui/src/panels/keyboard.rs:66,not run
+window.openSearch,Open Search,,crates/ui-egui/src/panels/keyboard.rs:69,not run
+window.prevPanel,Select Previous Panel,,crates/ui-egui/src/panels/keyboard.rs:67,not run
+window.toggleFullScreen,Toggle Full Screen,,crates/ui-egui/src/panels/keyboard.rs:64,not run
+window.toggleMonitorFocus,Toggle Source/Program Monitor Focus,,crates/ui-egui/src/panels/keyboard.rs:68,not run
+window.workspace.allpanels,All Panels,Window > Workspaces,crates/ui-egui/src/menus.rs:139,not run
+window.workspace.assembly,Assembly,Window > Workspaces,crates/ui-egui/src/menus.rs:127,not run
+window.workspace.audio,Audio,Window > Workspaces,crates/ui-egui/src/menus.rs:130,not run
+window.workspace.captionsandgraphics,Captions and Graphics,Window > Workspaces,crates/ui-egui/src/menus.rs:131,not run
+window.workspace.color,Color,Window > Workspaces,crates/ui-egui/src/menus.rs:128,not run
+window.workspace.edit,Edit Workspaces…,Window > Workspaces,crates/ui-egui/src/menus.rs:144,not run
+window.workspace.editing,Editing,Window > Workspaces,crates/ui-egui/src/menus.rs:126,not run
+window.workspace.effects,Effects,Window > Workspaces,crates/ui-egui/src/menus.rs:129,not run
+window.workspace.learning,Learning,Window > Workspaces,crates/ui-egui/src/panels/keyboard.rs:71,not run
+window.workspace.reset,Reset to Saved Layout,Window > Workspaces,crates/ui-egui/src/menus.rs:141,not run
+window.workspace.review,Review,Window > Workspaces,crates/ui-egui/src/panels/keyboard.rs:72,not run
+window.workspace.saveAs,Save as New Workspace…,Window > Workspaces,crates/ui-egui/src/menus.rs:143,not run
+window.workspace.saveChanges,Save Changes to this Workspace,Window > Workspaces,crates/ui-egui/src/menus.rs:142,not run
+window.workspace.script,Lined Script,Window > Workspaces,crates/ui-egui/src/menus.rs:132,not run
+window.workspace.vertical,Vertical,Window > Workspaces,crates/ui-egui/src/menus.rs:140,not run

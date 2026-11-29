@@ -1,0 +1,37 @@
+"""Static safeguards only; these do not replace compiling or running the editor."""
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+class ScaffoldChecks(unittest.TestCase):
+    def read(self, path):
+        return (ROOT / path).read_text(encoding="utf-8")
+
+    def test_upstream_updater_disabled_at_desktop_start(self):
+        main = self.read("apps/filmcraft/src/main.rs")
+        self.assertIn("app.disable_updates();", main)
+        self.assertNotIn("app.set_startup_update_check(", main)
+
+    def test_data_directory_is_separate(self):
+        source = self.read("crates/engine/src/autosave.rs")
+        self.assertIn('h.join("Library/Application Support/ScenePath")', source)
+        self.assertIn('h.join("ScenePath")', source)
+        self.assertIn('d.join("scenepath")', source)
+
+    def test_restricted_brand_art_is_not_embedded(self):
+        self.assertFalse((ROOT / "docs/brand").exists())
+        self.assertNotIn("include_bytes!", self.read("crates/ui-egui/src/brand.rs"))
+        self.assertIn("TERVIXA FORGE", self.read("crates/ui-egui/src/brand.rs"))
+
+    def test_installer_is_manual_and_not_a_release(self):
+        workflow = self.read(".github/workflows/windows-experimental.yml")
+        self.assertIn("workflow_dispatch", workflow)
+        self.assertIn("upload-artifact", workflow)
+        self.assertNotIn("create-release", workflow)
+        setup = self.read("packaging/windows/scenepath.iss")
+        self.assertIn("PrivilegesRequired=lowest", setup)
+        self.assertIn("NOTICE", setup)
+
+if __name__ == "__main__":
+    unittest.main()
