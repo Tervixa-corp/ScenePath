@@ -29,7 +29,15 @@ jobs:
       - name: Test headless real-media workflows
         env:
           FILMCRAFT_REQUIRE_ORACLES: '1'
-        run: "cargo test --locked -p filmcraft-cli --test it workflows::"
+        shell: bash
+        run: |
+          set +e
+          cargo test --locked -p filmcraft-cli --test it workflows:: 2>&1 | tee "$RUNNER_TEMP/media-tests.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "media-tests.log").read_text(errors="replace")[-8000:]; print("::error title=Media workflow failure::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+          fi
+          exit "$status"
 
   windows:
     name: Windows native build and unsigned installer

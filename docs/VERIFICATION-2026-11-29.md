@@ -22,3 +22,7 @@ This supplements the comparison, which records findings from the earlier source-
 ## Still required before merge/release
 
 The list in `COMPARISON-AND-PLAN.md` remains substantive: functional tool/panel coverage including a small-panel tool overflow, media import/edit/save/undo/export correctness, GUI and installer acceptance, Linux/macOS/Windows platform validation, legal/license decisions, comprehensive privacy/network review and real codec fixtures. There is no evidence of complete Premiere parity. Do not treat this draft as merge-ready merely because the branch exists or CI is configured.
+
+## First GitHub CI run (commit `e84da23`)
+
+[Native CI run](https://github.com/Tervixa-corp/ScenePath/actions/runs/46246617710): Linux `cargo check --locked -p filmcraft`, static scaffold checks and editing-foundation tests passed. The headless real-media workflow step **failed with exit code 101**; this sandbox cannot access GitHub's external log-storage host, so the underlying cause is not established. The Windows foundation tests passed; its desktop/installer job was still running at the time of this note. CI was subsequently amended to surface the tail of failed media test logs in a GitHub error annotation so the next run can be diagnosed without hiding failure. No interactive GUI test has been performed.
