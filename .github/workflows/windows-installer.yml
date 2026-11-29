@@ -1,0 +1,119 @@
+name: Windows Native Build & Setup Installer
+
+on:
+  push:
+    branches:
+      - "arena/**"
+      - "main"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  RUST_BACKTRACE: 1
+
+jobs:
+  windows-setup-installer:
+    name: Build Native Windows App & setup.exe (x64)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out Tervixa ScenePath
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check out open typography bundle (craft-fonts, SIL OFL 1.1)
+        uses: actions/checkout@v4
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+
+      - name: Install Rust MSVC toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+          components: clippy
+
+      - name: Cache Cargo registry and target dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: scenepath-win-x64
+
+      - name: Verify architecture layering & asset attribution sidecars
+        shell: pwsh
+        run: |
+          rustc --version
+          cargo --version
+          cargo run -p xtask -- layers
+          cargo run -p xtask -- assets
+
+      - name: Run unit tests for rebranded app identity, UI catalogs, format & captions
+        shell: pwsh
+        env:
+          CRAFT_FONTS_DIR: ${{ github.workspace }}\craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+        run: |
+          cargo test --lib -p scenepath -p filmcraft-ui-egui -p filmcraft-format -p filmcraft-captions
+
+      - name: Build scenepath.exe, scenepath-cli.exe, and Tervixa-ScenePath-Setup.exe (setup.exe)
+        shell: pwsh
+        env:
+          CRAFT_FONTS_DIR: ${{ github.workspace }}\craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+        run: |
+          ./packaging/windows/package.ps1 -Arch x64
+
+      - name: End-to-end Windows NLE project (.spproj) & real MP4/H.264 export verification
+        shell: pwsh
+        run: |
+          $Cli = Resolve-Path "target\x86_64-pc-windows-msvc\release\scenepath-cli.exe"
+          $Work = Join-Path $env:SystemDrive "scenepath-e2e-verify"
+          Remove-Item -Recurse -Force $Work -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $Work | Out-Null
+
+          $Proj = Join-Path $Work "StoryDemo.spproj"
+          $Mp4  = Join-Path $Work "StoryDemo.mp4"
+
+          & $Cli run "file.openDemoProject" "{}" --save $Proj
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Proj)) { throw "Failed to save Demo Project as .spproj" }
+
+          & $Cli --project $Proj inspect sequence
+          if ($LASTEXITCODE -ne 0) { throw "Failed to inspect .spproj sequence" }
+
+          & $Cli --project $Proj export $Mp4 --format h264 --range in-out
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Mp4)) { throw "Failed to export real H.264 MP4 from .spproj" }
+
+          $Size = (Get-Item $Mp4).Length
+          Write-Output "Verified real Windows H.264 MP4 export: $Mp4 ($Size bytes)"
+          if ($Size -lt 1024) { throw "Exported MP4 unexpectedly small ($Size bytes)" }
+
+          Remove-Item -Recurse -Force $Work -ErrorAction SilentlyContinue
+
+      - name: Upload Windows Setup Installer (setup.exe)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tervixa-ScenePath-Windows-x64-Setup
+          path: |
+            dist/release/Tervixa-ScenePath-Setup.exe
+            dist/release/setup.exe
+            dist/release/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Upload Windows Portable Bundle (.zip)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tervixa-ScenePath-Windows-x64-Portable
+          path: |
+            dist/release/Tervixa-ScenePath-Windows-x64-Portable.zip
+            dist/release/SHA256SUMS.txt
+          if-no-files-found: error

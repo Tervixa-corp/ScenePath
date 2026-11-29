@@ -1,0 +1,14 @@
+{
+  "product_name": "Tervixa ScenePath",
+  "short_name": "ScenePath",
+  "vendor_name": "Tervixa Corp",
+  "division_name": "Tervixa Forge",
+  "tagline": "Every scene has a story.",
+  "app_id": "in.tervixa.scenepath",
+  "project_extension": "spproj",
+  "legacy_extensions": [
+    "fcproj"
+  ],
+  "accent_hex": "#D49B35",
+  "naming_status": "Working product name; trademark clearance pending \u2014 keep configurable."
+}

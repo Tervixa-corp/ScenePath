@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F131C"/>
+      <stop offset="100%" stop-color="#1C212E"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#D49B35"/>
+      <stop offset="100%" stop-color="#F8CE6C"/>
+    </linearGradient>
+  </defs>
+  <rect x="36" y="36" width="952" height="952" rx="214" fill="url(#bg)" stroke="#D49B35" stroke-opacity="0.45" stroke-width="8"/>
+  <path d="M 276 696 C 266 307, 758 717, 748 328" fill="none" stroke="url(#ribbon)" stroke-width="88" stroke-linecap="round"/>
+  <line x1="512" y1="215" x2="512" y2="809" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="276" cy="696" r="56" fill="#121620" stroke="#FFFFFF" stroke-width="16"/>
+  <circle cx="276" cy="696" r="28" fill="#D49B35"/>
+  <circle cx="748" cy="328" r="56" fill="#121620" stroke="#FFFFFF" stroke-width="16"/>
+  <circle cx="748" cy="328" r="28" fill="#F8CE6C"/>
+</svg>

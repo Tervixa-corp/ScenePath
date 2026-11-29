@@ -1,0 +1,45 @@
+Tervixa ScenePath
+=================
+Developed by Tervixa Forge (Tervixa Corp) — "Every scene has a story."
+
+Product & Licensing Notice
+--------------------------
+Tervixa ScenePath is a 100% native Rust desktop non-linear video editor (NLE) and headless
+automation CLI.
+
+1. ScenePath Product License Status:
+   Tervixa Corp has not yet selected or announced an overall license for the Tervixa ScenePath
+   product distribution as a whole. Do not assume Tervixa ScenePath's own additions are released
+   under a specific open-source or proprietary license until formally announced by Tervixa Corp.
+
+2. Upstream Open-Source Attribution (FilmCraft & craft-libs):
+   Tervixa ScenePath is derived from and incorporates open-source Rust crates from FilmCraft
+   (https://github.com/storytold/filmcraft) and craft-libs (https://github.com/storytold/craft-libs):
+     Copyright (c) 2026 ArtCraft Team and the FilmCraft contributors.
+   Those upstream crates and components are dual-licensed under the MIT License (see `LICENSE-MIT`)
+   or the Apache License, Version 2.0 (see `LICENSE-APACHE`), at your option, and retain their
+   upstream open-source license terms in full.
+
+3. Trademark & Non-Affiliation Notice:
+   - All ArtCraft trademarks, wordmarks, owl icons, and `docs/brand/*` assets have been removed
+     in accordance with upstream trademark separation guidelines. Tervixa ScenePath is an
+     independent product by Tervixa Forge (Tervixa Corp) and is NOT affiliated with, endorsed by,
+     or sponsored by ArtCraft or the FilmCraft maintainers.
+   - "Adobe", "Premiere", "Premiere Pro", and "Lumetri" are registered trademarks of Adobe Inc.
+     Tervixa ScenePath is NOT affiliated with, endorsed by, or sponsored by Adobe Inc., and
+     contains zero Adobe code, fonts, presets, or visual assets.
+   - "Tervixa ScenePath" and "ScenePath" are working product names used by Tervixa Forge without
+     completed formal trademark registration; product naming and branding remain configurable in
+     `assets/brand/branding.json`.
+
+4. Bundled Open Font License (SIL OFL 1.1) Fonts:
+   - Inter (`assets/fonts/Inter-*.ttf`) — Copyright (c) The Inter Project Authors (`assets/fonts/OFL-Inter.txt`)
+   - Noto Serif (`assets/fonts/NotoSerif-Regular.ttf`) — Copyright (c) The Noto Project Authors (`assets/fonts/OFL-NotoSerif.txt`)
+   - JetBrains Mono (`assets/fonts/JetBrainsMono-Regular.ttf`) — Copyright (c) The JetBrains Mono Project Authors (`assets/fonts/OFL-JetBrainsMono.txt`)
+   - Optional additional open fonts checked out at build time from `storytold/craft-fonts` under SIL OFL 1.1 / Apache-2.0.
+
+5. UI Toolkit (`egui` / `eframe`) Embedded Font & Icon Notices:
+   `eframe` (`default_fonts`) embeds Ubuntu-Light (Ubuntu Font Licence 1.0), Hack (MIT + Bitstream
+    Vera License), Twemoji (CC-BY-4.0, Copyright 2020 Twitter, Inc. and other contributors), and
+   emoji-icon-font. All Rust crate dependencies and their open-source licenses are documented in
+   `THIRD_PARTY_LICENSES.md` and `Cargo.lock`.

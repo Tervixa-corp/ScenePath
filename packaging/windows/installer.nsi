@@ -1,0 +1,139 @@
+; Tervixa ScenePath — Native Windows Setup Installer (NSIS 3 Unicode)
+; Builds Tervixa-ScenePath-Setup.exe (standalone Windows setup.exe installer)
+Unicode True
+
+!ifndef APP_VERSION
+  !define APP_VERSION "0.21.0"
+!endif
+!ifndef VI_VERSION
+  !define VI_VERSION "0.21.0.0"
+!endif
+!ifndef STAGE_DIR
+  !define STAGE_DIR "..\..\target\windows-package\x64"
+!endif
+!ifndef ICON_FILE
+  !define ICON_FILE "..\..\assets\app-icon\scenepath.ico"
+!endif
+!ifndef OUT_FILE
+  !define OUT_FILE "..\..\dist\release\Tervixa-ScenePath-Setup.exe"
+!endif
+
+!define PRODUCT_NAME "Tervixa ScenePath"
+!define SHORT_NAME "ScenePath"
+!define PUBLISHER "Tervixa Forge (Tervixa Corp)"
+!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\TervixaScenePath"
+
+Name "${PRODUCT_NAME} ${APP_VERSION}"
+OutFile "${OUT_FILE}"
+InstallDir "$LOCALAPPDATA\Programs\Tervixa\ScenePath"
+InstallDirRegKey HKCU "Software\Tervixa\ScenePath" "InstallDir"
+RequestExecutionLevel user
+SetCompressor /SOLID lzma
+ShowInstDetails show
+ShowUninstDetails show
+
+VIProductVersion "${VI_VERSION}"
+VIFileVersion "${VI_VERSION}"
+VIAddVersionKey "ProductName" "${PRODUCT_NAME}"
+VIAddVersionKey "CompanyName" "${PUBLISHER}"
+VIAddVersionKey "FileDescription" "${PRODUCT_NAME} Setup — Every scene has a story."
+VIAddVersionKey "FileVersion" "${APP_VERSION}"
+VIAddVersionKey "ProductVersion" "${APP_VERSION}"
+VIAddVersionKey "LegalCopyright" "Tervixa Forge (Tervixa Corp). Portions MIT OR Apache-2.0."
+VIAddVersionKey "OriginalFilename" "Tervixa-ScenePath-Setup.exe"
+
+!include "MUI2.nsh"
+
+!define MUI_ABORTWARNING
+!define MUI_ICON "${ICON_FILE}"
+!define MUI_UNICON "${ICON_FILE}"
+!define MUI_WELCOMEPAGE_TITLE "Welcome to ${PRODUCT_NAME} Setup"
+!define MUI_WELCOMEPAGE_TEXT "Every scene has a story.$\r$\n$\r$\nThis wizard will install ${PRODUCT_NAME} (${APP_VERSION}) — a 100% native Rust non-linear video editor by ${PUBLISHER} — on your computer.$\r$\n$\r$\nNo external runtime or Visual C++ Redistributable is required."
+
+!insertmacro MUI_PAGE_WELCOME
+!define MUI_LICENSEPAGE_CHECKBOX
+!insertmacro MUI_PAGE_LICENSE "${STAGE_DIR}\NOTICE"
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_RUN "$INSTDIR\scenepath.exe"
+!define MUI_FINISHPAGE_RUN_TEXT "Launch ${PRODUCT_NAME}"
+!insertmacro MUI_PAGE_FINISH
+
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+
+!insertmacro MUI_LANGUAGE "English"
+
+Section "Tervixa ScenePath (Required)" SecMain
+  SectionIn RO
+  SetOutPath "$INSTDIR"
+
+  File "${STAGE_DIR}\scenepath.exe"
+  File "${STAGE_DIR}\scenepath-cli.exe"
+  File "${STAGE_DIR}\scenepath.ico"
+  File "${STAGE_DIR}\NOTICE"
+  File "${STAGE_DIR}\THIRD_PARTY_LICENSES.md"
+  File "${STAGE_DIR}\LICENSE-MIT"
+  File "${STAGE_DIR}\LICENSE-APACHE"
+  File "${STAGE_DIR}\README.md"
+
+  SetOutPath "$INSTDIR\font-licences"
+  File /nonfatal "${STAGE_DIR}\font-licences\*.*"
+  SetOutPath "$INSTDIR"
+
+  ; Persist install folder
+  WriteRegStr HKCU "Software\Tervixa\ScenePath" "InstallDir" "$INSTDIR"
+  WriteRegStr HKCU "Software\Tervixa\ScenePath" "Version" "${APP_VERSION}"
+
+  ; Create Uninstaller
+  WriteUninstaller "$INSTDIR\Uninstall.exe"
+
+  ; Register in Windows Installed Apps / Add or Remove Programs
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${PRODUCT_NAME}"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${APP_VERSION}"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "${PUBLISHER}"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\scenepath.exe,0"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" "$\"$INSTDIR\Uninstall.exe$\""
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "QuietUninstallString" "$\"$INSTDIR\Uninstall.exe$\" /S"
+  WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
+  WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
+
+  ; Associate .spproj project files with Tervixa ScenePath (per-user HKCU\Software\Classes)
+  WriteRegStr HKCU "Software\Classes\.spproj" "" "Tervixa.ScenePath.Project"
+  WriteRegStr HKCU "Software\Classes\.spproj" "Content Type" "application/x-scenepath"
+  WriteRegStr HKCU "Software\Classes\Tervixa.ScenePath.Project" "" "Tervixa ScenePath Project"
+  WriteRegStr HKCU "Software\Classes\Tervixa.ScenePath.Project\DefaultIcon" "" "$\"$INSTDIR\scenepath.ico$\""
+  WriteRegStr HKCU "Software\Classes\Tervixa.ScenePath.Project\shell\open\command" "" "$\"$INSTDIR\scenepath.exe$\" $\"%1$\""
+
+  ; Start Menu & Desktop shortcuts
+  CreateDirectory "$SMPROGRAMS\${PRODUCT_NAME}"
+  CreateShortcut "$SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME}.lnk" "$INSTDIR\scenepath.exe" "" "$INSTDIR\scenepath.exe" 0
+  CreateShortcut "$SMPROGRAMS\${PRODUCT_NAME}\Uninstall ${PRODUCT_NAME}.lnk" "$INSTDIR\Uninstall.exe" "" "$INSTDIR\Uninstall.exe" 0
+  CreateShortcut "$DESKTOP\${PRODUCT_NAME}.lnk" "$INSTDIR\scenepath.exe" "" "$INSTDIR\scenepath.exe" 0
+SectionEnd
+
+Section "Uninstall"
+  Delete "$DESKTOP\${PRODUCT_NAME}.lnk"
+  Delete "$SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME}.lnk"
+  Delete "$SMPROGRAMS\${PRODUCT_NAME}\Uninstall ${PRODUCT_NAME}.lnk"
+  RMDir "$SMPROGRAMS\${PRODUCT_NAME}"
+
+  DeleteRegKey HKCU "Software\Classes\.spproj"
+  DeleteRegKey HKCU "Software\Classes\Tervixa.ScenePath.Project"
+  DeleteRegKey HKCU "${UNINSTALL_KEY}"
+  DeleteRegKey HKCU "Software\Tervixa\ScenePath"
+
+  Delete "$INSTDIR\font-licences\*.*"
+  RMDir "$INSTDIR\font-licences"
+  Delete "$INSTDIR\scenepath.exe"
+  Delete "$INSTDIR\scenepath-cli.exe"
+  Delete "$INSTDIR\scenepath.ico"
+  Delete "$INSTDIR\NOTICE"
+  Delete "$INSTDIR\THIRD_PARTY_LICENSES.md"
+  Delete "$INSTDIR\LICENSE-MIT"
+  Delete "$INSTDIR\LICENSE-APACHE"
+  Delete "$INSTDIR\README.md"
+  Delete "$INSTDIR\Uninstall.exe"
+  RMDir "$INSTDIR"
+SectionEnd
