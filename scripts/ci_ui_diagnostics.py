@@ -23,7 +23,11 @@ def main():
     parts = re.split(r"(?m)^---- (.+?) stdout ----\s*$", text)
     sections = list(zip(parts[1::2], parts[2::2]))
     if not sections:
-        raise SystemExit("No Rust test failure sections found in the log")
+        summary = next((line for line in reversed(text.splitlines()) if line.startswith("test result: ok.")), None)
+        if summary:
+            print(f"::notice title=UI audit summary::{escape(summary)}")
+            return
+        raise SystemExit("No Rust test failure sections or passing summary found in the log")
     # GitHub limits each step to ten error annotations; process one batch per step.
     for name, body in sections[start:start + 10]:
         body = body.split("\nfailures:\n", 1)[0].strip()

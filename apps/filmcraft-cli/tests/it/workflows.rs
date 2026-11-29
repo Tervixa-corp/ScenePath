@@ -308,7 +308,42 @@ fn phone_vfr_clip_extract_gain_title_to_h264_mp4() {
     let r = m.run("file.exportMedia", json!({"path": out, "format": "h264", "range": "entire", "wait": true}));
     assert_eq!(r["result"]["frames"], 89, "{r}");
 
+    // Opt-in diagnostics retain only these generated test files, never user media. Keep the
+    // original acceptance assertions unchanged so diagnostic runs still fail on a mismatch.
+    if let Some(dir) = std::env::var_os("SCENEPATH_MEDIA_DIAGNOSTICS") {
+        let dir = PathBuf::from(dir);
+        std::fs::create_dir_all(&dir).expect("create media diagnostics directory");
+        std::fs::copy(&src, dir.join("phone-source.mp4")).expect("save generated source");
+        std::fs::copy(&out, dir.join("phone-export.mp4")).expect("save diagnostic export");
+        diagnostic_phone_frame(&ffmpeg, &ffprobe, &src, &out);
+    }
     verify_phone_export(&ffmpeg, &ffprobe, &src, &out);
+}
+
+/// Compare independently decoded RGB values and metadata at the first failing sample. These
+/// numbers help separate a broad brightness/colour shift from a wrong-frame or local error; they
+/// are diagnostics, not an oracle that can prove the root cause.
+fn diagnostic_phone_frame(ffmpeg: &Path, ffprobe: &Path, src: &str, out: &str) {
+    let original = frames(ffmpeg, src, Some("fps=30"), "rgb24");
+    let rendered = frames(ffmpeg, out, None, "rgb24");
+    let (Some(a), Some(b)) = (original.get(20), rendered.get(20)) else {
+        eprintln!("MEDIA_DIAG frame 20 unavailable: source={} output={}", original.len(), rendered.len());
+        return;
+    };
+    let count = (a.len() / 3) as f64;
+    let means = |pixels: &[u8]| -> [f64; 3] {
+        std::array::from_fn(|channel| pixels.chunks_exact(3).map(|p| f64::from(p[channel])).sum::<f64>() / count)
+    };
+    let mae: [f64; 3] = std::array::from_fn(|channel| {
+        a.chunks_exact(3).zip(b.chunks_exact(3)).map(|(x, y)| f64::from(x[channel].abs_diff(y[channel]))).sum::<f64>() / count
+    });
+    eprintln!("MEDIA_DIAG frame 20 RGB source mean {:?}; output mean {:?}; channel mean absolute difference {:?}", means(a), means(b), mae);
+    for (label, path) in [("source", src), ("output", out)] {
+        let metadata = probe(ffprobe, path);
+        if let Some(v) = streams(&metadata, "video").first() {
+            eprintln!("MEDIA_DIAG {label} color range={} space={} transfer={} primaries={}", v["color_range"], v["color_space"], v["color_transfer"], v["color_primaries"]);
+        }
+    }
 }
 
 fn verify_phone_export(ffmpeg: &Path, ffprobe: &Path, src: &str, out: &str) {

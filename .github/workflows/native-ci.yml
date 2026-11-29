@@ -11,6 +11,7 @@ on:
         type: choice
         options:
           - native
+          - media-audit
           - ui-audit
           - ui-tools
           - ui-log
@@ -56,6 +57,43 @@ jobs:
             python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "media-tests.log").read_text(errors="replace")[-1800:]; print("::error title=Media workflow failure::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
           fi
           exit "$status"
+
+  media-audit:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'media-audit'
+    name: Phone media export diagnostics
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_BUILD_JOBS: 2
+      FILMCRAFT_REQUIRE_ORACLES: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install media oracles
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev ffmpeg
+      - name: Run phone export acceptance test with diagnostics
+        env:
+          SCENEPATH_MEDIA_DIAGNOSTICS: ${{ runner.temp }}/media-diagnostics
+        shell: bash
+        run: |
+          set +e
+          cargo test --locked -p filmcraft-cli --test it workflows::phone_vfr_clip_extract_gain_title_to_h264_mp4 -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/media-audit.log"
+          status=${PIPESTATUS[0]}
+          python3 -c 'import os, pathlib; t=pathlib.Path(os.environ["RUNNER_TEMP"],"media-audit.log").read_text(errors="replace"); lines=[l for l in t.splitlines() if "MEDIA_DIAG" in l or "expected source frame" in l or l.startswith("test result:")]; message="\n".join(lines) or "No diagnostic summary: inspect the full log"; print("::notice title=Media diagnostics::" + message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+          exit "$status"
+      - name: Save generated test media and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-media-diagnostics
+          path: |
+            ${{ runner.temp }}/media-diagnostics/
+            ${{ runner.temp }}/media-audit.log
+          if-no-files-found: warn
+          retention-days: 7
 
   windows:
     if: github.event_name != 'workflow_dispatch' || inputs.scope == 'native'

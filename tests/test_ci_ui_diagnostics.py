@@ -28,9 +28,14 @@ class UiDiagnosticsTests(unittest.TestCase):
         self.assertIn("test result: FAILED", first.stdout)
 
     def test_missing_sections_fail_visibly(self):
-        result = self.run_log("test result: ok. 1 passed; 0 failed")
+        result = self.run_log("build failed before tests ran")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("No Rust test failure sections", result.stderr)
+
+    def test_successful_suite_surfaces_summary(self):
+        result = self.run_log("test result: ok. 12 passed; 0 failed; 1 ignored")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("::notice title=UI audit summary::test result: ok. 12 passed", result.stdout)
 
     def test_invalid_start_index_is_rejected(self):
         result = self.run_log("irrelevant", "-1")
