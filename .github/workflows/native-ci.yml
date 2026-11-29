@@ -12,11 +12,12 @@ on:
         options:
           - native
           - media-audit
+          - media-inspect
           - ui-audit
           - ui-tools
           - ui-log
       run-id:
-        description: Run ID to inspect when scope is ui-log
+        description: Run ID to inspect when scope is ui-log or media-inspect
         required: false
         type: string
 
@@ -94,6 +95,25 @@ jobs:
             ${{ runner.temp }}/media-audit.log
           if-no-files-found: warn
           retention-days: 7
+
+  media-inspect:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'media-inspect'
+    name: Compare saved synthetic phone media
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and analyze generated source and export
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUDIT_RUN_ID: ${{ inputs.run-id }}
+        shell: bash
+        run: |
+          [[ "$AUDIT_RUN_ID" =~ ^[0-9]+$ ]] || { echo "A numeric media audit run ID is required"; exit 1; }
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          gh run download "$AUDIT_RUN_ID" --name phone-media-diagnostics --dir "$RUNNER_TEMP/media-inspect"
+          find "$RUNNER_TEMP/media-inspect" -type f -print
+          python3 scripts/analyze_phone_diagnostics.py "$RUNNER_TEMP/media-inspect/media-diagnostics"
 
   windows:
     if: github.event_name != 'workflow_dispatch' || inputs.scope == 'native'
