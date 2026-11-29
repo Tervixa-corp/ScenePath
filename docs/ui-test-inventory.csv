@@ -6,6 +6,7 @@ audio_fx_editor_ui::parametric_eq_editor_from_effect_controls,crates/ui-egui/tes
 audio_fx_editor_ui::graphic_eq_and_dynamics_editors,crates/ui-egui/tests/it/audio_fx_editor_ui.rs:95,no,not recorded in this static snapshot
 audio_fx_editor_ui::track_fx_editor_from_the_mixer_slot,crates/ui-egui/tests/it/audio_fx_editor_ui.rs:122,no,not recorded in this static snapshot
 audio_fx_editor_ui::any_mixer_insert_can_be_edited,crates/ui-egui/tests/it/audio_fx_editor_ui.rs:164,no,not recorded in this static snapshot
+brand_ui::home_draws_the_brand_and_keeps_its_links_reachable,crates/ui-egui/tests/it/brand_ui.rs:27,no,not recorded in this static snapshot
 caption_copy_paste_ui::copy_paste_duplicates_a_caption,crates/ui-egui/tests/it/caption_copy_paste_ui.rs:10,no,not recorded in this static snapshot
 caption_export_ui::caption_export_dialog_chooses_the_format,crates/ui-egui/tests/it/caption_export_ui.rs:97,no,not recorded in this static snapshot
 caption_export_ui::caption_export_keeps_the_command_parameters,crates/ui-egui/tests/it/caption_export_ui.rs:149,no,not recorded in this static snapshot

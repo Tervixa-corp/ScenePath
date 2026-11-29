@@ -25,8 +25,12 @@ class ScaffoldChecks(unittest.TestCase):
 
     def test_restricted_brand_art_is_not_embedded(self):
         self.assertFalse((ROOT / "docs/brand").exists())
-        self.assertNotIn("include_bytes!", self.read("crates/ui-egui/src/brand.rs"))
-        self.assertIn("TERVIXA FORGE", self.read("crates/ui-egui/src/brand.rs"))
+        # The ScenePath mark and wordmark are drawn in code from our own shapes and text: no image
+        # or font file is embedded, and no other product's logo is referenced.
+        brand = self.read("crates/ui-egui/src/brand.rs")
+        self.assertNotIn("include_bytes!", brand)
+        self.assertIn('pub const FAMILY: &str = "Tervixa";', brand)
+        self.assertIn('pub const WORDMARK: &str = "ScenePath";', brand)
 
     def test_windows_packaging_does_not_mask_validation_failures(self):
         workflow = self.read(".github/workflows/windows-installer.yml")

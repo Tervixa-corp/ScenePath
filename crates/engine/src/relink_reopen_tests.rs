@@ -28,8 +28,9 @@ fn reimporting_a_removed_media_file_clears_its_offline_status() {
     let imported = s.execute("file.import", json!({ "paths": [clip.to_string_lossy()] })).unwrap();
     assert_eq!(imported["errors"], json!([]), "{imported}");
     let item = ItemId(imported["items"][0].as_u64().unwrap());
-    s.execute("sequence.new", json!({})).unwrap();
-    s.execute("timeline.place", json!({ "item": item.0, "track": 0 })).unwrap();
+    // The sequence the file's picture goes on, and the file placed at its start.
+    s.execute("file.newSequence", json!({})).unwrap();
+    s.execute("timeline.place", json!({ "item": item.0 })).unwrap();
 
     // Removing the item keeps it (the sequence uses it) and makes it offline.
     s.execute("project.delete", json!({ "items": [item.0] })).unwrap();
