@@ -23,6 +23,9 @@ pub static INTER_BOLD: &[u8] = include_bytes!("../../../assets/fonts/Inter-Bold.
 pub static INTER_ITALIC: &[u8] = include_bytes!("../../../assets/fonts/Inter-Italic.ttf");
 pub static JETBRAINS_MONO_REGULAR: &[u8] = include_bytes!("../../../assets/fonts/JetBrainsMono-Regular.ttf");
 pub static NOTO_SERIF_REGULAR: &[u8] = include_bytes!("../../../assets/fonts/NotoSerif-Regular.ttf");
+/// Offline CJK fallback (Noto Sans CJK JP, SIL OFL 1.1).
+pub static NOTO_CJK_REGULAR: &[u8] = include_bytes!("../../../assets/fonts/NotoSansCJKjp-Regular.otf");
+const NOTO_CJK_FAMILY: &str = "Noto Sans CJK JP";
 
 /// A font from the optional craft-fonts build input (empty unless built with `CRAFT_FONTS_DIR`; see
 /// `build.rs` and storytold/craft-fonts `docs/integration.md`).
@@ -382,7 +385,7 @@ fn db() -> &'static RwLock<Db> {
         };
         let fallback = Arc::new(Face { id: 0, info, bytes: OnceLock::new(), shaper: OnceLock::new() });
         let mut db = Db { faces: Vec::new(), fallback, scanned: false };
-        for b in [INTER_REGULAR, INTER_MEDIUM, INTER_SEMIBOLD, INTER_BOLD, INTER_ITALIC, JETBRAINS_MONO_REGULAR, NOTO_SERIF_REGULAR] {
+        for b in [INTER_REGULAR, INTER_MEDIUM, INTER_SEMIBOLD, INTER_BOLD, INTER_ITALIC, JETBRAINS_MONO_REGULAR, NOTO_SERIF_REGULAR, NOTO_CJK_REGULAR] {
             for n in read_faces_bytes(b) {
                 push(&mut db, info_from(n, FaceData::Static(b), "bundled"));
             }
@@ -561,8 +564,8 @@ fn is_serif(family: &str) -> bool {
     (f.contains("serif") && !f.contains("sans")) || f.contains("mincho")
 }
 
-/// A face that covers `c`, preferring `prefer`; bundled, craft-fonts and already-registered faces
-/// are searched, in that order.
+/// A face that covers `c`, preferring `prefer`; bundled non-CJK, craft-fonts, bundled CJK,
+/// and already-loaded faces are searched in that order.
 pub fn fallback_for(c: char, prefer: FaceId) -> FaceId {
     let p = face(prefer);
     if p.has_char(c) || c.is_control() {
@@ -570,7 +573,7 @@ pub fn fallback_for(c: char, prefer: FaceId) -> FaceId {
     }
     let faces = all_faces();
     // prefer a face of the same italic-ness that is bundled (cheap), then anything loaded already
-    for f in faces.iter().filter(|f| f.info.origin == "bundled") {
+    for f in faces.iter().filter(|f| f.info.origin == "bundled" && f.info.family != NOTO_CJK_FAMILY) {
         if f.has_char(c) {
             return f.id;
         }
@@ -580,6 +583,12 @@ pub fn fallback_for(c: char, prefer: FaceId) -> FaceId {
     let mut craft: Vec<&Arc<Face>> = faces.iter().filter(|f| f.info.origin == CRAFT_ORIGIN).collect();
     craft.sort_by_key(|f| (is_serif(&f.info.family) != serif, f.info.italic != p.info.italic, f.info.weight.abs_diff(p.info.weight)));
     for f in craft {
+        if f.has_char(c) {
+            return f.id;
+        }
+    }
+    // The bundled CJK face is the offline fallback when craft-fonts cannot cover the character.
+    for f in faces.iter().filter(|f| f.info.origin == "bundled" && f.info.family == NOTO_CJK_FAMILY) {
         if f.has_char(c) {
             return f.id;
         }
@@ -615,6 +624,16 @@ mod tests {
         // Inter Bold Italic: nearest is Italic (400) → synth bold
         let bi = resolve("Inter", "Bold Italic");
         assert!(face(bi.face).info.italic && bi.synth_bold && !bi.synth_italic);
+    }
+
+    #[test]
+    fn bundled_cjk_covers_common_japanese_korean_and_chinese_without_system_fonts() {
+        let source = resolve("Inter", "Regular").face;
+        for c in "日本語にほんご한국어中文轨道".chars() {
+            let fallback = face(fallback_for(c, source));
+            assert!(fallback.has_char(c), "missing {c}");
+            assert!(matches!(fallback.info.origin, "bundled" | CRAFT_ORIGIN), "{c}: {}", fallback.info.origin);
+        }
     }
 
     #[test]

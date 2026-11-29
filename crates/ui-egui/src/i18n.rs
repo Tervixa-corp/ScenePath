@@ -457,14 +457,15 @@ pub fn craft_japanese_font() -> bool {
 }
 
 /// Japanese for the interface: true when built with the craft-fonts (already installed by
-/// `theme::install`). Otherwise add the system's Japanese font as the last fallback of every theme font family, from the next
-/// pass on. Returns false (and changes nothing) when no Japanese font is installed. Call it again
-/// after `theme::install`, which replaces the font definitions.
+/// `theme::install`). Otherwise add the system's Japanese font when available. The bundled CJK
+/// fallback permits offline use when neither is installed. Call after `theme::install`, which
+/// replaces the font definitions.
 pub fn install_japanese_font(ctx: &egui::Context) -> bool {
     if craft_japanese_font() {
         return true;
     }
-    let Some(font) = system_japanese_font() else { return false };
+    // The theme always installs Noto Sans CJK as an offline fallback.
+    let Some(font) = system_japanese_font() else { return true };
     let families = crate::theme::font_families()
         .into_iter()
         .map(|family| egui::epaint::text::InsertFontFamily { family, priority: egui::epaint::text::FontPriority::Lowest })

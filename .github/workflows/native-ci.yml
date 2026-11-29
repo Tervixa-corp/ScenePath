@@ -172,4 +172,7 @@ jobs:
         run: |
           [[ "$AUDIT_RUN_ID" =~ ^[0-9]+$ ]] || { echo "A numeric UI audit run ID is required"; exit 1; }
           gh run download "$AUDIT_RUN_ID" --name ui-audit-log --dir "$RUNNER_TEMP/ui-log"
-          python3 scripts/ci_ui_diagnostics.py "$RUNNER_TEMP/ui-log/ui-audit.log"
+          python3 scripts/ci_ui_diagnostics.py "$RUNNER_TEMP/ui-log/ui-audit.log" 0
+      - name: Read remaining failure details
+        shell: bash
+        run: python3 scripts/ci_ui_diagnostics.py "$RUNNER_TEMP/ui-log/ui-audit.log" 10
