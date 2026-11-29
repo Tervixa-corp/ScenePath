@@ -4,6 +4,8 @@
 **ScenePath baseline:** working tree on `arena/5fa1611f-scenepath`, based on FilmCraft revision `99073f6e407140f9da3850a7d376de7d44d14a18` (upstream `main` was still at this revision when checked).  
 **Reference:** FilmCraft's README and gap list at that revision; Adobe's current desktop documentation, including Premiere 27.0 (November 2026). This is not a claim of endorsement, compatibility, or legal clearance.
 
+**Follow-up:** See [verification notes](VERIFICATION-2026-11-29.md) for subsequent edits and the isolated Rust toolchain check. This document preserves the original source-audit baseline and its findings.
+
 ## Read this first: what was and was not checked
 
 - This is a **source-level inventory and comparison**, not a functional certification. The environment has no Rust compiler/Cargo, FFmpeg, ffprobe, graphical display, or Windows installer. No ScenePath binary was built, no window was opened, and no screen, button, workflow, output video, audio, or installer was interactively tested. **Zero UI controls are marked verified working.**

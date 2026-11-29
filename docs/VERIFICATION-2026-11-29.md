@@ -1,0 +1,24 @@
+# Verification and remaining work — 2026-11-29
+
+This supplements the comparison, which records findings from the earlier source-audit baseline. It is not a release certification.
+
+## Follow-up edits
+
+- Removed the upstream Windows `--finish-update` helper entry point. Startup update checks and the updater menu were already disabled. A broader network/process audit is still required.
+- Labeled F1 as online upstream FilmCraft help and changed the Quit and sequence-settings messages to ScenePath. Other legacy names and links remain; offline ScenePath help does not exist.
+- Added matching 256/512 ScenePath icons and a ScenePath name for the opt-in Linux dev desktop entry. They have not been checked in an X11 or Wayland session.
+- Added provenance sidecars and corrected attribution for replacement icons. License terms for the new ScenePath artwork remain **undecided**; a passing attribution checker would not confer redistribution rights.
+- Made the installer version a required preprocessor input, supplied by both Windows workflows from `workspace.package.version` in `Cargo.toml`. Installer compilation, upgrade and uninstall behavior remain unverified.
+- Added pull-request CI for Linux desktop compilation, foundation and synthetic media tests, and Windows compilation plus an unsigned installer. Configuration and its first runs need to be checked on GitHub; passing compilation does not prove every UI control works.
+
+## Commands and results
+
+- `python3 -m unittest discover -s tests -v`: **5 passed** (static scaffold and inventory checks only).
+- A temporary, third-party `rustc-bin` PyPI wheel (1.100.1) and its companion wheels were installed outside the repository. `rustc --version` and `cargo --version` ran. This is not an official authenticated Rust distribution; no provenance assurance was established. It is not a production build toolchain and must not be used for a release.
+- The wheel omits lld; a standalone hello-world program compiled and ran with `-C linker=cc -C link-self-contained=-linker -C link-arg=-fuse-ld=bfd`. This does not compile or test ScenePath.
+- `cargo metadata --no-deps --format-version 1 --offline` succeeded (35 workspace members). `cargo test --locked --offline -p filmcraft-time` failed before compiling because the git dependency on the pinned egui fork is not cached. Crates.io and the official Rust download service were unreachable here; desktop development headers and a graphical display are also absent.
+- No native application build, GUI control, actual editing/export workflow, Windows installer, or network behavior was verified locally. The first CI workflow push had an invalid YAML plain scalar and failed before starting any job; it was corrected in the follow-up commit and must be rerun.
+
+## Still required before merge/release
+
+The list in `COMPARISON-AND-PLAN.md` remains substantive: functional tool/panel coverage including a small-panel tool overflow, media import/edit/save/undo/export correctness, GUI and installer acceptance, Linux/macOS/Windows platform validation, legal/license decisions, comprehensive privacy/network review and real codec fixtures. There is no evidence of complete Premiere parity. Do not treat this draft as merge-ready merely because the branch exists or CI is configured.

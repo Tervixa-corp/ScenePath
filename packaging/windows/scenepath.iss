@@ -1,6 +1,8 @@
 ; Experimental, per-user installer. No release/signing is performed by this script.
 #define AppName "Tervixa ScenePath (Experimental)"
-#define AppVersion "0.1.0"
+#ifndef AppVersion
+  #error AppVersion must be supplied from Cargo.toml workspace.package.version
+#endif
 [Setup]
 AppId={{7F25054E-42E6-4D8A-A3A7-54A47C71E3E0}
 AppName={#AppName}

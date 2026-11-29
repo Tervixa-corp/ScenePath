@@ -18,7 +18,7 @@ app.language.spanish,Español,Edit > Language,crates/ui-egui/src/menus.rs:36,not
 app.language.swedish,Svenska,Edit > Language,crates/ui-egui/src/menus.rs:41,not run
 app.language.turkish,Türkçe,Edit > Language,crates/ui-egui/src/menus.rs:42,not run
 app.language.ukrainian,Українська,Edit > Language,crates/ui-egui/src/menus.rs:44,not run
-app.quit,Quit FilmCraft,,crates/ui-egui/src/panels/keyboard.rs:137,not run
+app.quit,Quit ScenePath,,crates/ui-egui/src/panels/keyboard.rs:137,not run
 app.settings.appearance,Appearance…,Edit > Preferences,crates/ui-egui/src/menus.rs:168,not run
 app.settings.audio,Audio…,Edit > Preferences,crates/ui-egui/src/menus.rs:169,not run
 app.settings.audioHardware,Audio Hardware…,Edit > Preferences,crates/ui-egui/src/menus.rs:170,not run
@@ -42,7 +42,7 @@ export.preview.stepBack,Step Back 1 Frame,,crates/ui-egui/src/menus.rs:55,not ru
 export.preview.stepForward,Step Forward 1 Frame,,crates/ui-egui/src/menus.rs:56,not run
 export.preview.toggle,Play/Stop,,crates/ui-egui/src/menus.rs:51,not run
 graphics.beginTextEditing,Begin Text Editing for a Graphic Layer,,crates/ui-egui/src/panels/keyboard.rs:135,not run
-help.filmcraftHelp,FilmCraft Help…,Help,crates/ui-egui/src/panels/keyboard.rs:136,not run
+help.filmcraftHelp,FilmCraft upstream help (online)…,Help,crates/ui-egui/src/panels/keyboard.rs:136,not run
 help.revealLogFiles,Reveal Log Files…,Help,crates/ui-egui/src/menus.rs:163,not run
 help.systemCompatibilityReport,System Compatibility Report…,Help,crates/ui-egui/src/menus.rs:164,not run
 mixer.meterInputOnly,Meter Input(s) Only,,crates/ui-egui/src/panels/keyboard.rs:134,not run

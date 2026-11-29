@@ -12,7 +12,7 @@ ScenePath is a work-in-progress Rust desktop editor by Tervixa Forge, based on F
 
 ### Experimental Windows setup
 
-`.github/workflows/windows-experimental.yml` is a manual GitHub Actions workflow: it runs selected foundation tests, builds the native executable, uses Inno Setup 6 and uploads an unsigned `setup.exe` as an Actions artifact. It does not publish a release. It has **not been run or verified**; the installer and its dependency/codec licensing must be audited and tested before redistribution. To run it, an authorized person must push this branch and dispatch the workflow in GitHub Actions. No push, dispatch, signing or release was performed in this session. The installer uses a per-user folder and does not need administrator access; Windows may warn because it is unsigned.
+`.github/workflows/windows-experimental.yml` is a manual GitHub Actions workflow: it runs selected foundation tests, builds the native executable, uses Inno Setup 6 and uploads an unsigned `setup.exe` as an Actions artifact. It does not publish a release. It has **not been run or verified**; the installer and its dependency/codec licensing must be audited and tested before redistribution. The branch and draft PR were pushed; the manual installer workflow has not been dispatched. No signing or release has been performed. The installer version is supplied from the workspace version by the workflow; manual Inno Setup runs must pass `/DAppVersion=<workspace version>`. The installer uses a per-user folder and does not need administrator access; Windows may warn because it is unsigned.
 
 ## Comparison and implementation plan
 
@@ -36,3 +36,5 @@ This is a modified source copy of [FilmCraft](https://github.com/storytold/filmc
 ## Reproducible acceptance test to run next
 
 Generate an original short test video with changing frames and audible tone using a locally installed FFmpeg; checksum the source. Open ScenePath, create a project, import the clip, add it to the timeline, split/trim/move, undo/redo, save, close and reopen, then export. Independently use `ffprobe` and FFmpeg to inspect streams, duration, frame order and audio, and compare the source checksum. Test missing media, malformed input and output conflicts. Record actual results and tolerances; none of this has yet been run here.
+
+Follow-up edits and verification results: [verification notes](docs/VERIFICATION-2026-11-29.md).

@@ -12,6 +12,7 @@ class ScaffoldChecks(unittest.TestCase):
         main = self.read("apps/filmcraft/src/main.rs")
         self.assertIn("app.disable_updates();", main)
         self.assertNotIn("app.set_startup_update_check(", main)
+        self.assertNotIn("craft_update::self_update::finish(", main)
 
     def test_data_directory_is_separate(self):
         source = self.read("crates/engine/src/autosave.rs")
@@ -32,6 +33,9 @@ class ScaffoldChecks(unittest.TestCase):
         setup = self.read("packaging/windows/scenepath.iss")
         self.assertIn("PrivilegesRequired=lowest", setup)
         self.assertIn("NOTICE", setup)
+        self.assertIn("#ifndef AppVersion", setup)
+        for path in (".github/workflows/native-ci.yml", ".github/workflows/windows-experimental.yml"):
+            self.assertIn("/DAppVersion=$version", self.read(path))
 
 if __name__ == "__main__":
     unittest.main()
