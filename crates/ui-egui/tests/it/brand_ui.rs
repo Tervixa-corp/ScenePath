@@ -36,9 +36,10 @@ fn home_draws_the_brand_and_keeps_its_links_reachable() {
         let (_, rect) = els.iter().find(|(i, _)| *i == id).unwrap_or_else(|| panic!("{id} not registered"));
         assert!(rect[2] > 100.0 && rect[3] > 50.0, "{id} is too small to click: {rect:?}");
     }
-    // The Community links follow the brand row, so they must sit below the cards.
+    // The Community links follow the brand row, so they must sit below the cards. Their ids
+    // (`import.link.<id>`) drop the `help.` prefix of the link command.
     let links: Vec<(String, [f32; 4])> = els.iter().filter(|(i, _)| i.starts_with("import.link.")).cloned().collect();
-    assert!(!links.is_empty(), "Community links were not registered");
+    assert!(!links.is_empty(), "Community links were not registered; got {:?}", els.iter().map(|(i, _)| i.clone()).collect::<Vec<_>>());
     let cards_bottom = els.iter().filter(|(i, _)| i.starts_with("import.file.")).map(|(_, r)| r[1] + r[3]).fold(0.0_f32, f32::max);
     for (id, r) in links {
         assert!(r[1] >= cards_bottom, "{id} overlaps the source cards: {}", r[1]);
