@@ -67,7 +67,23 @@ jobs:
           CRAFT_FONTS_DIR: ${{ github.workspace }}\craft-fonts
           CRAFT_FONTS_REQUIRED: "1"
         run: |
-          ./packaging/windows/package.ps1 -Arch x64
+          # The run log is not always readable from every environment, so a build failure also
+          # reports its tail as an error annotation (as the native CI workflow does). The script
+          # throws on a failed step, so the throw is caught here to keep the annotation short.
+          $log = Join-Path $env:RUNNER_TEMP "package.log"
+          $status = 0
+          try {
+            ./packaging/windows/package.ps1 -Arch x64 2>&1 | Tee-Object -FilePath $log
+            if ($LASTEXITCODE) { $status = $LASTEXITCODE }
+          } catch {
+            $status = 1
+            Add-Content -LiteralPath $log -Value ("ERROR: " + $_.Exception.Message)
+          }
+          if ($status -ne 0) {
+            $tail = (Get-Content -LiteralPath $log -Tail 120 -ErrorAction SilentlyContinue) -join "`n"
+            Write-Output "::error title=Windows package step failed::$tail"
+            exit $status
+          }
 
       - name: Run unit tests for rebranded app identity, UI catalogs, format & captions
         shell: pwsh
@@ -90,12 +106,21 @@ jobs:
           FILMCRAFT_REQUIRE_WINRES: "1"
           CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-feature=+crt-static"
         run: |
+          $log = Join-Path $env:RUNNER_TEMP "brand-tests.log"
           # The drawn ScenePath mark on Home, through the headless egui harness.
-          cargo test --locked --release --target x86_64-pc-windows-msvc -p filmcraft-ui-egui --test it -- brand_ui::
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked --release --target x86_64-pc-windows-msvc -p filmcraft-ui-egui --test it -- brand_ui:: 2>&1 | Tee-Object -FilePath $log
+          $status = if ($LASTEXITCODE) { $LASTEXITCODE } else { 0 }
+          if ($status -ne 0) {
+            Write-Output ("::error title=Brand UI test failed::" + ((Get-Content -LiteralPath $log -Tail 80) -join "`n"))
+            exit $status
+          }
           # Removing a used media file then importing it again clears the offline badge.
-          cargo test --locked --release --target x86_64-pc-windows-msvc --lib -p filmcraft-engine -- relink_reopen_tests
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked --release --target x86_64-pc-windows-msvc --lib -p filmcraft-engine -- relink_reopen_tests 2>&1 | Tee-Object -FilePath $log
+          $status = if ($LASTEXITCODE) { $LASTEXITCODE } else { 0 }
+          if ($status -ne 0) {
+            Write-Output ("::error title=Offline-badge test failed::" + ((Get-Content -LiteralPath $log -Tail 80) -join "`n"))
+            exit $status
+          }
 
       - name: End-to-end Windows NLE project (.spproj) & real MP4/H.264 + WAV export verification
         shell: pwsh
