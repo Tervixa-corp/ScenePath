@@ -258,7 +258,7 @@ mod tests {
             record.borrow_mut().push(url.to_owned());
             Ok(())
         }));
-        let url = "https://github.com/storytold/filmcraft/releases/tag/v99.0.0";
+        let url = "https://github.com/Tervixa-corp/ScenePath/releases/tag/v99.0.0";
         offer_and_wait(
             &mut app.updates_rt.updater,
             craft_update::Release { tag: "v99.0.0".into(), version: craft_update::parse_version("99.0.0"), html_url: url.into(), ..Default::default() },
@@ -314,7 +314,7 @@ mod tests {
             tag: "v99.0.0".into(),
             version: craft_update::parse_version("99.0.0"),
             name: "ScenePath 99.0.0".into(),
-            html_url: "https://github.com/storytold/filmcraft/releases/tag/v99.0.0".into(),
+            html_url: "https://github.com/Tervixa-corp/ScenePath/releases/tag/v99.0.0".into(),
             ..Default::default()
         };
         offer_and_wait(&mut app.updates_rt.updater, release);

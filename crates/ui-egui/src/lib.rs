@@ -6,13 +6,20 @@
 
 #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable))]
 
-/// FilmCraft as craft-update knows it, with its 128 px icon and accent colour: the update
+/// Tervixa ScenePath as craft-update knows it, with its 128 px icon and gold accent colour: the update
 /// prompt shows both, and an AppImage's menu entry gets the icon.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
+    id: "scenepath",
+    name: "Tervixa ScenePath",
+    tagline: "Every scene has a story.",
+    repo: "Tervixa-corp/ScenePath",
+    former_ids: &[],
+    former_names: &[],
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/in.tervixa.scenepath.png")),
     accent: Some([0xd4, 0x9b, 0x35]),
-    ..craft_update::suite::FILMCRAFT
+    developer: "Tervixa Forge",
+    bundle_id_override: Some("in.tervixa.scenepath"),
 };
 
 /// A literal UI string in the language the interface is drawn in (`i18n::t`). Only literals: the

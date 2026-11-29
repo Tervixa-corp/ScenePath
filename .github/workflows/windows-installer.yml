@@ -49,7 +49,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           key: scenepath-win-x64-release
-          save-always: true
+          cache-on-failure: true
 
       - name: Verify architecture layering & asset attribution sidecars
         shell: pwsh
