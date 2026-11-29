@@ -81,6 +81,22 @@ jobs:
           cargo test --locked --release --target x86_64-pc-windows-msvc --lib `
             -p scenepath -p scenepath-cli -p filmcraft-ui-egui -p filmcraft-format -p filmcraft-captions
 
+      - name: Run the brand and offline-badge regression tests
+        shell: pwsh
+        env:
+          CRAFT_FONTS_DIR: ${{ github.workspace }}\craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+          FILMCRAFT_BUILD_CHANNEL: "stable"
+          FILMCRAFT_REQUIRE_WINRES: "1"
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-feature=+crt-static"
+        run: |
+          # The drawn ScenePath mark on Home, through the headless egui harness.
+          cargo test --locked --release --target x86_64-pc-windows-msvc -p filmcraft-ui-egui --test it -- brand_ui::
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Removing a used media file then importing it again clears the offline badge.
+          cargo test --locked --release --target x86_64-pc-windows-msvc --lib -p filmcraft-engine -- relink_reopen_tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: End-to-end Windows NLE project (.spproj) & real MP4/H.264 + WAV export verification
         shell: pwsh
         run: |
