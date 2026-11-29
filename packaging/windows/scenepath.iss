@@ -15,7 +15,7 @@ OutputDir=output
 OutputBaseFilename=setup
 Compression=lzma2
 SolidCompression=yes
-SetupIconFile=..\..\assets\app-icon\filmcraft.ico
+SetupIconFile=..\..\assets\app-icon\scenepath.ico
 UninstallDisplayIcon={app}\scenepath.exe
 [Files]
 Source: "..\..\target\release\filmcraft.exe"; DestDir: "{app}"; DestName: "scenepath.exe"; Flags: ignoreversion
