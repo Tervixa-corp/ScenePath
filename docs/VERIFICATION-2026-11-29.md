@@ -32,3 +32,11 @@ A second CI run at commit `2719d11` repeated the Linux media-step failure. Its d
 ## Diagnostic media run (commit `932cb80`)
 
 [Diagnostic CI run](https://github.com/Tervixa-corp/ScenePath/actions/runs/46249247443): Linux desktop checking and editing-foundation tests passed again. Of the two synthetic headless media workflows, the camera/ProRes workflow passed and the phone VFR/H.264 workflow failed: at export frame 20, the expected source frame was the closest match but mean pixel difference was 19.04, over the test's threshold of 6.0. The test stopped there; its later title, audio and sync checks were not reached. The cause is not yet determined: do not weaken the assertion or assume the failure is harmless without inspecting the decoded frames, color transforms and encoding. The Windows job in this run was still running at the time of this note. The earlier Windows artifact comes from `e84da23`, not this later commit.
+
+## Screen and tool audit follow-up
+
+The Windows job of [diagnostic run 46249247443](https://github.com/Tervixa-corp/ScenePath/actions/runs/46249247443) subsequently completed successfully and produced an unsigned installer artifact. Install/uninstall and GUI interaction have still not been tested.
+
+The [headless UI integration audit](https://github.com/Tervixa-corp/ScenePath/actions/runs/46253581956) was dispatched for commit `36c0086` using `cargo test --locked -p filmcraft-ui-egui --test it -- --test-threads=2`; it was still running when this note was written. Check the run for final status and its uploaded log. A static scan identified 873 test declarations, eight ignored by default; this is **not** the number executed or passed. The test harness is not a real desktop session and does not validate every GUI control.
+
+On the comparison follow-up, `python3 -m unittest discover -s tests -v` passed **6** local static tests. The current app was compared again to pinned upstream FilmCraft source and Adobe's November 2026 documentation; see the updated comparison and screen/tool plan for gaps and unresolved questions.
