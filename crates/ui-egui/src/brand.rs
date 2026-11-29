@@ -9,7 +9,7 @@
 //! Colours come from [`Tokens`](crate::theme::Tokens) where an application palette exists, so the
 //! mark follows the theme; the fallback constants match the ScenePath accent used at startup.
 
-use egui::{Color32, Painter, Pos2, Rect, Stroke, StrokeKind, vec2};
+use egui::{Color32, FontId, Painter, Pos2, Rect, Stroke, StrokeKind, vec2};
 
 /// The scene-path accent: a cool teal that stays legible on the neutral editing greys.
 pub const ACCENT: Color32 = Color32::from_rgb(94, 214, 198);
@@ -39,6 +39,9 @@ const GRID: f32 = 16.0;
 /// The mark is three frame outlines on a diagonal — frames on a path — with a stroke running
 /// through them and a filled node on the last frame. It stays readable down to about 12 pt.
 pub fn paint_mark(painter: &Painter, rect: Rect, accent: Color32) {
+    if !rect.is_positive() {
+        return;
+    }
     let side = rect.width().min(rect.height());
     if side < 2.0 {
         return;
@@ -89,13 +92,13 @@ pub fn paint_wordmark(ui: &egui::Ui, left_center: Pos2, height: f32, dark: bool)
 
     let mut x = mark_rect.max.x + height * 0.5;
     // Family prefix, dimmer and slightly smaller.
-    let fam_galley = painter.layout_no_wrap(FAMILY.to_string(), egui::FontId::proportional(height * 0.78), family);
+    let fam_galley = painter.layout_no_wrap(FAMILY.to_string(), FontId::proportional(height * 0.78), family);
     let fam_y = left_center.y - fam_galley.size().y / 2.0 + height * 0.08;
     painter.galley(Pos2::new(x, fam_y), fam_galley.clone(), family);
     x += fam_galley.size().x + height * 0.28;
 
     // Product name, at full height and in the main ink.
-    let name_galley = painter.layout_no_wrap(WORDMARK.to_string(), egui::FontId::proportional(height), ink);
+    let name_galley = painter.layout_no_wrap(WORDMARK.to_string(), FontId::proportional(height), ink);
     let name_y = left_center.y - name_galley.size().y / 2.0;
     painter.galley(Pos2::new(x, name_y), name_galley.clone(), ink);
     x += name_galley.size().x;
@@ -109,14 +112,17 @@ pub fn wordmark_width(painter: &Painter, height: f32) -> f32 {
     if height < 4.0 {
         return 0.0;
     }
-    let fam = painter.layout_no_wrap(FAMILY.to_string(), egui::FontId::proportional(height * 0.78), INK_DARK);
-    let name = painter.layout_no_wrap(WORDMARK.to_string(), egui::FontId::proportional(height), INK_DARK);
+    let fam = painter.layout_no_wrap(FAMILY.to_string(), FontId::proportional(height * 0.78), INK_DARK);
+    let name = painter.layout_no_wrap(WORDMARK.to_string(), FontId::proportional(height), INK_DARK);
     height * 1.25 + height * 0.5 + fam.size().x + height * 0.28 + name.size().x
 }
 
 /// Paint the product tile used at startup and on the Home panel: the mark on a rounded accent
 /// tile, with the tagline beneath when there is room.
 pub fn paint_tile(painter: &Painter, rect: Rect, dark: bool, tagline: Option<&str>) {
+    if !rect.is_positive() {
+        return;
+    }
     let side = rect.width().min(rect.height());
     if side < 8.0 {
         return;
@@ -128,7 +134,7 @@ pub fn paint_tile(painter: &Painter, rect: Rect, dark: bool, tagline: Option<&st
     paint_mark(painter, tile.shrink(side * 0.2), if dark { ACCENT } else { ACCENT_DARK });
     if let Some(text) = tagline {
         let ink = if dark { Color32::from_rgb(168, 186, 182) } else { Color32::from_rgb(90, 108, 104) };
-        let galley = painter.layout(text.to_string(), egui::FontId::proportional(side * 0.085), ink, side * 1.6);
+        let galley = painter.layout(text.to_string(), FontId::proportional(side * 0.085), ink, side * 1.6);
         let pos = Pos2::new(tile.center().x - galley.size().x / 2.0, tile.max.y + side * 0.1);
         painter.galley(pos, galley, ink);
     }
@@ -148,6 +154,10 @@ mod tests {
             painted = paint_wordmark(ui, egui::pos2(40.0, 60.0), 20.0, true);
         });
         let r = painted.expect("a 20 pt wordmark draws");
+        // The bounds must include the mark and both words, which is what a caller reserves.
+        let mark_side = 25.0;
+        let words = r.width() - mark_side;
+        assert!(words > 40.0, "both words are inside the bounds: {words}");
         assert!(r.width() > 20.0 * 1.25, "wider than the mark alone: {}", r.width());
         assert!(r.left() <= 40.0, "starts at the requested left edge");
         assert_eq!(r.height(), 25.0, "the square mark sets the height");

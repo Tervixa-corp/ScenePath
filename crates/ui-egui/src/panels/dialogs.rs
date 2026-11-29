@@ -514,4 +514,10 @@ fn about_tab(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
     link(ui, "reportIssue", Icon::Code, tl!("Report an issue"), links::ISSUES, false);
     ui.add_space(10.0);
     ui.label(egui::RichText::new(tl!("Derived from open-source FilmCraft (MIT OR Apache-2.0). Bundled fonts: Inter, Noto Serif, Noto Sans CJK JP and JetBrains Mono (SIL OFL 1.1).")).small().color(t.text_dim));
+    ui.add_space(4.0);
+    ui.label(
+        egui::RichText::new(tl!("Free to use with no account; projects, media and exports stay on this computer. ScenePath is a working product name."))
+            .small()
+            .color(t.text_dim),
+    );
 }
