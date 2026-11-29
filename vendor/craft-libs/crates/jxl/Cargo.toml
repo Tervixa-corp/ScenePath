@@ -1,0 +1,32 @@
+[package]
+name = "craft-jxl"
+description = "JPEG XL image decoding and encoding with bounded input and allocation tracking."
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+
+[features]
+default = ["decode", "encode"]
+decode = ["dep:jxl-oxide", "dep:brotli-decompressor"]
+encode = ["dep:jixel"]
+
+[dependencies]
+jxl-oxide = { version = "0.12", "default-features" = false, optional = true }
+brotli-decompressor = { version = "5", optional = true }
+thiserror = { version = "2" }
+
+[target."cfg(not(target_arch = \"wasm32\"))".dependencies]
+jixel = { version = "=0.3.4", optional = true }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

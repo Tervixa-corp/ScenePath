@@ -1,0 +1,26 @@
+[package]
+name = "craft-web-host"
+description = "The host messages between a Craft app's web build and the page that hosts it: one contract and one bridge for every app."
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+
+[target."cfg(target_arch = \"wasm32\")".dependencies]
+craft-host = { path = "../host" }
+craft-platform = { path = "../platform", features = ["browser"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["Blob", "CustomEvent", "CustomEventInit", "Document", "Element", "Event", "EventTarget", "File", "FileList", "HtmlElement", "HtmlInputElement", "Location", "MessageEvent", "Node", "Window"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

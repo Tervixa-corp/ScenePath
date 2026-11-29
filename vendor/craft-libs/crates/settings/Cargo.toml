@@ -1,0 +1,39 @@
+[package]
+autotests = false
+name = "craft-settings"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+description = "Shared settings storage for the Craft suite: platform folders, config.toml, atomic saves, recovery and migration"
+
+[features]
+testing = []
+
+[dependencies]
+craft-atomic = { path = "../atomic" }
+craft-host = { path = "../host" }
+log = { version = "0.4" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1" }
+toml = { version = "1.1", "default-features" = false, features = ["std", "parse", "serde"] }
+toml_edit = { version = "0.25", features = ["serde"] }
+web-time = "1.1"
+
+[target."cfg(not(target_arch = \"wasm32\"))".dependencies]
+dirs = "7"
+
+[target."cfg(target_arch = \"wasm32\")".dependencies]
+web-sys = { version = "0.3", features = ["Storage", "Window"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"
