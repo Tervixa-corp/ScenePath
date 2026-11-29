@@ -1,0 +1,43 @@
+[package]
+name = "craft-ui-patterns"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/storytold/craft-libs"
+rust-version = "1.95"
+description = "Ready-made dialogs, presets, preferences and dock patterns of the craft UI library"
+
+[lib]
+test = false
+
+[features]
+suite = ["testing", "craft-ui-panels/suite"]
+default = []
+testing = ["craft-ui-panels/testing"]
+
+[dependencies]
+craft-ui-panels = { path = "../ui-panels" }
+craft-behavior = { path = "../behavior" }
+craft-keymap = { path = "../keymap", features = ["egui"] }
+craft-theme = { path = "../theme" }
+craft-ui-macros = { path = "../ui-macros" }
+egui = { version = "0.37", "default-features" = false }
+craft-host = { path = "../host" }
+craft-i18n = { path = "../i18n", features = ["collate"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1" }
+toml = { version = "1.1", "default-features" = false, features = ["std", "parse", "serde"] }
+toml_edit = { version = "0.25", features = ["serde"] }
+craft-pdf = { path = "../pdf", version = "=0.1.0", "default-features" = false }
+zeroize = "1.9"
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

@@ -119,7 +119,10 @@ fn workspace_crates(md: &Value) -> Vec<(String, Vec<String>)> {
         .as_array()
         .into_iter()
         .flatten()
-        .filter(|p| p["name"] != "xtask")
+        .filter(|p| {
+            p["name"] != "xtask"
+                && !p["manifest_path"].as_str().unwrap_or_default().replace('\\', "/").contains("/vendor/")
+        })
         .map(|p| {
             let deps = p["dependencies"]
                 .as_array()
@@ -182,7 +185,11 @@ fn repo_files() -> Result<Vec<String>, String> {
     if !out.status.success() {
         return Err(String::from_utf8_lossy(&out.stderr).into());
     }
-    Ok(String::from_utf8_lossy(&out.stdout).lines().map(str::to_string).filter(|f| std::path::Path::new(f).exists()).collect())
+    Ok(String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .map(str::to_string)
+        .filter(|f| !f.starts_with("vendor/") && std::path::Path::new(f).exists())
+        .collect())
 }
 
 fn is_asset(path: &str) -> bool {

@@ -1,0 +1,33 @@
+[package]
+autotests = false
+name = "craft-keymap"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/storytold/craft-libs"
+rust-version = "1.95"
+description = "Keyboard bindings for the Craft suite: chords, keymaps, conflicts, overrides and shortcut-set import"
+
+[features]
+egui = ["dep:egui", "craft-host/ui"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+craft-xml = { path = "../xml" }
+egui = { version = "0.37", "default-features" = false, optional = true }
+craft-i18n = { path = "../i18n" }
+craft-host = { path = "../host" }
+craft-tracked = { path = "../tracked" }
+craft-ui-macros = { path = "../ui-macros" }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

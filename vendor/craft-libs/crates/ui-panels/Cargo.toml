@@ -1,0 +1,40 @@
+[package]
+name = "craft-ui-panels"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/storytold/craft-libs"
+rust-version = "1.95"
+description = "Sections, dialogs, docking and rails of the craft UI library"
+
+[lib]
+test = false
+
+[features]
+suite = ["testing", "craft-ui-widgets/suite"]
+default = []
+testing = ["craft-ui-widgets/testing"]
+
+[dependencies]
+craft-ui-widgets = { path = "../ui-widgets" }
+craft-behavior = { path = "../behavior" }
+craft-keymap = { path = "../keymap", features = ["egui"] }
+craft-theme = { path = "../theme" }
+craft-ui-macros = { path = "../ui-macros" }
+egui = { version = "0.37", "default-features" = false }
+craft-host = { path = "../host" }
+craft-quit = { path = "../quit" }
+craft-i18n = { path = "../i18n", features = ["collate"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1" }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

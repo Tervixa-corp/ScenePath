@@ -1,0 +1,42 @@
+[package]
+name = "craft-ui-widgets"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/storytold/craft-libs"
+rust-version = "1.95"
+description = "Components of the craft UI library: buttons, choices, fields, lists, menus, pickers, tabs, tables and bars"
+metadata = { craft = { reads = ["crates/ui-contract/tests/fonts/NotoSansArabic-test.ttf"] } }
+
+[lib]
+test = false
+
+[features]
+suite = ["testing", "craft-ui-contract/suite"]
+default = []
+testing = ["craft-ui-contract/testing"]
+
+[dependencies]
+craft-ui-contract = { path = "../ui-contract" }
+craft-behavior = { path = "../behavior" }
+craft-keymap = { path = "../keymap", features = ["egui"] }
+craft-theme = { path = "../theme" }
+craft-ui-macros = { path = "../ui-macros" }
+egui = { version = "0.37", "default-features" = false }
+craft-host = { path = "../host" }
+craft-i18n = { path = "../i18n", features = ["collate"] }
+smallvec = { version = "1" }
+serde = { version = "1", features = ["derive"] }
+craft-svg = { path = "../svg", features = ["draw"] }
+log = { version = "0.4" }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

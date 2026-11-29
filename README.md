@@ -9,6 +9,7 @@
 
 **Tervixa ScenePath** (short name: **ScenePath**) is a local-first, 100% native Rust desktop non-linear video editor (`scenepath` / `scenepath.exe`) and headless automation CLI / MCP server (`scenepath-cli` / `scenepath-cli.exe`).
 
+- **100% Self-Contained Native Rust Codebase (`1,165,236+` `.rs` lines / 11.65+ Lakh LOC)**: Ships `3,314` `.rs` source files across `98` in-repo native Rust crates (`30` NLE engine & UI crates + `scenepath` desktop app + `scenepath-cli` CLI/MCP server + `xtask` + `64` vendored pure-Rust media/codec/GPU/UI foundation crates in `vendor/craft-libs`).
 - **Zero Webview / Zero Electron**: Rendered natively on the GPU via `wgpu` (DirectX 12 on Windows, Metal on macOS, Vulkan on Linux) and `egui`/`eframe`, with native OS windowing (`winit`), native file pickers (`rfd`), native OS accessibility (`accesskit`), and low-latency native audio (`cpal` / WASAPI / CoreAudio / PipeWire-ALSA).
 - **Local-First & Privacy-Respecting**: Runs completely offline on your workstation. Zero mandatory sign-in, zero subscription or paywall, zero export watermarks, zero telemetry, and **automatic startup network update checks disabled by default**.
 - **Static Windows Runtime (`+crt-static`)**: Both `scenepath.exe` and `scenepath-cli.exe` statically link the Windows C runtime, so `Tervixa-ScenePath-Setup.exe` (`setup.exe`) installs and launches cleanly on fresh Windows 10/11 systems without requiring a separate Visual C++ Redistributable.

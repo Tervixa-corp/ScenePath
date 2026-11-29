@@ -1,0 +1,25 @@
+[package]
+name = "craft-appkit"
+description = "The macOS menu-tracking observers that need `unsafe`, behind a safe API, so no other crate allows `unsafe`."
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+
+[target."cfg(target_os = \"macos\")".dependencies]
+block2 = "0.6.2"
+objc2-app-kit = { version = "0.3.2", "default-features" = false, features = ["std", "NSMenu"] }
+objc2-foundation = { version = "0.3.2", "default-features" = false, features = ["std", "block2", "NSNotification", "NSOperation", "NSString"] }
+
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

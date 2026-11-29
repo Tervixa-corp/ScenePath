@@ -1,0 +1,33 @@
+[package]
+name = "craft-heif"
+description = "Optional HEIF/HEIC still-image decoder: heic-rs for the container and HEVC, libheif-matching colour conversion, panic-guarded."
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+
+[features]
+default = ["decode"]
+decode = ["dep:heic-rs", "dep:rayon"]
+metadata = []
+"test-support" = []
+testdata = ["test-support"]
+
+[dependencies]
+heic-rs = { version = "=0.1.4", "default-features" = false, features = ["std"], optional = true }
+
+[target."cfg(not(target_arch = \"wasm32\"))".dependencies]
+heic-rs = { version = "=0.1.4", "default-features" = false, features = ["std", "parallel"], optional = true }
+rayon = { version = "1", optional = true }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

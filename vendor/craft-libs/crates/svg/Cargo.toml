@@ -1,0 +1,47 @@
+[package]
+name = "craft-svg"
+description = "SVG: sniffing, SVGZ and text encodings, pre-parse limits, a geometry reader (Bézier paths in millimetres), CSS colours and a writer"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+metadata = { craft = { reads = ["crates/ui-contract/tests/fonts/NotoSans-test.ttf"] } }
+
+[features]
+default = ["paths"]
+paths = ["dep:vectorcraft-geom", "dep:vectorcraft-pathops"]
+"tree-core" = ["paths", "dep:usvg"]
+tree = ["tree-core", "dep:data-url", "dep:craft-image-codecs"]
+"tree-text" = ["tree", "usvg/text"]
+"tree-system-fonts" = ["tree-text", "usvg/system-fonts"]
+draw = ["tree-core", "dep:resvg"]
+"tree-render" = ["tree", "draw", "resvg/text", "resvg/raster-images", "dep:gif", "dep:image-webp"]
+"tree-render-system-fonts" = ["tree-render", "resvg/system-fonts"]
+
+[dependencies]
+craft-xml = { path = "../xml" }
+quick-xml = { version = "0.41", "default-features" = false }
+craft-image-codecs = { path = "../image-codecs", optional = true }
+flate2 = { version = "1", "default-features" = false, features = ["rust_backend"] }
+kurbo = { version = "0.13" }
+roxmltree = "0.21.2"
+thiserror = { version = "2" }
+vectorcraft-geom = { git = "https://github.com/storytold/vectorcraft.git", rev = "6b3a6b8788ebcb420d69449199cbdf323888d27e", optional = true }
+vectorcraft-pathops = { git = "https://github.com/storytold/vectorcraft.git", rev = "6b3a6b8788ebcb420d69449199cbdf323888d27e", optional = true }
+usvg = { version = "=0.48.1", "default-features" = false, optional = true }
+resvg = { version = "=0.48.1", "default-features" = false, optional = true }
+data-url = { version = "0.3.2", optional = true }
+gif = { version = "=0.14.2", optional = true }
+image-webp = { version = "=0.2.4", optional = true }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

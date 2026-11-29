@@ -1,0 +1,38 @@
+[package]
+autotests = false
+name = "craft-media"
+description = "Bit-level I/O, clean-room ISO BMFF (MP4), QuickTime (MOV) and Matroska (MKV, WebM) and MXF demuxers and muxers, an MPEG-TS/PS demuxer and MPEG-TS muxer, and Ogg and AVI demuxers."
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+metadata = { docs = { rs = { "all-features" = true } } }
+
+[features]
+default = ["isobmff"]
+bitstream = []
+isobmff = ["bitstream", "dep:thiserror"]
+matroska = []
+avi = []
+mxf = ["dep:chrono"]
+mpegts = []
+vmd = []
+ogg = []
+serde = ["dep:serde"]
+
+[dependencies]
+thiserror = { version = "2", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+chrono = { version = "0.4.45", "default-features" = false, features = ["std"], optional = true }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

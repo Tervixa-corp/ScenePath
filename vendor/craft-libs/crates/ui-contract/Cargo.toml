@@ -1,0 +1,80 @@
+[package]
+name = "craft-ui-contract"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/storytold/craft-libs"
+rust-version = "1.95"
+description = "Runtime, style, fonts, primitives, the component contract, layout and the test kit of the craft UI library, on egui"
+
+[lib]
+test = false
+
+[features]
+default = []
+testing = ["craft-platform/testing"]
+suite = ["testing", "dep:libtest-mimic", "snapshot"]
+snapshot = ["dep:egui_kittest", "dep:image"]
+color_fonts = ["dep:epaint", "epaint/color_fonts"]
+system_fonts = ["dep:fontique"]
+
+[dependencies]
+craft-behavior = { path = "../behavior" }
+accesskit = "0.25"
+craft-keymap = { path = "../keymap", features = ["egui"] }
+craft-theme = { path = "../theme" }
+craft-ui-macros = { path = "../ui-macros" }
+craft-tracked = { path = "../tracked" }
+siphasher = "1"
+typeid = { version = "1" }
+serde_json = { version = "1" }
+craft-settings = { path = "../settings" }
+toml = { version = "1.1", "default-features" = false, features = ["std", "parse", "serde"] }
+egui = { version = "0.37", "default-features" = false }
+libtest-mimic = { version = "0.8", optional = true }
+craft-host = { path = "../host" }
+craft-window = { path = "../window", features = ["ui"] }
+craft-quit = { path = "../quit" }
+craft-platform = { path = "../platform", features = ["appearance", "clipboard"] }
+craft-i18n = { path = "../i18n", features = ["collate"] }
+craft-codepage = { path = "../codepage" }
+log = "0.4"
+scoped-tls = { version = "1" }
+smallvec = { version = "1" }
+inventory = "0.3.25"
+serde = { version = "1", features = ["derive"] }
+skrifa = { version = "0.44", "default-features" = false, features = ["std"] }
+flate2 = { version = "1", "default-features" = false, features = ["rust_backend"] }
+craft-font-catalog = { path = "../font-catalog", "default-features" = false }
+craft-fonts-build = { path = "../fonts-build" }
+epaint = { version = "0.37", "default-features" = false, optional = true }
+craft-svg = { path = "../svg", features = ["draw"] }
+web-time = "1.1"
+
+[build-dependencies]
+toml = { version = "1.1", "default-features" = false, features = ["std", "parse", "serde"] }
+flate2 = { version = "1", "default-features" = false, features = ["rust_backend"] }
+epaint_default_fonts = { version = "0.37", features = ["monochrome_emoji_fonts"] }
+
+[target."cfg(not(target_arch = \"wasm32\"))".dependencies]
+fontique = { version = "0.11.1", "default-features" = false, features = ["system", "fontconfig-dlopen"], optional = true }
+egui_kittest = { version = "0.37", features = ["wgpu"], optional = true }
+image = { version = "0.25", "default-features" = false, features = ["png"], optional = true }
+
+[target."cfg(target_arch = \"wasm32\")".dependencies]
+craft-platform = { path = "../platform", features = ["screen", "browser", "clipboard"] }
+wasm-bindgen-futures = "0.4"
+
+[target."cfg(target_os = \"macos\")".dependencies]
+craft-window = { path = "../window", features = ["ui", "appkit"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"

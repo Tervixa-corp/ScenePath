@@ -108,7 +108,7 @@ OPTIONS
   --save                        save the project back to --project when done; runs saving one
                                 project take turns, so each edits what the last one saved
   --save-as <p.fcproj>          save the project to this path when done
-  --bridge <127.0.0.1:PORT>     send commands to the running app (`filmcraft --control PORT`)
+  --bridge <127.0.0.1:PORT>     send commands to the running app (`scenepath --control PORT`)
   --data-dir <dir>              Tervixa ScenePath data directory for user export presets (headless;
                                 default: the app's data directory)
   --keep-going                  `run`: report failing lines and continue

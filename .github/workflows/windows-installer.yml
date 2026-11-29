@@ -18,6 +18,7 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
   RUST_BACKTRACE: 1
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   windows-setup-installer:
@@ -47,7 +48,8 @@ jobs:
       - name: Cache Cargo registry and target dependencies
         uses: Swatinem/rust-cache@v2
         with:
-          key: scenepath-win-x64
+          key: scenepath-win-x64-release
+          save-always: true
 
       - name: Verify architecture layering & asset attribution sidecars
         shell: pwsh
@@ -57,14 +59,6 @@ jobs:
           cargo run -p xtask -- layers
           cargo run -p xtask -- assets
 
-      - name: Run unit tests for rebranded app identity, UI catalogs, format & captions
-        shell: pwsh
-        env:
-          CRAFT_FONTS_DIR: ${{ github.workspace }}\craft-fonts
-          CRAFT_FONTS_REQUIRED: "1"
-        run: |
-          cargo test --lib -p scenepath -p filmcraft-ui-egui -p filmcraft-format -p filmcraft-captions
-
       - name: Build scenepath.exe, scenepath-cli.exe, and Tervixa-ScenePath-Setup.exe (setup.exe)
         shell: pwsh
         env:
@@ -73,29 +67,54 @@ jobs:
         run: |
           ./packaging/windows/package.ps1 -Arch x64
 
-      - name: End-to-end Windows NLE project (.spproj) & real MP4/H.264 export verification
+      - name: Run unit tests for rebranded app identity, UI catalogs, format & captions
+        shell: pwsh
+        env:
+          CRAFT_FONTS_DIR: ${{ github.workspace }}\craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+          FILMCRAFT_BUILD_CHANNEL: "stable"
+          FILMCRAFT_REQUIRE_WINRES: "1"
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-feature=+crt-static"
+        run: |
+          cargo test --release --target x86_64-pc-windows-msvc --lib `
+            -p scenepath -p scenepath-cli -p filmcraft-ui-egui -p filmcraft-format -p filmcraft-captions
+
+      - name: End-to-end Windows NLE project (.spproj) & real MP4/H.264 + WAV export verification
         shell: pwsh
         run: |
-          $Cli = Resolve-Path "target\x86_64-pc-windows-msvc\release\scenepath-cli.exe"
+          $Cli = (Resolve-Path "target\x86_64-pc-windows-msvc\release\scenepath-cli.exe").Path
           $Work = Join-Path $env:SystemDrive "scenepath-e2e-verify"
           Remove-Item -Recurse -Force $Work -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force -Path $Work | Out-Null
 
           $Proj = Join-Path $Work "StoryDemo.spproj"
           $Mp4  = Join-Path $Work "StoryDemo.mp4"
+          $Wav  = Join-Path $Work "StoryDemo.wav"
 
-          & $Cli run "file.openDemoProject" "{}" --save $Proj
+          & $Cli --demo exec file.newBin "name=ScenePath Selects" --save-as $Proj
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Proj)) { throw "Failed to save Demo Project as .spproj" }
 
-          & $Cli --project $Proj inspect sequence
+          $projJson = & $Cli --project $Proj inspect project
+          if ($LASTEXITCODE -ne 0 -or -not ($projJson -match "ScenePath Selects")) { throw "Saved .spproj missing expected bin" }
+
+          & $Cli --project $Proj inspect sequence | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "Failed to inspect .spproj sequence" }
 
-          & $Cli --project $Proj export $Mp4 --format h264 --range in-out
+          & $Cli --project $Proj export $Mp4 --format h264 --start 0 --end 0.5 --scale 0.5
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Mp4)) { throw "Failed to export real H.264 MP4 from .spproj" }
 
-          $Size = (Get-Item $Mp4).Length
-          Write-Output "Verified real Windows H.264 MP4 export: $Mp4 ($Size bytes)"
-          if ($Size -lt 1024) { throw "Exported MP4 unexpectedly small ($Size bytes)" }
+          & $Cli --project $Proj export $Wav --start 0 --end 0.5
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Wav)) { throw "Failed to export real WAV audio from .spproj" }
+
+          $probeJson = & $Cli probe $Mp4
+          if ($LASTEXITCODE -ne 0) { throw "Failed to probe exported MP4" }
+          Write-Output "Probed rendered H.264 MP4 stream info:"
+          Write-Output $probeJson
+
+          $mp4Size = (Get-Item $Mp4).Length
+          $wavSize = (Get-Item $Wav).Length
+          Write-Output "Verified real Windows H.264 MP4 ($mp4Size bytes) & WAV ($wavSize bytes) exports!"
+          if ($mp4Size -lt 512 -or $wavSize -lt 100) { throw "Exported media unexpectedly small" }
 
           Remove-Item -Recurse -Force $Work -ErrorAction SilentlyContinue
 

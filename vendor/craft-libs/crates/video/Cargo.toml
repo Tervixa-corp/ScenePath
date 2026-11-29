@@ -1,0 +1,66 @@
+[package]
+autotests = false
+name = "craft-video"
+description = "Clean-room pure-Rust video codecs, one feature per codec: DNxHD/DNxHR, VP8, ProRes, H.264, HEVC, VP9, AV1, MPEG-4 Part 2, Sierra VMD."
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+repository = "https://github.com/storytold/craft-libs"
+metadata = { docs = { rs = { "all-features" = true } } }
+
+[features]
+"screen-video" = ["dep:miniz_oxide"]
+dnx = ["dep:craft-media"]
+apv = ["apv-decode", "apv-encode"]
+"apv-decode" = ["craft-media/bitstream"]
+"apv-encode" = ["craft-media/bitstream"]
+vp8 = ["vp8-decode", "vp8-encode"]
+"vp8-decode" = ["dep:craft-media"]
+"vp8-encode" = []
+mpeg2 = ["mpeg2-decode", "mpeg2-encode"]
+"mpeg2-decode" = ["dep:craft-media"]
+"mpeg2-encode" = ["mpeg2-decode"]
+mpeg4 = ["mpeg4-encode"]
+"mpeg4-encode" = ["craft-media/bitstream"]
+ffv1 = ["dep:craft-media"]
+hap = []
+mjpeg = ["dep:craft-jpeg"]
+prores = ["craft-media/bitstream"]
+h264 = ["h264-decode", "h264-encode"]
+"h264-decode" = ["craft-media/bitstream"]
+"h264-encode" = ["craft-media/isobmff"]
+hevc = ["hevc-decode", "hevc-encode"]
+"hevc-decode" = ["craft-media/bitstream"]
+"hevc-encode" = ["craft-media/isobmff"]
+vp9 = ["vp9-decode", "vp9-encode"]
+"vp9-decode" = ["craft-media/bitstream"]
+"vp9-encode" = ["craft-media/isobmff"]
+av1 = ["av1-decode", "av1-encode"]
+"av1-decode" = ["dep:craft-media"]
+"av1-encode" = ["craft-media/isobmff"]
+"av1-large-encode" = ["av1-encode", "dep:rav1e"]
+vmd = ["vmd-decode"]
+"vmd-decode" = []
+threads = ["dep:rayon", "rav1e?/threading"]
+
+[dependencies]
+miniz_oxide = { version = "0.8", optional = true }
+craft-media = { path = "../media", "default-features" = false, optional = true }
+craft-jpeg = { path = "../jpeg", optional = true }
+thiserror = { version = "2" }
+rayon = { version = "1", optional = true }
+
+[target."cfg(not(target_arch = \"wasm32\"))".dependencies]
+rav1e = { version = "0.8", "default-features" = false, optional = true }
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", "check-cfg" = ["cfg(craft_pdf_unicode_fixtures)"] }
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"
