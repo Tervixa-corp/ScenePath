@@ -129,7 +129,7 @@ jobs:
 
   ui-tools:
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'ui-tools'
-    name: Tools panel regression tests
+    name: Tools and CJK regression tests
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
@@ -156,6 +156,24 @@ jobs:
             python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "tools-tests.log").read_text(errors="replace"); print("::notice title=Tools regression result::" + next((line for line in reversed(text.splitlines()) if line.startswith("test result:")), "No test summary found"))'
           fi
           exit "$status"
+
+      - name: Test bundled CJK in text and UI
+        shell: bash
+        run: |
+          set -o pipefail
+          for test in \
+            "-p filmcraft-text --lib bundled_cjk_covers" \
+            "-p filmcraft-ui-egui --lib bundled_cjk_renders" \
+            "-p filmcraft-ui-egui --lib japanese_works_with_the_bundled_or_installed_font"; do
+            set +e
+            cargo test --locked $test -- --test-threads=2 2>&1 | tee "$RUNNER_TEMP/cjk-tests.log"
+            status=${PIPESTATUS[0]}
+            set -e
+            if [ "$status" -ne 0 ]; then
+              python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "cjk-tests.log").read_text(errors="replace")[-1800:]; print("::error title=CJK regression failure::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+              exit "$status"
+            fi
+          done
 
   ui-log:
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'ui-log'
