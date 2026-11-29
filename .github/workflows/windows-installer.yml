@@ -106,17 +106,19 @@ jobs:
           FILMCRAFT_REQUIRE_WINRES: "1"
           CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-feature=+crt-static"
         run: |
+          # The debug profile: these two targets compile far faster than in release, and the tests
+          # compare rectangles and command results, not timings.
           $log = Join-Path $env:RUNNER_TEMP "brand-tests.log"
           $status = 0
           # The drawn ScenePath mark on Home, through the headless egui harness.
-          cargo test --locked --release --target x86_64-pc-windows-msvc -p filmcraft-ui-egui --test it -- brand_ui:: 2>&1 | Tee-Object -FilePath $log
+          cargo test --locked --target x86_64-pc-windows-msvc -p filmcraft-ui-egui --test it -- brand_ui:: 2>&1 | Tee-Object -FilePath $log
           if ($LASTEXITCODE) {
             $status = $LASTEXITCODE
             Write-Output ("::error title=Brand UI test failed::" + ((Get-Content -LiteralPath $log -Tail 80) -join "`n"))
           }
           # Removing a used media file then importing it again clears the offline badge.
           if ($status -eq 0) {
-            cargo test --locked --release --target x86_64-pc-windows-msvc --lib -p filmcraft-engine -- relink_reopen_tests 2>&1 | Tee-Object -FilePath $log
+            cargo test --locked --target x86_64-pc-windows-msvc -p filmcraft-engine --lib -- relink_reopen_tests 2>&1 | Tee-Object -FilePath $log
             if ($LASTEXITCODE) {
               $status = $LASTEXITCODE
               Write-Output ("::error title=Offline-badge test failed::" + ((Get-Content -LiteralPath $log -Tail 80) -join "`n"))
