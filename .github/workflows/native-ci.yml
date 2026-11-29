@@ -3,12 +3,22 @@ name: Native build and tests
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: Test scope
+        required: true
+        default: native
+        type: choice
+        options:
+          - native
+          - ui-audit
 
 permissions:
   contents: read
 
 jobs:
   linux:
+    if: github.event_name != 'workflow_dispatch' || inputs.scope != 'ui-audit'
     name: Linux native build and media tests
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -41,6 +51,7 @@ jobs:
           exit "$status"
 
   windows:
+    if: github.event_name != 'workflow_dispatch' || inputs.scope != 'ui-audit'
     name: Windows native build and unsigned installer
     runs-on: windows-2022
     timeout-minutes: 120
@@ -71,4 +82,40 @@ jobs:
           name: scenepath-windows-experimental-unsigned
           path: packaging/windows/output/setup.exe
           if-no-files-found: error
+          retention-days: 14
+
+  ui-audit:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'ui-audit'
+    name: Headless UI integration audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_BUILD_JOBS: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install native development dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev ffmpeg
+      - name: Run headless egui integration suite
+        shell: bash
+        run: |
+          set +e
+          cargo test --locked -p filmcraft-ui-egui --test it -- --test-threads=2 2>&1 | tee "$RUNNER_TEMP/ui-audit.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "ui-audit.log").read_text(errors="replace")[-1800:]; print("::error title=UI integration audit failure::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
+          fi
+          exit "$status"
+      - name: Save test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-audit-log
+          path: ${{ runner.temp }}/ui-audit.log
+          if-no-files-found: warn
           retention-days: 14
