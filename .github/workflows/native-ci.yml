@@ -326,6 +326,9 @@ jobs:
           text = ''.join(c for c in text if c in '\n\t' or ord(c) >= 32).replace('\x7f', '')
           lines = text.splitlines()
           interesting = [line for line in lines if any(s in line for s in ('FAILED', 'panicked at', 'error[', 'error:', 'test result:'))]
+          for i, line in enumerate(lines):
+              if 'panicked at' in line:
+                  interesting.extend(lines[i:i+12])
           report = '\n'.join(interesting)[-14000:] or text[-8000:]
           for n, start in enumerate(range(0, len(report), 2500)):
               chunk = report[start:start+2500].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
