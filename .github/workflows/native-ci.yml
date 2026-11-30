@@ -17,8 +17,9 @@ on:
           - ui-tools
           - ui-log
           - render-audit
+          - job-log
       run-id:
-        description: Run ID to inspect when scope is ui-log or media-inspect
+        description: Run ID for ui-log/media-inspect, or completed job ID for job-log
         required: false
         type: string
 
@@ -297,3 +298,28 @@ jobs:
           path: ${{ runner.temp }}/render-audit.log
           if-no-files-found: warn
           retention-days: 14
+
+  inspect-job:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'job-log'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Retrieve completed job log and surface diagnostics
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_ID: ${{ inputs.run-id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$JOB_ID" =~ ^[0-9]+$ ]] || { echo 'Numeric job ID required'; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$JOB_ID/logs" > "$RUNNER_TEMP/job.log"
+          python3 - <<'PY'
+          import os, pathlib
+          text = pathlib.Path(os.environ['RUNNER_TEMP'], 'job.log').read_text(errors='replace')
+          lines = text.splitlines()
+          interesting = [line for line in lines if any(s in line for s in ('FAILED', 'panicked at', 'error[', 'error:', 'test result:'))]
+          report = '\n'.join(interesting)[-14000:] or text[-8000:]
+          for n, start in enumerate(range(0, len(report), 2500)):
+              chunk = report[start:start+2500].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(f'::notice title=Acceptance diagnostics {n+1}::{chunk}')
+          PY
