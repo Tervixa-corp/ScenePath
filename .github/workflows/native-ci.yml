@@ -425,4 +425,11 @@ jobs:
                   data['nodes'] = data['nodes'][:100]
               text = json.dumps(data).replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
               print(f'::notice title=Desktop evidence {name}::{text}')
+          import base64
+          shot = root / 'desktop-review.jpg'
+          if shot.exists():
+              encoded = base64.b64encode(shot.read_bytes()).decode()
+              chunks = [encoded[i:i+60000] for i in range(0, len(encoded), 60000)]
+              for i, chunk in enumerate(chunks):
+                  print(f'::notice title=Desktop evidence screenshot {i+1} of {len(chunks)}::{chunk}')
           PY
