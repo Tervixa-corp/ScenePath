@@ -313,7 +313,7 @@ jobs:
           set -euo pipefail
           [[ "$JOB_ID" =~ ^[0-9]+$ ]] || { echo 'Numeric job ID required'; exit 1; }
           set +e
-          gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$JOB_ID/logs" > "$RUNNER_TEMP/job.log" 2> "$RUNNER_TEMP/job-error.log"
+          gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/$JOB_ID/logs" > "$RUNNER_TEMP/job.log" 2> "$RUNNER_TEMP/job-error.log"
           status=$?
           set -e
           if [ "$status" -ne 0 ]; then
@@ -323,6 +323,7 @@ jobs:
           python3 - <<'PY'
           import os, pathlib
           text = pathlib.Path(os.environ['RUNNER_TEMP'], 'job.log').read_text(errors='replace')
+          text = ''.join(c for c in text if c in '\n\t' or ord(c) >= 32).replace('\x7f', '')
           lines = text.splitlines()
           interesting = [line for line in lines if any(s in line for s in ('FAILED', 'panicked at', 'error[', 'error:', 'test result:'))]
           report = '\n'.join(interesting)[-14000:] or text[-8000:]
