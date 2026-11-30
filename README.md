@@ -13,8 +13,9 @@ Fresh verification: the queued-frame regression passed ten consecutive runs and 
 headless UI suite passed **866 tests (8 ignored)**. CPU goldens/software-Vulkan comparisons,
 Windows output-displacement checks and pinned Windows FFmpeg/ffprobe provisioning passed.
 The primary Windows package step also passed its silent real-project preservation checks.
-Broader native/installer acceptance is still in progress; an expanded engine run exposed an
-APV oracle-version mismatch, for which a pinned newer Linux oracle is being verified.
+The expanded Linux acceptance run is green, including full engine/render/audio/color suites
+and independent media checks with a pinned APV-capable oracle. A canonical unsigned Windows
+installer build uploaded an artifact; the stricter primary Windows verification is still in progress.
 
 Windows streamed-output identity checking is now implemented through a safe handle-comparison
 API; Unix identity/flush/sync checks remain. These checks do not guarantee atomic delivery
