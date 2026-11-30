@@ -113,7 +113,7 @@ class Desktop:
             if len(group) == 1:
                 self.click(f"tools.{tool}")
             else:
-                self.click(f"tools.{tool}", button="secondary")
+                self.click(f"tools.{tool}", button="right")
                 self.click(f"tools.select.{tool}")
         require(self.state()["ui"]["tool"] == tool, f"toolbar did not select {tool}")
 
