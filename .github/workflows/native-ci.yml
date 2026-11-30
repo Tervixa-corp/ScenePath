@@ -44,6 +44,10 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Compile native desktop
         run: cargo check --locked -p scenepath
+      - name: Compile legacy compatibility desktop and exercise compatibility CLI
+        run: |
+          cargo check --locked -p filmcraft
+          cargo test --locked -p filmcraft-cli --bins --test it cli::
       - name: Test editing foundations
         run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
       - name: Test render, color, audio, captions and interchange behavior
