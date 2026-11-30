@@ -414,12 +414,12 @@ jobs:
           python3 - <<'PY'
           import json, os, pathlib
           root = pathlib.Path(os.environ['RUNNER_TEMP'], 'desktop-evidence')
-          for name in ['report.json', 'before-accessibility.json', 'edited-accessibility.json']:
+          for name in ['report.json', 'before-accessibility.json', 'edited-accessibility.json', 'desktop.log', 'fatal-trace.txt']:
               path = root / name
               if not path.exists():
                   print(f'::notice title=Desktop evidence {name}::Not recorded')
                   continue
-              data = json.loads(path.read_text())
+              data = json.loads(path.read_text()) if path.suffix == '.json' else {'tail': path.read_text(errors='replace')[-12000:]}
               if 'nodes' in data:
                   data['recordedNodeCount'] = len(data['nodes'])
                   data['nodes'] = data['nodes'][:100]
