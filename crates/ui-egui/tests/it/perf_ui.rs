@@ -185,12 +185,12 @@ fn a_newer_revision_keeps_the_frame_being_rendered() {
 #[test]
 fn queued_frames_do_not_poll_the_ui() {
     let mut d = Driver::demo();
-    // a frame server with no workers keeps its queue: what a slow backlog looks like to the UI
+    // Explicit pending-work fixture: no worker can race the queue precondition.
     let (pool, services, previews) = {
         let s = &d.harness.state().session;
         (s.media.clone(), s.services.clone(), s.previews.clone())
     };
-    d.harness.state_mut().frames = std::sync::Arc::new(filmcraft_ui_egui::frames::FrameServer::new(pool, services, previews, 0));
+    d.harness.state_mut().frames = std::sync::Arc::new(filmcraft_ui_egui::frames::FrameServer::pending_for_testing(pool, services, previews));
     d.exec("playhead.set", json!({"frame": 7}));
     d.frames(3);
     assert!(d.harness.state().frames.queue_len() > 0, "frames are queued");
@@ -200,6 +200,7 @@ fn queued_frames_do_not_poll_the_ui() {
         d.harness.output().viewport_output[&egui::ViewportId::ROOT].repaint_delay > std::time::Duration::from_secs(1)
     });
     assert!(idle, "the UI kept repainting while frames were queued");
+    assert!(d.harness.state().frames.queue_len() > 0, "the backlog must remain pending throughout the idle check");
 }
 
 /// #2438 review: when another project's media pool replaces the session's, the frame server is

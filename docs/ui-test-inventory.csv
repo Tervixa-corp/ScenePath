@@ -409,11 +409,11 @@ perf_ui::program_monitor_follows_a_backward_scrub,crates/ui-egui/tests/it/perf_u
 perf_ui::opening_a_project_releases_the_previous_media_pool,crates/ui-egui/tests/it/perf_ui.rs:136,no,not recorded in this static snapshot
 perf_ui::a_newer_revision_keeps_the_frame_being_rendered,crates/ui-egui/tests/it/perf_ui.rs:164,no,not recorded in this static snapshot
 perf_ui::queued_frames_do_not_poll_the_ui,crates/ui-egui/tests/it/perf_ui.rs:186,no,not recorded in this static snapshot
-perf_ui::a_rebuilt_frame_server_wakes_the_ui_from_its_first_frame,crates/ui-egui/tests/it/perf_ui.rs:209,no,not recorded in this static snapshot
-perf_ui::thumbnail_textures_are_capped,crates/ui-egui/tests/it/perf_ui.rs:222,no,not recorded in this static snapshot
-perf_ui::effect_controls_hint_that_clip_effects_are_not_remapped,crates/ui-egui/tests/it/perf_ui.rs:248,no,not recorded in this static snapshot
-perf_ui::program_monitor_plays_on_while_a_value_is_dragged,crates/ui-egui/tests/it/perf_ui.rs:273,no,not recorded in this static snapshot
-perf_ui::playback_at_a_newer_revision_keeps_the_frame_being_rendered,crates/ui-egui/tests/it/perf_ui.rs:302,no,not recorded in this static snapshot
+perf_ui::a_rebuilt_frame_server_wakes_the_ui_from_its_first_frame,crates/ui-egui/tests/it/perf_ui.rs:210,no,not recorded in this static snapshot
+perf_ui::thumbnail_textures_are_capped,crates/ui-egui/tests/it/perf_ui.rs:223,no,not recorded in this static snapshot
+perf_ui::effect_controls_hint_that_clip_effects_are_not_remapped,crates/ui-egui/tests/it/perf_ui.rs:249,no,not recorded in this static snapshot
+perf_ui::program_monitor_plays_on_while_a_value_is_dragged,crates/ui-egui/tests/it/perf_ui.rs:274,no,not recorded in this static snapshot
+perf_ui::playback_at_a_newer_revision_keeps_the_frame_being_rendered,crates/ui-egui/tests/it/perf_ui.rs:303,no,not recorded in this static snapshot
 playback_clock_ui::a_stalled_audio_device_does_not_freeze_playback,crates/ui-egui/tests/it/playback_clock_ui.rs:63,no,not recorded in this static snapshot
 playback_clock_ui::a_playing_audio_device_drives_the_clock,crates/ui-egui/tests/it/playback_clock_ui.rs:71,no,not recorded in this static snapshot
 playback_clock_ui::a_fallback_note_from_the_audio_device_reaches_the_status_bar,crates/ui-egui/tests/it/playback_clock_ui.rs:80,no,not recorded in this static snapshot
