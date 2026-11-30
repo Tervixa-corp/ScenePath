@@ -4,24 +4,28 @@ ScenePath is a work-in-progress Rust desktop editor by Tervixa Forge, based on F
 
 ## Current branch update — 2026-11-30
 
-The canonical desktop/CLI build and both installer recipes now target **`scenepath`** /
-**`scenepath-cli`**. Legacy `filmcraft` entry points remain for compatibility during
-reconciliation; they are not the recommended build. The Windows NSIS workflow is now
-**manual-only**, builds without optional online-model features by default, and includes
-independent FFmpeg decode tests before artifact upload. It has **not been run for these changes**.
-No new `setup.exe` was generated in this session.
+Canonical builds use **`scenepath` / `scenepath-cli`**. Legacy executable names now compile
+the same canonical sources rather than maintaining duplicate implementations. All Windows
+workflows use one per-user NSIS recipe. Builds remain unsigned/manual-only and exclude optional
+online-model features by default; no public release was published.
 
-The Rust streamed-export finalizer now rejects displaced destinations on Unix, reports
-file metadata/writeback failures instead of a fabricated zero-byte success, and syncs
-completed streamed output. A regression test is added but cannot be executed here.
-Windows file-identity checking is still an inherited limitation. Real-media tests now
-also check undo/redo, `.spproj` reopening and unchanged source bytes.
+Fresh verification: the queued-frame regression passed ten consecutive runs and the full
+headless UI suite passed **866 tests (8 ignored)**. CPU goldens/software-Vulkan comparisons,
+Windows output-displacement checks and pinned Windows FFmpeg/ffprobe provisioning passed.
+The primary Windows package step also passed its silent real-project preservation checks.
+Broader native/installer acceptance is still in progress; an expanded engine run exposed an
+APV oracle-version mismatch, for which a pinned newer Linux oracle is being verified.
 
-**Local evidence:** 11 Python static tests passed; modified Rust parsed with an external
-syntax/format helper; workflow YAML parsed; `git diff --check` passed. This sandbox has
-no Cargo/Rust, FFmpeg, PowerShell/NSIS or graphical display, so no native build, media test,
-installer lifecycle test or GUI acceptance passed here. See
-[the current engineering report](docs/SESSION-2026-11-30.md) for exact scope and commands.
+Windows streamed-output identity checking is now implemented through a safe handle-comparison
+API; Unix identity/flush/sync checks remain. These checks do not guarantee atomic delivery
+against all concurrent filesystem changes. Libraries and unsupported sequence settings remain
+honestly unavailable/read-only.
+
+**Local evidence:** 11 Python static/helper tests and `git diff --check` passed. This sandbox has
+no local Cargo/Rust, FFmpeg, PowerShell/NSIS or interactive desktop. Native results above are
+from pinned GitHub Actions revisions, not local application runs. See
+[the implementation and acceptance ledger](docs/RELIABILITY-IMPLEMENTATION-2026-11-30.md)
+for exact evidence, pending results and remaining real-device acceptance gates.
 
 ## Build and run
 
@@ -40,7 +44,7 @@ as Actions artifacts. It does not publish a release. Default builds exclude opti
 speech/voice model downloads; developers can explicitly request those with
 `packaging/windows/package.ps1 -WithOnlineModels` after auditing their terms.
 The Windows script now checks that uninstall preserves a user-created project sentinel
-and does not hide leftover application files. These changes are **not runtime-verified**.
+and does not hide leftover application files. The primary Windows build step has passed these checks; interactive and cross-version acceptance remains open.
 
 All Windows workflows now call the same NSIS packaging script and use the same per-user
 install location and registry identity. The competing Inno recipe has been retired. If you
@@ -58,7 +62,7 @@ See [the source audit, reference comparison and ordered plan](docs/COMPARISON-AN
 
 - **Implemented in imported upstream code, not verified in this fork:** native egui/eframe desktop, media import and native codecs, timeline operations, undo/redo, project save and recovery, playback and export, numerous effects, color and audio panels. Upstream calls its own editor alpha; upstream feature descriptions are not proof that these paths work in this fork.
 - **Modified but not runtime-verified:** original geometric app icon and text wordmark, window name, separate default data folder, upstream auto-updater disabled, default demo disabled, experimental Windows packaging. Internal IDs, translation strings, file formats, some UI text and legacy helpers still say FilmCraft; rebranding and privacy review are incomplete.
-- **Not verified:** format/lint, native GUI launch, interactive import/edit/save/reopen/playback/export, installation/uninstall, accessibility, performance, network behavior, and macOS. A synthetic camera/ProRes workflow passed, while a phone VFR/H.264 export comparison failed (see verification notes). Some upstream menus may expose partial functionality or refer to upstream help; do not assume every button works. No claim of frame-exact export or synchronized playback is made here.
+- **Not verified:** format/lint, native GUI launch, interactive import/edit/save/reopen/playback/export, installation/uninstall, accessibility, performance, network behavior, and macOS. Synthetic camera/phone workflows have passing CI evidence at the revisions in the acceptance ledger; a fresh complete-branch run is still required after all changes. Some upstream menus may expose partial functionality or refer to upstream help; do not assume every button works. No claim of frame-exact export or synchronized playback is made here.
 - **Not implemented:** ScenePath-specific complete visual identity, validated production-grade workflows, a complete third-party dependency/codec redistribution audit, and full professional parity. No public distribution is authorized by this work.
 
 ## Architecture and privacy

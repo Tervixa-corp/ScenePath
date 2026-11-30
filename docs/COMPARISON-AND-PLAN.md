@@ -1,5 +1,9 @@
 # ScenePath comparison, audit and implementation plan
 
+> **Implementation follow-up:** [Reliability changes and acceptance ledger](RELIABILITY-IMPLEMENTATION-2026-11-30.md).
+>
+> **Updated evidence:** See [the 2026-11-30 renewed audit](AUDIT-2026-11-30.md) for current CI results, the suspected queued-frame test-contract mismatch, installer pipeline failure, and revised limitations. Historical findings below are not current execution results.
+
 **Audit date:** 2026-11-29  
 **ScenePath baseline:** working tree on `arena/5fa1611f-scenepath`, based on FilmCraft revision `99073f6e407140f9da3850a7d376de7d44d14a18` (upstream `main` was still at this revision when checked).  
 **Reference:** FilmCraft's README and gap list at that revision; Adobe's current desktop documentation, including Premiere 27.0 (November 2026). This is not a claim of endorsement, compatibility, or legal clearance.
