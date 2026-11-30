@@ -46,3 +46,10 @@ on 2026-11-30; that revision was **not** imported wholesale.
 
 No conclusion about codec patent obligations, optional model licensing, or the
 ScenePath owner's undecided product license follows from this inventory.
+
+## Windows file identity
+
+`same-file` 1.0.6 (MIT OR Unlicense), https://github.com/BurntSushi/same-file/tree/1.0.6,
+is now a direct Windows export dependency; it was already pinned transitively.
+Copyright (c) 2017 Andrew Gallant. Used unmodified through its safe API.
+The MIT license text is retained in `licenses/same-file-MIT.txt`.

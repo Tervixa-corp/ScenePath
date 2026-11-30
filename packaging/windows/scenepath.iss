@@ -26,6 +26,7 @@ Source: "..\..\LICENSE-MIT"; DestDir: "{app}\licenses"; Flags: ignoreversion
 Source: "..\..\LICENSE-APACHE"; DestDir: "{app}\licenses"; Flags: ignoreversion
 Source: "..\..\ATTRIBUTION.md"; DestDir: "{app}\licenses"; Flags: ignoreversion
 Source: "..\..\assets\fonts\OFL-*.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "..\..\licenses\same-file-MIT.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
 [Icons]
 Name: "{group}\ScenePath (Experimental)"; Filename: "{app}\scenepath.exe"
 [Run]

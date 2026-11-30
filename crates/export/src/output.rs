@@ -77,10 +77,10 @@ impl Out {
     }
 }
 
-/// Whether `path` still names the open `file` (the same device and inode). Another process can
-/// replace a reserved output's directory entry while the handle stays open; a write through the
-/// handle then lands in a file nobody can reach. Where the identity cannot be read (non-Unix
-/// targets) this says yes, as an unchecked write did before.
+/// Whether `path` still names the open `file` (device/inode on Unix, volume/file index on
+/// Windows). Another process can replace the directory entry while the handle stays open.
+/// Identity lookup errors fail closed on supported desktop platforms. This is a point-in-time
+/// check, not a lock against changes after verification.
 pub fn path_is_file(path: &str, file: &std::fs::File) -> bool {
     #[cfg(unix)]
     {
@@ -90,7 +90,15 @@ pub fn path_is_file(path: &str, file: &std::fs::File) -> bool {
             _ => false,
         }
     }
-    #[cfg(not(unix))]
+    #[cfg(windows)]
+    {
+        let original = file.try_clone().and_then(same_file::Handle::from_file);
+        match (original, same_file::Handle::from_path(path)) {
+            (Ok(a), Ok(b)) => a == b,
+            _ => false,
+        }
+    }
+    #[cfg(not(any(unix, windows)))]
     {
         let _ = (path, file);
         true
@@ -174,7 +182,7 @@ impl Write for SharedBuf {
     }
 }
 
-#[cfg(all(test, unix))]
+#[cfg(all(test, any(unix, windows)))]
 mod tests {
     use super::*;
 
@@ -212,10 +220,11 @@ mod tests {
         assert_eq!(write_output(&settings, &path_str, b"gif".to_vec()).unwrap(), 3);
         assert_eq!(std::fs::read(&path).unwrap(), b"gif");
         // another process replaces the entry
-        std::fs::remove_file(&path).unwrap();
+        std::fs::rename(&path, dir.join("reserved.gif")).unwrap();
         std::fs::write(&path, b"theirs").unwrap();
         assert!(write_output(&settings, &path_str, b"gif".to_vec()).is_err());
         assert_eq!(std::fs::read(&path).unwrap(), b"theirs");
-        let _ = std::fs::remove_dir_all(&dir);
+        drop(settings);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

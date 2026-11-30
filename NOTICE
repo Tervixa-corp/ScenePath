@@ -44,3 +44,8 @@ automation CLI.
    See NOTICE-UPSTREAM for the imported dependency-font/icon notice text. The current pinned
    egui family and all transitive dependencies still require a release-specific inventory.
    THIRD_PARTY_LICENSES.md is partial; Cargo.lock records versions, not complete license terms.
+
+6. Windows file identity dependency:
+   same-file 1.0.6 — Copyright (c) 2017 Andrew Gallant; MIT OR Unlicense.
+   Source: https://github.com/BurntSushi/same-file/tree/1.0.6
+   License text: https://github.com/BurntSushi/same-file/blob/1.0.6/LICENSE-MIT

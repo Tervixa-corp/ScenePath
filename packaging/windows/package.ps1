@@ -108,6 +108,8 @@ foreach ($doc in @('NOTICE', 'NOTICE-UPSTREAM', 'THIRD_PARTY_LICENSES.md', 'LICE
   Copy-Item -LiteralPath (Join-Path $Root $doc) -Destination $Stage
 }
 
+Copy-Item -LiteralPath (Join-Path $Root 'licenses') -Destination (Join-Path $Stage 'licenses') -Recurse
+
 $FontLicDir = Join-Path $Stage 'font-licences'
 New-Item -ItemType Directory -Force -Path $FontLicDir | Out-Null
 foreach ($bundledOfl in Get-ChildItem -Path (Join-Path $Root 'assets\fonts\OFL-*.txt') -File) {
@@ -192,6 +194,14 @@ if ($Arch -ne 'arm64' -or $HostArch -eq 'arm64') {
   $UserProject = Join-Path $SmokeDir 'retain-user-project.spproj'
   $UserProjectContent = 'ScenePath installer preservation sentinel (not a valid editor project)'
   Set-Content -LiteralPath $UserProject -Value $UserProjectContent -Encoding utf8
+
+  # Same-version repair/reinstall acceptance. This is not a cross-version migration test.
+  $repair = Start-Process -FilePath $SetupExe -ArgumentList @('/S', "/D=$SmokeDir") -Wait -PassThru
+  if ($repair.ExitCode -ne 0) { throw "Reinstall failed: $($repair.ExitCode)" }
+  if ((Get-Content -LiteralPath $UserProject -Raw).TrimEnd() -ne $UserProjectContent) {
+    throw 'Reinstall modified a user-created project'
+  }
+  Invoke-Native 'Reinstalled CLI version' { & (Join-Path $SmokeDir 'scenepath-cli.exe') --version }
 
   # Clean up silent install test via uninstaller
   $uninst = Start-Process -FilePath (Join-Path $SmokeDir 'Uninstall.exe') -ArgumentList @('/S', "_?=$SmokeDir") -Wait -PassThru

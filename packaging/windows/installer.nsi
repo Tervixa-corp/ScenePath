@@ -79,6 +79,9 @@ Section "Tervixa ScenePath (Required)" SecMain
   File "${STAGE_DIR}\README.md"
   File "${STAGE_DIR}\ATTRIBUTION.md"
 
+  SetOutPath "$INSTDIR\licenses"
+  File "${STAGE_DIR}\licenses\same-file-MIT.txt"
+
   SetOutPath "$INSTDIR\font-licences"
   File /nonfatal "${STAGE_DIR}\font-licences\*.*"
   SetOutPath "$INSTDIR"
@@ -142,6 +145,8 @@ registration_done:
   DeleteRegKey HKCU "Software\Tervixa\ScenePath"
 product_registration_done:
 
+  Delete "$INSTDIR\licenses\same-file-MIT.txt"
+  RMDir "$INSTDIR\licenses"
   Delete "$INSTDIR\font-licences\*.*"
   RMDir "$INSTDIR\font-licences"
   Delete "$INSTDIR\scenepath.exe"
