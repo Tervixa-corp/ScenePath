@@ -40,12 +40,14 @@ class ScaffoldChecks(unittest.TestCase):
         self.assertIn("workflow_dispatch", workflow)
         self.assertIn("upload-artifact", workflow)
         self.assertNotIn("create-release", workflow)
-        setup = self.read("packaging/windows/scenepath.iss")
-        self.assertIn("PrivilegesRequired=lowest", setup)
+        setup = self.read("packaging/windows/installer.nsi")
+        self.assertIn("RequestExecutionLevel user", setup)
         self.assertIn("NOTICE", setup)
-        self.assertIn("#ifndef AppVersion", setup)
-        for path in (".github/workflows/native-ci.yml", ".github/workflows/windows-experimental.yml"):
-            self.assertIn("/DAppVersion=$version", self.read(path))
+        self.assertIn('!ifndef APP_VERSION', setup)
+        self.assertFalse((ROOT / "packaging/windows/scenepath.iss").exists())
+        for path in (".github/workflows/native-ci.yml", ".github/workflows/windows-experimental.yml", ".github/workflows/windows-installer.yml"):
+            self.assertIn("./packaging/windows/package.ps1 -Arch x64", self.read(path))
+            self.assertNotIn("ISCC.exe", self.read(path))
 
 if __name__ == "__main__":
     unittest.main()

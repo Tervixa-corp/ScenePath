@@ -45,6 +45,8 @@ jobs:
         run: cargo check --locked -p scenepath
       - name: Test editing foundations
         run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
+      - name: Test render, color, audio, captions and interchange behavior
+        run: cargo test --locked --lib -p filmcraft-render -p filmcraft-color -p filmcraft-audio-dsp -p filmcraft-captions -p filmcraft-interchange -p filmcraft-scopes
       - name: Test streamed export finalization safety
         run: cargo test --locked -p filmcraft-export --lib output::tests
       - name: Test headless real-media workflows
@@ -135,26 +137,16 @@ jobs:
         run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
       - name: Test Windows output identity and displacement safety
         run: cargo test --locked -p filmcraft-export --lib output::tests
-      - name: Build native desktop
-        run: cargo build --locked --release -p scenepath
-      - name: Smoke test command-line version
+      - name: Build and verify canonical unsigned NSIS installer
         shell: pwsh
-        run: |
-          & target/release/scenepath.exe --version
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Build unsigned installer
-        shell: pwsh
-        run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { throw "Inno Setup 6 was not found on this runner" }
-          $version = python -c "import tomllib; print(tomllib.load(open('Cargo.toml', 'rb'))['workspace']['package']['version'])"
-          if ($LASTEXITCODE -ne 0 -or -not $version) { throw "Unable to read workspace version" }
-          & $iscc "/DAppVersion=$version" packaging/windows/scenepath.iss
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        run: ./packaging/windows/package.ps1 -Arch x64
       - uses: actions/upload-artifact@v4
         with:
           name: scenepath-windows-experimental-unsigned
-          path: packaging/windows/output/setup.exe
+          path: |
+            dist/release/Tervixa-ScenePath-Setup.exe
+            dist/release/Tervixa-ScenePath-Windows-x64-Portable.zip
+            dist/release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
 

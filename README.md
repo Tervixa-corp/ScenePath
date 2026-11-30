@@ -42,11 +42,13 @@ speech/voice model downloads; developers can explicitly request those with
 The Windows script now checks that uninstall preserves a user-created project sentinel
 and does not hide leftover application files. These changes are **not runtime-verified**.
 
-The secondary `.github/workflows/windows-experimental.yml` uses Inno Setup 6 and now
-builds the same canonical desktop package. Installer recipes still differ in install
-location and scope; do not mix them for upgrades. No installer from this revision has
-been generated or tested. Both use per-user installation without administrator access;
-Windows may warn because artifacts are unsigned. Neither is approved for public release.
+All Windows workflows now call the same NSIS packaging script and use the same per-user
+install location and registry identity. The competing Inno recipe has been retired. If you
+installed a historical Inno experimental build, back up projects/settings and uninstall it
+before installing the canonical NSIS package; cross-installer migration is not implemented.
+The script checks silent install, same-version reinstall and uninstall preservation. These
+checks are not interactive GUI or cross-version upgrade acceptance. Artifacts remain unsigned;
+Windows may warn. No public release is authorized by these workflows.
 
 ## Comparison and implementation plan
 

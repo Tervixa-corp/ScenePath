@@ -64,6 +64,17 @@ VIAddVersionKey "OriginalFilename" "Tervixa-ScenePath-Setup.exe"
 
 !insertmacro MUI_LANGUAGE "English"
 
+; Historical Inno builds have a different uninstall owner. Do not create two uninstallers
+; for the same product or silently adopt files owned by the other installer.
+Function .onInit
+  ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\{7F25054E-42E6-4D8A-A3A7-54A47C71E3E0}_is1" "UninstallString"
+  StrCmp $0 "" no_legacy_inno
+  MessageBox MB_OK|MB_ICONSTOP "An older Inno experimental ScenePath installation was found. Back up projects and settings, then uninstall that build before running this installer." /SD IDOK
+  SetErrorLevel 2
+  Abort
+no_legacy_inno:
+FunctionEnd
+
 Section "Tervixa ScenePath (Required)" SecMain
   SectionIn RO
   SetOutPath "$INSTDIR"
