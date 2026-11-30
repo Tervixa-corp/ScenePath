@@ -20,6 +20,7 @@ on:
           - render-audit
           - job-log
           - desktop-audit
+          - desktop-evidence
       run-id:
         description: Run ID for ui-log/media-inspect, or completed job ID for job-log
         required: false
@@ -393,3 +394,35 @@ jobs:
             ${{ runner.temp }}/desktop-acceptance/music.wav
           if-no-files-found: warn
           retention-days: 14
+
+  desktop-evidence:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'desktop-evidence'
+    name: Inspect native desktop evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Surface recorded report and accessibility tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          AUDIT_RUN: ${{ inputs.run-id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$AUDIT_RUN" =~ ^[0-9]+$ ]] || { echo 'Numeric run ID required'; exit 1; }
+          gh run download "$AUDIT_RUN" --name native-linux-desktop-acceptance --dir "$RUNNER_TEMP/desktop-evidence"
+          python3 - <<'PY'
+          import json, os, pathlib
+          root = pathlib.Path(os.environ['RUNNER_TEMP'], 'desktop-evidence')
+          for name in ['report.json', 'before-accessibility.json', 'edited-accessibility.json']:
+              path = root / name
+              if not path.exists():
+                  print(f'::notice title=Desktop evidence {name}::Not recorded')
+                  continue
+              data = json.loads(path.read_text())
+              if 'nodes' in data:
+                  data['recordedNodeCount'] = len(data['nodes'])
+                  data['nodes'] = data['nodes'][:100]
+              text = json.dumps(data).replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(f'::notice title=Desktop evidence {name}::{text}')
+          PY
