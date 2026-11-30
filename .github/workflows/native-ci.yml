@@ -273,7 +273,6 @@ jobs:
       CARGO_BUILD_JOBS: 2
       FILMCRAFT_REQUIRE_GPU: '1'
       WGPU_BACKEND: vulkan
-      XDG_RUNTIME_DIR: ${{ runner.temp }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -284,6 +283,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP"
           cargo test --locked -p filmcraft-golden --test golden -- --test-threads=1 --nocapture 2>&1 | tee "$RUNNER_TEMP/render-audit.log"
       - name: Retain parity evidence even on failure
         if: always()
