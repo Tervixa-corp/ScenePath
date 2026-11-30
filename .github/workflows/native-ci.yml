@@ -133,6 +133,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Test editing foundations
         run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
+      - name: Test Windows output identity and displacement safety
+        run: cargo test --locked -p filmcraft-export --lib output::tests
       - name: Build native desktop
         run: cargo build --locked --release -p scenepath
       - name: Smoke test command-line version
@@ -173,6 +175,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev ffmpeg
+      - name: Repeat queued-frame idle regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..10}; do
+            cargo test --locked -p filmcraft-ui-egui --test it perf_ui::queued_frames_do_not_poll_the_ui -- --exact --test-threads=1
+          done
       - name: Run headless egui integration suite
         shell: bash
         run: |

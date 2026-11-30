@@ -124,13 +124,12 @@ jobs:
       - name: Install external media test oracles (not shipped with ScenePath)
         shell: pwsh
         run: |
-          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
-            choco install ffmpeg -y --no-progress
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-          ffmpeg -version
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ffprobe -version
+          ./scripts/install-windows-media-oracles.ps1
+
+      - name: Test Windows output identity and displacement safety
+        shell: pwsh
+        run: |
+          cargo test --locked -p filmcraft-export --lib output::tests
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Decode real-media edits with independent video and audio oracles
