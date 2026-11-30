@@ -16,6 +16,7 @@ on:
           - ui-audit
           - ui-tools
           - ui-log
+          - render-audit
       run-id:
         description: Run ID to inspect when scope is ui-log or media-inspect
         required: false
@@ -46,7 +47,7 @@ jobs:
       - name: Test editing foundations
         run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
       - name: Test render, color, audio, captions and interchange behavior
-        run: cargo test --locked --lib -p filmcraft-render -p filmcraft-color -p filmcraft-audio-dsp -p filmcraft-captions -p filmcraft-interchange -p filmcraft-scopes
+        run: cargo test --locked --lib -p filmcraft-engine -p filmcraft-render -p filmcraft-color -p filmcraft-audio-dsp -p filmcraft-captions -p filmcraft-interchange -p filmcraft-scopes
       - name: Test streamed export finalization safety
         run: cargo test --locked -p filmcraft-export --lib output::tests
       - name: Test headless real-media workflows
@@ -260,3 +261,35 @@ jobs:
       - name: Read remaining failure details
         shell: bash
         run: python3 scripts/ci_ui_diagnostics.py "$RUNNER_TEMP/ui-log/ui-audit.log" 10
+
+  render-audit:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'render-audit'
+    name: CPU goldens and software Vulkan parity (not physical GPU acceptance)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_BUILD_JOBS: 2
+      FILMCRAFT_REQUIRE_GPU: '1'
+      WGPU_BACKEND: vulkan
+      XDG_RUNTIME_DIR: ${{ runner.temp }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install software Vulkan implementation
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libvulkan1
+      - name: Compare committed CPU goldens and GPU compositor output
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked -p filmcraft-golden --test golden -- --test-threads=1 --nocapture 2>&1 | tee "$RUNNER_TEMP/render-audit.log"
+      - name: Retain parity evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-audit-log
+          path: ${{ runner.temp }}/render-audit.log
+          if-no-files-found: warn
+          retention-days: 14

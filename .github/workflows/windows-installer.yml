@@ -36,6 +36,11 @@ jobs:
           path: craft-fonts
           persist-credentials: false
 
+      - name: Install external media test oracles (not shipped with ScenePath)
+        shell: pwsh
+        run: |
+          ./scripts/install-windows-media-oracles.ps1
+
       - name: Install Rust MSVC toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -120,11 +125,6 @@ jobs:
           if ($mp4Size -lt 512 -or $wavSize -lt 100) { throw "Exported media unexpectedly small" }
 
           Remove-Item -Recurse -Force $Work -ErrorAction SilentlyContinue
-
-      - name: Install external media test oracles (not shipped with ScenePath)
-        shell: pwsh
-        run: |
-          ./scripts/install-windows-media-oracles.ps1
 
       - name: Test Windows output identity and displacement safety
         shell: pwsh
