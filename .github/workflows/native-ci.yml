@@ -11,6 +11,7 @@ on:
         type: choice
         options:
           - native
+          - linux-audit
           - media-audit
           - media-inspect
           - ui-audit
@@ -29,7 +30,7 @@ permissions:
 
 jobs:
   linux:
-    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'native'
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'native' || inputs.scope == 'linux-audit'
     name: Linux native build and media tests
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -41,6 +42,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev ffmpeg
+      - name: Install pinned APV-capable independent media oracles
+        run: bash scripts/install-linux-media-oracles.sh
       - name: Static scaffold checks
         run: python3 -m unittest discover -s tests -v
       - name: Compile native desktop
