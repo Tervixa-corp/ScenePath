@@ -19,6 +19,7 @@ on:
           - ui-log
           - render-audit
           - job-log
+          - desktop-audit
       run-id:
         description: Run ID for ui-log/media-inspect, or completed job ID for job-log
         required: false
@@ -337,3 +338,56 @@ jobs:
               chunk = report[start:start+2500].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
               print(f'::notice title=Acceptance diagnostics {n+1}::{chunk}')
           PY
+
+  desktop-audit:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'desktop-audit'
+    name: Real native Linux window and 17-tool sample edit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_BUILD_JOBS: 2
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      WGPU_BACKEND: vulkan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Install native virtual desktop, audio and accessibility dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libasound2-plugins libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev mesa-vulkan-drivers libvulkan1 xvfb xauth openbox pulseaudio dbus-x11 at-spi2-core python3-pyatspi python3-pil ffmpeg
+      - name: Build actual desktop and CLI executables
+        run: cargo build --locked -p scenepath -p scenepath-cli
+      - name: Exercise native window on a virtual Linux desktop
+        shell: bash
+        run: |
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/scenepath-xdg"
+          mkdir -p "$XDG_RUNTIME_DIR"
+          chmod 700 "$XDG_RUNTIME_DIR"
+          export ALSA_CONFIG_PATH="$RUNNER_TEMP/scenepath-alsa.conf"
+          printf 'pcm.!default { type pulse }\nctl.!default { type pulse }\n' > "$ALSA_CONFIG_PATH"
+          xvfb-run -a -s '-screen 0 1600x1000x24' dbus-run-session -- bash -euc '
+            openbox > "$RUNNER_TEMP/openbox.log" 2>&1 &
+            pulseaudio --start --exit-idle-time=-1
+            pactl load-module module-null-sink sink_name=scenepath-test
+            pactl set-default-sink scenepath-test
+            /usr/bin/python3 scripts/desktop_acceptance.py --app target/debug/scenepath --cli target/debug/scenepath-cli --output "$RUNNER_TEMP/desktop-acceptance"
+          '
+      - name: Preserve actual window, state, accessibility and media evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-linux-desktop-acceptance
+          path: |
+            ${{ runner.temp }}/desktop-acceptance/*.json
+            ${{ runner.temp }}/desktop-acceptance/*.png
+            ${{ runner.temp }}/desktop-acceptance/*.jpg
+            ${{ runner.temp }}/desktop-acceptance/*.txt
+            ${{ runner.temp }}/desktop-acceptance/*.log
+            ${{ runner.temp }}/desktop-acceptance/*.spproj
+            ${{ runner.temp }}/desktop-acceptance/edited.mp4
+          if-no-files-found: warn
+          retention-days: 14
