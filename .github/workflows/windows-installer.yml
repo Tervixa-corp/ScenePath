@@ -1,10 +1,7 @@
 name: Windows Native Build & Setup Installer
 
 on:
-  push:
-    branches:
-      - "arena/**"
-      - "main"
+  # Explicit opt-in; preparing source must not trigger a distribution build automatically.
   workflow_dispatch:
 
 permissions:
@@ -24,7 +21,7 @@ jobs:
   windows-setup-installer:
     name: Build Native Windows App & setup.exe (x64)
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - name: Check out Tervixa ScenePath
         uses: actions/checkout@v4
@@ -78,8 +75,12 @@ jobs:
           FILMCRAFT_REQUIRE_WINRES: "1"
           CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-feature=+crt-static"
         run: |
+          # App packages are binary crates; --lib would reject them before testing.
+          cargo test --locked --release --target x86_64-pc-windows-msvc --bins -p scenepath -p scenepath-cli
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test --locked --release --target x86_64-pc-windows-msvc --lib `
-            -p scenepath -p scenepath-cli -p filmcraft-ui-egui -p filmcraft-format -p filmcraft-captions
+            -p filmcraft-ui-egui -p filmcraft-format -p filmcraft-captions
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: End-to-end Windows NLE project (.spproj) & real MP4/H.264 + WAV export verification
         shell: pwsh
@@ -119,6 +120,31 @@ jobs:
           if ($mp4Size -lt 512 -or $wavSize -lt 100) { throw "Exported media unexpectedly small" }
 
           Remove-Item -Recurse -Force $Work -ErrorAction SilentlyContinue
+
+      - name: Install external media test oracles (not shipped with ScenePath)
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          ffmpeg -version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ffprobe -version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Decode real-media edits with independent video and audio oracles
+        shell: pwsh
+        env:
+          FILMCRAFT_REQUIRE_ORACLES: "1"
+          CRAFT_FONTS_DIR: ${{ github.workspace }}\craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+          FILMCRAFT_BUILD_CHANNEL: "stable"
+          FILMCRAFT_REQUIRE_WINRES: "1"
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-feature=+crt-static"
+        run: |
+          cargo test --locked --release --target x86_64-pc-windows-msvc -p scenepath-cli --test it workflows:: -- --test-threads=1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Windows Setup Installer (setup.exe)
         uses: actions/upload-artifact@v4

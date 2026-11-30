@@ -42,9 +42,11 @@ jobs:
       - name: Static scaffold checks
         run: python3 -m unittest discover -s tests -v
       - name: Compile native desktop
-        run: cargo check --locked -p filmcraft
+        run: cargo check --locked -p scenepath
       - name: Test editing foundations
         run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
+      - name: Test streamed export finalization safety
+        run: cargo test --locked -p filmcraft-export --lib output::tests
       - name: Test headless real-media workflows
         env:
           FILMCRAFT_REQUIRE_ORACLES: '1'
@@ -52,7 +54,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          cargo test --quiet --locked -p filmcraft-cli --test it workflows:: 2>&1 | tee "$RUNNER_TEMP/media-tests.log"
+          cargo test --quiet --locked -p scenepath-cli --test it workflows:: 2>&1 | tee "$RUNNER_TEMP/media-tests.log"
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
             python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "media-tests.log").read_text(errors="replace")[-1800:]; print("::error title=Media workflow failure::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
@@ -81,7 +83,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          cargo test --locked -p filmcraft-cli --test it workflows::phone_vfr_clip_extract_gain_title_to_h264_mp4 -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/media-audit.log"
+          cargo test --locked -p scenepath-cli --test it workflows::phone_vfr_clip_extract_gain_title_to_h264_mp4 -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/media-audit.log"
           status=${PIPESTATUS[0]}
           python3 -c 'import os, pathlib; t=pathlib.Path(os.environ["RUNNER_TEMP"],"media-audit.log").read_text(errors="replace"); lines=[l for l in t.splitlines() if "MEDIA_DIAG" in l or "expected source frame" in l or l.startswith("test result:")]; message="\n".join(lines); message += "\nLog tail:\n" + t[-1600:] if "test result: FAILED" in t else ""; print("::notice title=Media diagnostics::" + (message or "No diagnostic summary").replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
           exit "$status"
@@ -132,11 +134,11 @@ jobs:
       - name: Test editing foundations
         run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
       - name: Build native desktop
-        run: cargo build --locked --release -p filmcraft
+        run: cargo build --locked --release -p scenepath
       - name: Smoke test command-line version
         shell: pwsh
         run: |
-          & target/release/filmcraft.exe --version
+          & target/release/scenepath.exe --version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build unsigned installer
         shell: pwsh

@@ -48,7 +48,7 @@ VIAddVersionKey "OriginalFilename" "Tervixa-ScenePath-Setup.exe"
 !define MUI_ICON "${ICON_FILE}"
 !define MUI_UNICON "${ICON_FILE}"
 !define MUI_WELCOMEPAGE_TITLE "Welcome to ${PRODUCT_NAME} Setup"
-!define MUI_WELCOMEPAGE_TEXT "Every scene has a story.$\r$\n$\r$\nThis wizard will install ${PRODUCT_NAME} (${APP_VERSION}) — a 100% native Rust non-linear video editor by ${PUBLISHER} — on your computer.$\r$\n$\r$\nNo external runtime or Visual C++ Redistributable is required."
+!define MUI_WELCOMEPAGE_TEXT "Every scene has a story.$\r$\n$\r$\nThis wizard will install ${PRODUCT_NAME} (${APP_VERSION}) — a 100% native Rust non-linear video editor by ${PUBLISHER} — on your computer.$\r$\n$\r$\nExperimental unsigned build. Back up important projects. Codec and graphics support depend on your system."
 
 !insertmacro MUI_PAGE_WELCOME
 !define MUI_LICENSEPAGE_CHECKBOX
@@ -72,10 +72,12 @@ Section "Tervixa ScenePath (Required)" SecMain
   File "${STAGE_DIR}\scenepath-cli.exe"
   File "${STAGE_DIR}\scenepath.ico"
   File "${STAGE_DIR}\NOTICE"
+  File "${STAGE_DIR}\NOTICE-UPSTREAM"
   File "${STAGE_DIR}\THIRD_PARTY_LICENSES.md"
   File "${STAGE_DIR}\LICENSE-MIT"
   File "${STAGE_DIR}\LICENSE-APACHE"
   File "${STAGE_DIR}\README.md"
+  File "${STAGE_DIR}\ATTRIBUTION.md"
 
   SetOutPath "$INSTDIR\font-licences"
   File /nonfatal "${STAGE_DIR}\font-licences\*.*"
@@ -100,8 +102,11 @@ Section "Tervixa ScenePath (Required)" SecMain
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
 
   ; Associate .spproj project files with Tervixa ScenePath (per-user HKCU\Software\Classes)
-  WriteRegStr HKCU "Software\Classes\.spproj" "" "Tervixa.ScenePath.Project"
-  WriteRegStr HKCU "Software\Classes\.spproj" "Content Type" "application/x-scenepath"
+  ; Offer Open With without replacing another editor's chosen default.
+  ReadRegStr $0 HKCU "Software\Classes\.spproj" ""
+  StrCmp $0 "" 0 +2
+    WriteRegStr HKCU "Software\Classes\.spproj" "" "Tervixa.ScenePath.Project"
+  WriteRegStr HKCU "Software\Classes\.spproj\OpenWithProgids" "Tervixa.ScenePath.Project" ""
   WriteRegStr HKCU "Software\Classes\Tervixa.ScenePath.Project" "" "Tervixa ScenePath Project"
   WriteRegStr HKCU "Software\Classes\Tervixa.ScenePath.Project\DefaultIcon" "" "$\"$INSTDIR\scenepath.ico$\""
   WriteRegStr HKCU "Software\Classes\Tervixa.ScenePath.Project\shell\open\command" "" "$\"$INSTDIR\scenepath.exe$\" $\"%1$\""
@@ -119,10 +124,23 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\${PRODUCT_NAME}\Uninstall ${PRODUCT_NAME}.lnk"
   RMDir "$SMPROGRAMS\${PRODUCT_NAME}"
 
-  DeleteRegKey HKCU "Software\Classes\.spproj"
+  ; Only remove registration still owned by this installation. Never recursively delete the
+  ; extension key: it may hold another application's default, Open With entries or metadata.
+  ReadRegStr $0 HKCU "Software\Classes\Tervixa.ScenePath.Project\shell\open\command" ""
+  StrCmp $0 '$\"$INSTDIR\scenepath.exe$\" $\"%1$\"' 0 registration_done
+  DeleteRegValue HKCU "Software\Classes\.spproj\OpenWithProgids" "Tervixa.ScenePath.Project"
+  DeleteRegKey /ifempty HKCU "Software\Classes\.spproj\OpenWithProgids"
+  ReadRegStr $0 HKCU "Software\Classes\.spproj" ""
+  StrCmp $0 "Tervixa.ScenePath.Project" 0 +2
+    DeleteRegValue HKCU "Software\Classes\.spproj" ""
+  DeleteRegKey /ifempty HKCU "Software\Classes\.spproj"
   DeleteRegKey HKCU "Software\Classes\Tervixa.ScenePath.Project"
+registration_done:
+  ReadRegStr $0 HKCU "Software\Tervixa\ScenePath" "InstallDir"
+  StrCmp $0 $INSTDIR 0 product_registration_done
   DeleteRegKey HKCU "${UNINSTALL_KEY}"
   DeleteRegKey HKCU "Software\Tervixa\ScenePath"
+product_registration_done:
 
   Delete "$INSTDIR\font-licences\*.*"
   RMDir "$INSTDIR\font-licences"
@@ -130,10 +148,12 @@ Section "Uninstall"
   Delete "$INSTDIR\scenepath-cli.exe"
   Delete "$INSTDIR\scenepath.ico"
   Delete "$INSTDIR\NOTICE"
+  Delete "$INSTDIR\NOTICE-UPSTREAM"
   Delete "$INSTDIR\THIRD_PARTY_LICENSES.md"
   Delete "$INSTDIR\LICENSE-MIT"
   Delete "$INSTDIR\LICENSE-APACHE"
   Delete "$INSTDIR\README.md"
+  Delete "$INSTDIR\ATTRIBUTION.md"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
 SectionEnd

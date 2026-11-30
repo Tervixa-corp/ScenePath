@@ -62,7 +62,15 @@ impl Out {
         match self {
             Out::File(mut w) => {
                 w.flush().map_err(|e| ExportError::Io(e.to_string()))?;
-                Ok(std::fs::metadata(path).map(|m| m.len()).unwrap_or(0))
+                // ScenePath change: streaming outputs need the same displaced-reservation check
+                // as write_output. A successful encode must not report a replacement file's size
+                // (or silently report zero if the destination disappeared).
+                let file = w.get_ref();
+                if !path_is_file(path, file) {
+                    return Err(ExportError::Io(format!("{path} was replaced while the export was written; the export was not saved there")));
+                }
+                file.sync_all().map_err(|e| ExportError::Io(format!("{path}: {e}")))?;
+                file.metadata().map(|m| m.len()).map_err(|e| ExportError::Io(format!("{path}: {e}")))
             }
             Out::Mem(c) => write_output(settings, path, c.into_inner()),
         }
@@ -169,6 +177,27 @@ impl Write for SharedBuf {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+
+    #[test]
+    fn streaming_finish_rejects_a_displaced_file_without_touching_its_replacement() {
+        let dir = std::env::temp_dir().join(format!("scenepath-stream-displaced-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("out.wav");
+        let settings = ExportSettings { path: path.to_string_lossy().into_owned(), ..Default::default() };
+        let mut output = Out::create(&settings).unwrap();
+        output.write_all(b"first export").unwrap();
+        assert_eq!(output.finish(&settings).unwrap(), std::fs::metadata(&path).unwrap().len());
+
+        let mut output = Out::create(&settings).unwrap();
+        output.write_all(b"second export").unwrap();
+        std::fs::rename(&path, dir.join("displaced.wav")).unwrap();
+        std::fs::write(&path, b"another application's file").unwrap();
+        assert!(output.finish(&settings).is_err(), "a streamed export must not report success for someone else's file");
+        assert_eq!(std::fs::read(&path).unwrap(), b"another application's file");
+        assert_eq!(std::fs::read(dir.join("displaced.wav")).unwrap(), b"second export", "flush writes only through the original handle");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn a_displaced_reservation_is_an_error_and_the_replacement_is_kept() {

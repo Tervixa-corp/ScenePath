@@ -1,13 +1,13 @@
 # Third-Party Licenses & Upstream Attribution
 
-**Tervixa ScenePath** incorporates and builds upon open-source Rust libraries and open-licensed fonts. All upstream copyrights and license notices are preserved below.
+**Tervixa ScenePath** incorporates and builds upon open-source Rust libraries and open-licensed fonts. This is a partial inventory, not a complete license audit or redistribution clearance. The verbatim imported FilmCraft notice is in `NOTICE-UPSTREAM`; bundled font notices remain in `assets/fonts`. Transitive dependencies and optional model packages still require verification against their pinned source.
 
 ## 1. Upstream Core NLE Engine & UI Foundation (`MIT OR Apache-2.0`)
 
 - **FilmCraft (`storytold/filmcraft`)** — `Copyright (c) 2026 ArtCraft Team and the FilmCraft contributors`
   - License: Dual-licensed under `MIT` (`LICENSE-MIT`) OR `Apache-2.0` (`LICENSE-APACHE`).
   - Role: Clean-room pure-Rust NLE workspace crates (`crates/*`), non-destructive timeline & edit engine, software/GPU compositing, scopes, audio DSP, captions, interchange, and `egui`/`wgpu` workbench UI.
-  - Compliance: All ArtCraft brand marks (`docs/brand/*`), icons, and update endpoints were removed and replaced with original Tervixa ScenePath assets.
+  - Branding: restricted `docs/brand/*` files are absent and the desktop updater is disabled. The inherited code and links still need a full branding/network audit. Plain-text attribution is not endorsement.
 - **craft-libs (`storytold/craft-libs` & `storytold/craft-fcproj-format`)** — `Copyright (c) ArtCraft Team and contributors`
   - License: `MIT OR Apache-2.0`
   - Role: Pure-Rust codecs (H.264, HEVC, AV1, VP8, VP9, ProRes, DNxHD/DNxHR, MPEG-2, MJPEG, AAC, MP3, FLAC, Opus, Vorbis, ALAC), containers (ISOBMFF/MP4/MOV, Matroska/WebM, MXF, MPEG-TS/PS, Ogg, RIFF/AVI/WAV, CFB/AAF/OMF), color/HDR, OpenTimelineIO/EDL/FCPXML timeline interchange, Whisper speech inference, Kokoro TTS, and UI docking primitives.
@@ -34,3 +34,15 @@
 - **Noto Serif** (`assets/fonts/NotoSerif-Regular.ttf`) — Copyright (c) The Noto Project Authors (`assets/fonts/OFL-NotoSerif.txt`)
 - **JetBrains Mono** (`assets/fonts/JetBrainsMono-Regular.ttf`) — Copyright (c) The JetBrains Mono Project Authors (`assets/fonts/OFL-JetBrainsMono.txt`)
 - **craft-fonts** (embedded during CI builds via `CRAFT_FONTS_DIR`) — SIL OFL 1.1 / Apache-2.0 open typography collection for titles, captions, and CJK UI rendering.
+
+## Imported notice provenance
+
+`NOTICE-UPSTREAM` is copied verbatim from FilmCraft revision
+`99073f6e407140f9da3850a7d376de7d44d14a18`, the documented import baseline.
+It includes dependency-font and icon notices that must not be replaced by a summary.
+Its descriptions of upstream screenshots/branding do not mean those assets ship with
+ScenePath. Newer upstream was inspected at `431d5df1b1d0d2f4732e7b3d9140787ea96df575`
+on 2026-11-30; that revision was **not** imported wholesale.
+
+No conclusion about codec patent obligations, optional model licensing, or the
+ScenePath owner's undecided product license follows from this inventory.

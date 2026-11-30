@@ -2,17 +2,51 @@
 
 ScenePath is a work-in-progress Rust desktop editor by Tervixa Forge, based on FilmCraft. This is **not a release**, not a verified editing workflow, and not feature- or reliability-equivalent to Premiere Pro or FilmCraft. Do not use this build for irreplaceable work; back up projects and source media first. “ScenePath” is a working name, not a claim of trademark clearance.
 
+## Current branch update — 2026-11-30
+
+The canonical desktop/CLI build and both installer recipes now target **`scenepath`** /
+**`scenepath-cli`**. Legacy `filmcraft` entry points remain for compatibility during
+reconciliation; they are not the recommended build. The Windows NSIS workflow is now
+**manual-only**, builds without optional online-model features by default, and includes
+independent FFmpeg decode tests before artifact upload. It has **not been run for these changes**.
+No new `setup.exe` was generated in this session.
+
+The Rust streamed-export finalizer now rejects displaced destinations on Unix, reports
+file metadata/writeback failures instead of a fabricated zero-byte success, and syncs
+completed streamed output. A regression test is added but cannot be executed here.
+Windows file-identity checking is still an inherited limitation. Real-media tests now
+also check undo/redo, `.spproj` reopening and unchanged source bytes.
+
+**Local evidence:** 11 Python static tests passed; modified Rust parsed with an external
+syntax/format helper; workflow YAML parsed; `git diff --check` passed. This sandbox has
+no Cargo/Rust, FFmpeg, PowerShell/NSIS or graphical display, so no native build, media test,
+installer lifecycle test or GUI acceptance passed here. See
+[the current engineering report](docs/SESSION-2026-11-30.md) for exact scope and commands.
+
 ## Build and run
 
 - Rust **1.95 or newer**, Cargo, a working native C toolchain, network access to GitHub and crates.io for dependencies, a desktop session and an appropriate graphics driver are required.
-- Linux (development target): install ALSA, X11 and Wayland development packages and `pkg-config`, then run `cargo run --locked -p filmcraft -- --empty`. Depending on the distribution the packages include `libasound2-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev libwayland-dev libxkbcommon-dev`. Linux desktop compilation passed in GitHub CI; a graphical run has not been verified here.
-- Windows: install Rust and the Visual Studio C++ build tools; `cargo run --locked -p filmcraft -- --empty`. macOS: install Rust and Xcode command-line tools. Windows release compilation and a `--version` smoke test passed in GitHub CI; GUI use and macOS remain untested.
-- The candidate integration contains both `scenepath` and legacy `filmcraft` native app/CLI packages; they are not yet unified. Project dialogs default to `.spproj` and also accept `.fcproj`; the schema derives from FilmCraft. Comprehensive compatibility and migration have not been verified. ScenePath uses separate default settings/recovery folders.
+- Linux (development target): install ALSA, X11 and Wayland development packages and `pkg-config`, then run `cargo run --locked -p scenepath -- --empty`. Depending on the distribution the packages include `libasound2-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev libwayland-dev libxkbcommon-dev`. Linux desktop compilation passed in GitHub CI; a graphical run has not been verified here.
+- Windows: install Rust and the Visual Studio C++ build tools; `cargo run --locked -p scenepath -- --empty`. macOS: install Rust and Xcode command-line tools. Windows release compilation and a `--version` smoke test passed in GitHub CI; GUI use and macOS remain untested.
+- The integration retains legacy `filmcraft` native app/CLI packages; builds and installers now select `scenepath` explicitly, but duplicate source trees are not yet unified. Project dialogs default to `.spproj` and also accept `.fcproj`; the schema derives from FilmCraft. Comprehensive compatibility and migration have not been verified. ScenePath uses separate default settings/recovery folders.
 - A nonfunctional web-package stub retains the upstream manifest for the pinned lockfile; **ScenePath has no browser UI or embedded webview**.
 
 ### Experimental Windows setup
 
-`.github/workflows/windows-experimental.yml` is a manual GitHub Actions workflow: it runs selected foundation tests, builds the native executable, uses Inno Setup 6 and uploads an unsigned `setup.exe` as an Actions artifact. It does not publish a release. The separate manual workflow has not been dispatched; native CI built an unsigned installer artifact, but installation and dependency/codec licensing must be tested and audited before redistribution. The branch and draft PR were pushed. No signing or release has been performed. The installer version is supplied from the workspace version by the workflow; manual Inno Setup runs must pass `/DAppVersion=<workspace version>`. The installer uses a per-user folder and does not need administrator access; Windows may warn because it is unsigned.
+Primary workflow: `.github/workflows/windows-installer.yml` (manual dispatch). It builds
+`scenepath.exe` and `scenepath-cli.exe`, tests the engine/UI and real generated media,
+packages with NSIS, and uploads unsigned `setup.exe`, a portable ZIP and SHA-256 sums
+as Actions artifacts. It does not publish a release. Default builds exclude optional
+speech/voice model downloads; developers can explicitly request those with
+`packaging/windows/package.ps1 -WithOnlineModels` after auditing their terms.
+The Windows script now checks that uninstall preserves a user-created project sentinel
+and does not hide leftover application files. These changes are **not runtime-verified**.
+
+The secondary `.github/workflows/windows-experimental.yml` uses Inno Setup 6 and now
+builds the same canonical desktop package. Installer recipes still differ in install
+location and scope; do not mix them for upgrades. No installer from this revision has
+been generated or tested. Both use per-user installation without administrator access;
+Windows may warn because artifacts are unsigned. Neither is approved for public release.
 
 ## Comparison and implementation plan
 

@@ -19,7 +19,7 @@ jobs:
       - name: Test editing foundations
         run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
       - name: Build native editor
-        run: cargo build --locked --release -p filmcraft
+        run: cargo build --locked --release -p scenepath
       - name: Build unsigned setup.exe
         shell: pwsh
         run: |
