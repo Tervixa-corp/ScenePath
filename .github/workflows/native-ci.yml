@@ -389,5 +389,7 @@ jobs:
             ${{ runner.temp }}/desktop-acceptance/*.log
             ${{ runner.temp }}/desktop-acceptance/*.spproj
             ${{ runner.temp }}/desktop-acceptance/edited.mp4
+            ${{ runner.temp }}/desktop-acceptance/sample.mp4
+            ${{ runner.temp }}/desktop-acceptance/music.wav
           if-no-files-found: warn
           retention-days: 14
