@@ -359,7 +359,7 @@ jobs:
       - name: Install native virtual desktop, audio and accessibility dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y pkg-config libasound2-dev libasound2-plugins libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev mesa-vulkan-drivers libvulkan1 xvfb xauth openbox pulseaudio dbus-x11 at-spi2-core python3-pyatspi python3-pil ffmpeg
+          sudo apt-get install -y pkg-config libasound2-dev libasound2-plugins libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-dev xvfb xauth openbox pulseaudio dbus-x11 at-spi2-core python3-pyatspi python3-pil ffmpeg
       - name: Build actual desktop and CLI executables
         run: cargo build --locked -p scenepath -p scenepath-cli
       - name: Exercise native window on a virtual Linux desktop
