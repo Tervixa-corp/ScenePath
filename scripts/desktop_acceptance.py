@@ -124,9 +124,11 @@ class Desktop:
         return [c for t in self.sequence()[kind] for c in t["items"]]
 
     def reset(self):
+        self.call("ui.key", {"key": "Escape"})
         self.cmd("file.open", path=str(self.output / "baseline.spproj"))
         self.call("ui.set", {"workspace": "Editing", "mode": "Edit",
-                             "timeline": {"pps": 115, "scroll": 0}})
+                             "timeline": {"pps": 115, "scroll": 0},
+                             "program": {"zoom": None, "pan": [0, 0]}})
         self.cmd("playhead.set", seconds=2.5)
         self.settle()
 
@@ -257,6 +259,7 @@ def main():
     require(args.app and args.cli and args.output, "--app, --cli and --output are required")
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
+    require(not any(out.iterdir()), "--output must be an empty directory; existing files will not be overwritten")
     report = {"environment": "real eframe/winit desktop on Linux virtual X11/Mesa/audio",
               "not_verified": ["physical GPU/display/speakers", "screen-reader usability", "exhaustive tool edge cases"],
               "tools": {t: {"result": "blocked", "reason": "setup not complete"} for t in TOOLS}}
@@ -317,6 +320,11 @@ def main():
             except Exception as error:
                 report["tools"][tool] = {"result": "failed", "reason": str(error)}
                 (out / f"{tool}-trace.txt").write_text(traceback.format_exc())
+            try:
+                d.capture(tool)
+                (out / f"{tool}-sequence.json").write_text(json.dumps(d.sequence(), indent=2))
+            except Exception as error:
+                report["tools"][tool]["capture_error"] = str(error)
             print(f"::notice title=Native desktop tool {tool}::{json.dumps(report['tools'][tool])}", flush=True)
             (out / "report.json").write_text(json.dumps(report, indent=2))
         # A concrete sample edit, save/reopen in a new process, export and independent decode.
