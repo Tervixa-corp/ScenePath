@@ -62,9 +62,9 @@ The earlier [comparison audit](AUDIT-2026-11-30.md) records the pre-fix findings
 | Python TOML parsing | Workspace manifest/lockfile, compatibility app manifests and export manifest parsed. Not a Cargo build. |
 | [CPU goldens/software Vulkan run 46418624151](https://github.com/Tervixa-corp/ScenePath/actions/runs/46418624151) | **Passed**, revision `4e493970dd53fbd52ad74e4b655162097c8a077e`. No golden blessing/update was used. |
 | [Windows native run 46417622896](https://github.com/Tervixa-corp/ScenePath/actions/runs/46417622896) | Windows output identity/displacement test step **passed**, revision `8a4298bfb20efa475cc2289379ce90b1d563e893`; whole run was still executing when this observation was recorded. |
-| [Primary Windows run 46418628883](https://github.com/Tervixa-corp/ScenePath/actions/runs/46418628883) | New checksum-verified media-oracle provisioning **passed**, revision `4e493970dd53fbd52ad74e4b655162097c8a077e`; the app/installer packaging step subsequently **passed**, including silent install, real project creation/reinstall/reopen and uninstall preservation; subsequent release unit tests and independent workflow checks were still executing when observed. |
+| [Primary Windows run 46418628883](https://github.com/Tervixa-corp/ScenePath/actions/runs/46418628883) | New checksum-verified media-oracle provisioning **passed**, revision `4e493970dd53fbd52ad74e4b655162097c8a077e`; the app/installer packaging step subsequently **passed**, including silent install, real project creation/reinstall/reopen and uninstall preservation; the whole workflow has now **passed**, including release unit tests, project/MP4/WAV checks, Windows output-safety tests, independent video/audio decode and installer/portable artifact uploads. |
 | [UI run 46417617085](https://github.com/Tervixa-corp/ScenePath/actions/runs/46417617085) | **Passed** on `8a4298bfb20efa475cc2289379ce90b1d563e893`: ten consecutive focused runs, then **866 passed / 0 failed / 8 ignored** in the full suite. Summary independently surfaced through inspection run 46422005305. |
-| [Consolidated native run 46419292278](https://github.com/Tervixa-corp/ScenePath/actions/runs/46419292278) | Started on `749e0d0dc727396b3e0eae529608874af3989bd4`; compatibility desktop compilation and 21 compatibility CLI cases **passed**. Expanded engine suite **failed**: 970 passed / 1 failed / 3 ignored; APV preset oracle returned no codec name. This failure is not hidden or waived. Windows job was still executing when observed. |
+| [Consolidated native run 46419292278](https://github.com/Tervixa-corp/ScenePath/actions/runs/46419292278) | Started on `749e0d0dc727396b3e0eae529608874af3989bd4`; compatibility desktop compilation and 21 compatibility CLI cases **passed**. Expanded engine suite **failed**: 970 passed / 1 failed / 3 ignored; APV preset oracle returned no codec name. This failure is not hidden or waived. Windows job subsequently **passed**, including the canonical NSIS lifecycle check and artifact upload. The overall historical run remains failed because of the Linux APV oracle mismatch, resolved in Linux rerun 46423272716. |
 
 Additional evidence:
 
@@ -101,3 +101,16 @@ Local Rust/Cargo, PowerShell, FFmpeg and an interactive desktop are unavailable 
 | Product/release approval | No release published. Owner-selected product license, naming clearance and full dependency/model/codec review remain separate decisions. |
 
 **Completion rule:** pending CI is not a pass; code present is not runtime verification; software-rendered or headless acceptance is not real-device acceptance. This change closes concrete implementation gaps and expands evidence, but cannot honestly close every item in the long-term roadmap or certify the whole editor as perfect.
+
+## Follow-up recheck
+
+Rechecked after the primary Windows workflow completed: run **46418628883 is fully successful**.
+The prior pending-Windows gate is therefore closed for its pinned revision `4e49397`.
+Windows job 141849977232 in run 46419292278 also succeeded at revision `749e0d0`.
+Local Python checks were rerun: 11 passed; `git diff --check` passed. Working tree was clean
+before this evidence update. No new interactive GUI or hardware tests were performed.
+
+These results span the explicitly recorded revisions; they are not a claim that one full
+cross-platform matrix ran on the latest documentation commit. The inspected FilmCraft reference
+remains `431d5df1`; no fresh FilmCraft build or installed Premiere session was performed.
+The remaining-work table still applies: automated success is not whole-product perfection.

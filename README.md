@@ -15,7 +15,8 @@ Windows output-displacement checks and pinned Windows FFmpeg/ffprobe provisionin
 The primary Windows package step also passed its silent real-project preservation checks.
 The expanded Linux acceptance run is green, including full engine/render/audio/color suites
 and independent media checks with a pinned APV-capable oracle. A canonical unsigned Windows
-installer build uploaded an artifact; the stricter primary Windows verification is still in progress.
+installer build uploaded an artifact; the primary Windows workflow also passed its release unit,
+project/export, output-safety and independent video/audio checks and uploaded setup/portable artifacts.
 
 Windows streamed-output identity checking is now implemented through a safe handle-comparison
 API; Unix identity/flush/sync checks remain. These checks do not guarantee atomic delivery
