@@ -279,3 +279,30 @@ resizes the root split; path entries use `false` for the first child and `true` 
 the second. `{"action":{"MoveFloating":{"panel":"Info","rect":[45,65,420,320]}}}`
 repositions and resizes the floating group containing Info. Invalid actions leave the
 layout unchanged. Pointer gestures dispatch through this same catalog command.
+
+## Project-local collections
+
+Registered commands (usable through the normal command-execution interface):
+
+- `library.list {}` reports `scope: "project-local"`, `collections` (names mapped to
+  `{item, name}` entries), and per-item metadata `errors`. It explicitly reports
+  `copiesMedia: false` and `cloudSync: false`.
+- `library.add {"collection":"Selects","items":[12,13]}` adds existing project
+  items; `library.remove` with the same parameters removes only membership,
+  never the assets. Omit `items` to use Project-panel selection.
+- Names are trimmed, nonempty, at most 128 UTF-8 bytes and contain no control
+  characters. Operations accept 1–4096 items, with at most 64 memberships per
+  item. The complete batch is validated before editing. Repeated no-op edits
+  create no undo step; real edits support normal undo/redo and project saving.
+- Damaged membership metadata is preserved and reported instead of overwritten.
+  The reserved `ScenePath Local Collections` metadata field is not editable
+  through `metadata.set`. This is not a cloud library or a cross-project package.
+
+## Background-job outcome states
+
+Each `jobs.list` entry includes `state`: `running`, `cancelling`, `succeeded`,
+`cancelled`, or `failed`. `cancelling` means a request is pending, not that the
+operation stopped. The existing cancellation-request flag does not override a
+terminal result: a job can succeed or fail after receiving a cancellation request.
+Consumers should use `state` rather than classifying arbitrary error text by
+whether it contains the word “cancel”.

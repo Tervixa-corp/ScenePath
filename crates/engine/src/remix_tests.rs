@@ -188,6 +188,10 @@ fn remixed_audio_plan_survives_project_file_reload_without_changing_the_mix() {
     let restored = Arc::new(filmcraft_format::decode(&filmcraft_format::encode(&project, false)).unwrap().project);
     let restored_provider = s.media.provider(restored.clone(), s.services.clone());
     let after = filmcraft_render::audio::mix_sequence(&restored, restored.sequence(sequence_id).unwrap(), SR as i64 * 5, 2048, &restored_provider);
+    assert!(
+        before.channels.iter().flatten().any(|sample| sample.abs() > 0.01),
+        "reload comparison must exercise actual audible samples, not missing-source silence"
+    );
     assert_eq!(before.channels, after.channels);
     assert_eq!(
         filmcraft_render::remix::Remix::of(&item(&s, clip)).unwrap().pieces.len(),
