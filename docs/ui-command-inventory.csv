@@ -1,6 +1,6 @@
 command_id,label,menu_path,source,runtime_test
-app.about,About ScenePath,Help,crates/ui-egui/src/menus.rs:170,not run
-app.keyboardShortcuts,Keyboard Shortcuts…,Edit,crates/ui-egui/src/menus.rs:171,not run
+app.about,About ScenePath,Help,crates/ui-egui/src/menus.rs:172,not run
+app.keyboardShortcuts,Keyboard Shortcuts…,Edit,crates/ui-egui/src/menus.rs:173,not run
 app.language.bosnian,Bosanski,Edit > Language,crates/ui-egui/src/menus.rs:33,not run
 app.language.chinese,简体中文,Edit > Language,crates/ui-egui/src/menus.rs:46,not run
 app.language.czech,Čeština,Edit > Language,crates/ui-egui/src/menus.rs:34,not run
@@ -19,22 +19,22 @@ app.language.swedish,Svenska,Edit > Language,crates/ui-egui/src/menus.rs:41,not 
 app.language.turkish,Türkçe,Edit > Language,crates/ui-egui/src/menus.rs:42,not run
 app.language.ukrainian,Українська,Edit > Language,crates/ui-egui/src/menus.rs:44,not run
 app.quit,Quit ScenePath,,crates/ui-egui/src/panels/keyboard.rs:137,not run
-app.settings.appearance,Appearance…,Edit > Preferences,crates/ui-egui/src/menus.rs:173,not run
-app.settings.audio,Audio…,Edit > Preferences,crates/ui-egui/src/menus.rs:174,not run
-app.settings.audioHardware,Audio Hardware…,Edit > Preferences,crates/ui-egui/src/menus.rs:175,not run
-app.settings.autoSave,Auto Save…,Edit > Preferences,crates/ui-egui/src/menus.rs:176,not run
-app.settings.color,Color…,Edit > Preferences,crates/ui-egui/src/menus.rs:177,not run
-app.settings.general,General…,Edit > Preferences,crates/ui-egui/src/menus.rs:172,not run
-app.settings.graphics,Graphics…,Edit > Preferences,crates/ui-egui/src/menus.rs:178,not run
-app.settings.labels,Labels…,Edit > Preferences,crates/ui-egui/src/menus.rs:179,not run
-app.settings.media,Media…,Edit > Preferences,crates/ui-egui/src/menus.rs:180,not run
-app.settings.mediaAnalysis,Media Analysis & Transcription…,Edit > Preferences,crates/ui-egui/src/menus.rs:181,not run
-app.settings.mediaCache,Media Cache…,Edit > Preferences,crates/ui-egui/src/menus.rs:182,not run
-app.settings.memory,Memory…,Edit > Preferences,crates/ui-egui/src/menus.rs:183,not run
-app.settings.playback,Playback…,Edit > Preferences,crates/ui-egui/src/menus.rs:184,not run
-app.settings.plugins,Plugins…,Edit > Preferences,crates/ui-egui/src/menus.rs:185,not run
-app.settings.timeline,Timeline…,Edit > Preferences,crates/ui-egui/src/menus.rs:186,not run
-app.settings.trim,Trim…,Edit > Preferences,crates/ui-egui/src/menus.rs:187,not run
+app.settings.appearance,Appearance…,Edit > Preferences,crates/ui-egui/src/menus.rs:175,not run
+app.settings.audio,Audio…,Edit > Preferences,crates/ui-egui/src/menus.rs:176,not run
+app.settings.audioHardware,Audio Hardware…,Edit > Preferences,crates/ui-egui/src/menus.rs:177,not run
+app.settings.autoSave,Auto Save…,Edit > Preferences,crates/ui-egui/src/menus.rs:178,not run
+app.settings.color,Color…,Edit > Preferences,crates/ui-egui/src/menus.rs:179,not run
+app.settings.general,General…,Edit > Preferences,crates/ui-egui/src/menus.rs:174,not run
+app.settings.graphics,Graphics…,Edit > Preferences,crates/ui-egui/src/menus.rs:180,not run
+app.settings.labels,Labels…,Edit > Preferences,crates/ui-egui/src/menus.rs:181,not run
+app.settings.media,Media…,Edit > Preferences,crates/ui-egui/src/menus.rs:182,not run
+app.settings.mediaAnalysis,Media Analysis & Transcription…,Edit > Preferences,crates/ui-egui/src/menus.rs:183,not run
+app.settings.mediaCache,Media Cache…,Edit > Preferences,crates/ui-egui/src/menus.rs:184,not run
+app.settings.memory,Memory…,Edit > Preferences,crates/ui-egui/src/menus.rs:185,not run
+app.settings.playback,Playback…,Edit > Preferences,crates/ui-egui/src/menus.rs:186,not run
+app.settings.plugins,Plugins…,Edit > Preferences,crates/ui-egui/src/menus.rs:187,not run
+app.settings.timeline,Timeline…,Edit > Preferences,crates/ui-egui/src/menus.rs:188,not run
+app.settings.trim,Trim…,Edit > Preferences,crates/ui-egui/src/menus.rs:189,not run
 export.preview.first,Go to In,,crates/ui-egui/src/menus.rs:53,not run
 export.preview.last,Go to Out,,crates/ui-egui/src/menus.rs:54,not run
 export.preview.seek,Set Playhead,,crates/ui-egui/src/menus.rs:52,not run
@@ -42,19 +42,19 @@ export.preview.stepBack,Step Back 1 Frame,,crates/ui-egui/src/menus.rs:55,not ru
 export.preview.stepForward,Step Forward 1 Frame,,crates/ui-egui/src/menus.rs:56,not run
 export.preview.toggle,Play/Stop,,crates/ui-egui/src/menus.rs:51,not run
 graphics.beginTextEditing,Begin Text Editing for a Graphic Layer,,crates/ui-egui/src/panels/keyboard.rs:135,not run
-help.appPage,ScenePath Project Page,Help,crates/ui-egui/src/menus.rs:165,not run
-help.discord,Tervixa Forge…,Help,crates/ui-egui/src/menus.rs:163,not run
+help.appPage,ScenePath Project Page,Help,crates/ui-egui/src/menus.rs:167,not run
+help.discord,Tervixa Forge…,Help,crates/ui-egui/src/menus.rs:165,not run
 help.filmcraftHelp,ScenePath help (online)…,Help,crates/ui-egui/src/panels/keyboard.rs:136,not run
-help.github,ScenePath on GitHub,Help,crates/ui-egui/src/menus.rs:166,not run
-help.reportIssue,Report an Issue…,Help,crates/ui-egui/src/menus.rs:167,not run
-help.revealLogFiles,Reveal Log Files…,Help,crates/ui-egui/src/menus.rs:168,not run
-help.systemCompatibilityReport,System Compatibility Report…,Help,crates/ui-egui/src/menus.rs:169,not run
-help.website,Tervixa Website,Help,crates/ui-egui/src/menus.rs:164,not run
+help.github,ScenePath on GitHub,Help,crates/ui-egui/src/menus.rs:168,not run
+help.reportIssue,Report an Issue…,Help,crates/ui-egui/src/menus.rs:169,not run
+help.revealLogFiles,Reveal Log Files…,Help,crates/ui-egui/src/menus.rs:170,not run
+help.systemCompatibilityReport,System Compatibility Report…,Help,crates/ui-egui/src/menus.rs:171,not run
+help.website,Tervixa Website,Help,crates/ui-egui/src/menus.rs:166,not run
 mixer.meterInputOnly,Meter Input(s) Only,,crates/ui-egui/src/panels/keyboard.rs:134,not run
 mixer.showHideTracks,Show/Hide Tracks…,,crates/ui-egui/src/panels/keyboard.rs:133,not run
-mode.edit,Edit,,crates/ui-egui/src/menus.rs:161,not run
-mode.export,Export,File > Export,crates/ui-egui/src/menus.rs:162,not run
-mode.import,Import,,crates/ui-egui/src/menus.rs:160,not run
+mode.edit,Edit,,crates/ui-egui/src/menus.rs:163,not run
+mode.export,Export,File > Export,crates/ui-egui/src/menus.rs:164,not run
+mode.import,Import,,crates/ui-egui/src/menus.rs:162,not run
 multicam.editCamerasDialog,Edit Cameras…,,crates/ui-egui/src/menus.rs:118,not run
 multicam.recordToggle,Multi-Camera Record On/Off Toggle,,crates/ui-egui/src/menus.rs:117,not run
 multicam.toggleView,Multi-Camera View,View,crates/ui-egui/src/menus.rs:116,not run
@@ -133,10 +133,12 @@ timeline.increaseVideoHeight,Increase Video Tracks Height,,crates/ui-egui/src/pa
 timeline.minimizeAllTracks,Minimize All Tracks,,crates/ui-egui/src/panels/keyboard.rs:80,not run
 timeline.nextScreen,Show Next Screen,,crates/ui-egui/src/panels/keyboard.rs:85,not run
 timeline.prevScreen,Show Previous Screen,,crates/ui-egui/src/panels/keyboard.rs:86,not run
-tool.hand,Hand Tool,,crates/ui-egui/src/menus.rs:156,not run
+tool.ellipse,Ellipse Tool,,crates/ui-egui/src/menus.rs:157,not run
+tool.hand,Hand Tool,,crates/ui-egui/src/menus.rs:158,not run
 tool.pen,Pen Tool,,crates/ui-egui/src/menus.rs:155,not run
 tool.rateStretch,Rate Stretch Tool,,crates/ui-egui/src/menus.rs:150,not run
 tool.razor,Razor Tool,,crates/ui-egui/src/menus.rs:152,not run
+tool.rectangle,Rectangle Tool,,crates/ui-egui/src/menus.rs:156,not run
 tool.remix,Remix Tool,,crates/ui-egui/src/menus.rs:151,not run
 tool.ripple,Ripple Edit Tool,,crates/ui-egui/src/menus.rs:148,not run
 tool.rolling,Rolling Edit Tool,,crates/ui-egui/src/menus.rs:149,not run
@@ -145,9 +147,9 @@ tool.slide,Slide Tool,,crates/ui-egui/src/menus.rs:154,not run
 tool.slip,Slip Tool,,crates/ui-egui/src/menus.rs:153,not run
 tool.trackSelectBackward,Track Select Backward Tool,,crates/ui-egui/src/menus.rs:147,not run
 tool.trackSelectForward,Track Select Forward Tool,,crates/ui-egui/src/menus.rs:146,not run
-tool.type,Type Tool,,crates/ui-egui/src/menus.rs:158,not run
-tool.verticalType,Vertical Type Tool,,crates/ui-egui/src/menus.rs:159,not run
-tool.zoom,Zoom Tool,,crates/ui-egui/src/menus.rs:157,not run
+tool.type,Type Tool,,crates/ui-egui/src/menus.rs:160,not run
+tool.verticalType,Vertical Type Tool,,crates/ui-egui/src/menus.rs:161,not run
+tool.zoom,Zoom Tool,,crates/ui-egui/src/menus.rs:159,not run
 view.addGuide,Add Guide…,View,crates/ui-egui/src/menus.rs:104,not run
 view.appearanceMode.next,Next Appearance Mode,View > Appearance,crates/ui-egui/src/menus.rs:125,not run
 view.clearGuides,Clear Guides,View,crates/ui-egui/src/menus.rs:105,not run

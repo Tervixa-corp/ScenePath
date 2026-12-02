@@ -423,3 +423,19 @@ fn shift_alt_click_toggles_only_the_clicked_linked_side() {
         assert_eq!(*d.app().session.project, *before, "selection does not edit the document");
     }
 }
+
+/// Shape tools must be assignable and dispatch real keyboard input, not just appear
+/// in a flyout. No default key is imposed on existing user shortcut presets.
+#[test]
+fn shape_tools_accept_custom_keyboard_bindings() {
+    use filmcraft_ui_egui::state::Tool;
+    let mut d = Driver::new();
+    for (command, key, tool) in [("tool.rectangle", "Alt+Shift+R", Tool::Rectangle), ("tool.ellipse", "Alt+Shift+E", Tool::Ellipse)] {
+        d.exec("shortcuts.set", json!({"command": command, "keys": key}));
+        d.focus("Timeline");
+        d.key(key);
+        assert_eq!(d.app().ui.tool, tool, "the assigned key must select the shape tool");
+        d.key("V");
+        assert_eq!(d.app().ui.tool, Tool::Selection, "ordinary tool shortcuts must keep working");
+    }
+}

@@ -25,7 +25,7 @@ def main():
             rows.append((match.group(1), match.group(2), menu, f"{source}:{line}", "not run"))
     destination = ROOT / "docs/ui-command-inventory.csv"
     with destination.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.writer(file)
+        writer = csv.writer(file, lineterminator="\n")
         writer.writerow(("command_id", "label", "menu_path", "source", "runtime_test"))
         writer.writerows(sorted(rows))
     print(f"Wrote {len(rows)} literal UI command declarations to {destination.relative_to(ROOT)}")

@@ -251,6 +251,7 @@ keyboard_ui::delete_key_clears_the_selected_timeline_clip,crates/ui-egui/tests/i
 keyboard_ui::shift_delete_ripple_deletes_with_the_timeline_focused,crates/ui-egui/tests/it/keyboard_ui.rs:354,no,not recorded in this static snapshot
 keyboard_ui::alt_click_isolates_already_selected_linked_clip_before_delete,crates/ui-egui/tests/it/keyboard_ui.rs:378,no,not recorded in this static snapshot
 keyboard_ui::shift_alt_click_toggles_only_the_clicked_linked_side,crates/ui-egui/tests/it/keyboard_ui.rs:404,no,not recorded in this static snapshot
+keyboard_ui::shape_tools_accept_custom_keyboard_bindings,crates/ui-egui/tests/it/keyboard_ui.rs:430,no,not recorded in this static snapshot
 keyframes_ui::properties_diamond_adds_and_removes_the_keyframe_at_the_playhead,crates/ui-egui/tests/it/keyframes_ui.rs:118,no,not recorded in this static snapshot
 keyframes_ui::effect_controls_reset_button_keeps_keyframes,crates/ui-egui/tests/it/keyframes_ui.rs:176,no,not recorded in this static snapshot
 keyframes_ui::effect_controls_double_clicking_a_property_name_resets_it,crates/ui-egui/tests/it/keyframes_ui.rs:191,no,not recorded in this static snapshot
