@@ -1,0 +1,717 @@
+{
+  "source_pdf_sha256": "44e59c218e471ee18c320d93c3a0cb78565d4e2de79a189fe896c2db06f38653",
+  "scope": "Follow-up to all 64 canonical PDF topics; none declared fully closed until appropriate acceptance evidence is recorded. Original report remains an immutable baseline.",
+  "branch": "arena/979a04ed-scenepath",
+  "runs": {
+    "audio_01359a8": 46875247832,
+    "ui_01359a8": 46875253570,
+    "ui_a172d6e": 46875414336,
+    "historical_audio_diagnostics": 46875258678
+  },
+  "findings": [
+    {
+      "id": "SP-001",
+      "title": "Cold-start audio can become silent",
+      "status": "open: native reproduction required",
+      "work": "Retry probing permits delayed callbacks without freezing; cold idle-device startup and A/V sync are not certified.",
+      "next_checks": [
+        "Start with an idle sink and no warmup stream; record callbacks and audible output.",
+        "Measure A/V alignment through startup and the first retry.",
+        "Repeat on physical devices; retain device, OS and timing evidence."
+      ]
+    },
+    {
+      "id": "SP-002",
+      "title": "Stalled-clock integration regressions after retry change",
+      "status": "implemented: CI pending",
+      "work": "01359a8: shared retry-probe state keeps Program/Source on wall time until samples arrive; adds delayed-callback/no-rewind coverage. Existing stalled-device integration assertions unchanged.",
+      "next_checks": [
+        "Reproduce both existing failures at the merged audio revision.",
+        "Track playhead and audio_clock before, during and after every retry.",
+        "Distinguish an attempted stream from an advancing device clock; preserve no-freeze coverage."
+      ]
+    },
+    {
+      "id": "SP-003",
+      "title": "Dedicated audio recovery gate is red",
+      "status": "diagnosed; rerun pending",
+      "work": "Historical audio job diagnostics recovered through inspection run 46875258678: 13 library recovery tests passed, then Source integration failed (10 passed, 1 failed). Same assertion family as SP-002; not a separate compiler error.",
+      "next_checks": [
+        "Read the retained audio-regression-logs artifact in GitHub.",
+        "Identify whether failure is compilation, a library assertion or a monitor integration case.",
+        "Rerun the unchanged cases after a justified correction and record the exact revision."
+      ]
+    },
+    {
+      "id": "SP-004",
+      "title": "Software-rendered playback drops frames",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Profile decode, queue, composition, readback and presentation separately.",
+        "Benchmark fixed 1080p/4K projects on named hardware without competing builds.",
+        "Record frame deadlines, dropped frames, memory and audio continuity over long playback."
+      ]
+    },
+    {
+      "id": "SP-005",
+      "title": "Libraries panel has no asset-library implementation",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "If prioritized, design local asset collections, search, import and deletion.",
+        "Persist library references without modifying source assets.",
+        "Retain the unavailable explanation until real functionality and tests exist."
+      ]
+    },
+    {
+      "id": "SP-006",
+      "title": "Sequence geometry controls are partly read-only",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Test each disabled explanation with keyboard and assistive technology.",
+        "For future support, verify geometry, export metadata, undo and reopen.",
+        "Keep unsupported values non-editable instead of storing ignored changes."
+      ]
+    },
+    {
+      "id": "SP-007",
+      "title": "Sequence audio controls are incomplete",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Verify supported sample-rate and channel-format changes in actual output.",
+        "Check that disabled channel-count/display controls explain the restriction.",
+        "If implemented, test routing, meters, persistence and export channel layout."
+      ]
+    },
+    {
+      "id": "SP-008",
+      "title": "Sequence preview, depth and VR settings are limited",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Distinguish output bit depth from this unsupported preview setting.",
+        "Do not imply stereoscopic/VR metadata or projection is accepted.",
+        "Validate preview invalidation and rendering before exposing editable controls."
+      ]
+    },
+    {
+      "id": "SP-009",
+      "title": "Embedded CEA-608/708 captions cannot be restored",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Use owned embedded-caption files to specify extraction and time offsets.",
+        "Preserve an explicit unsupported response in GUI and automation.",
+        "If added, check language services, frame-rate changes and reopen."
+      ]
+    },
+    {
+      "id": "SP-010",
+      "title": "Speech and voice capabilities depend on build features",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Show actual build/model availability before offering an operation.",
+        "Test opt-in download consent, cancellation, missing models and offline use.",
+        "Record model licence, size and language/timing accuracy before enabling a shipped backend."
+      ]
+    },
+    {
+      "id": "SP-011",
+      "title": "HEVC and AV1 export depend on registered encoders",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Probe the actual encoder and profile on each supported target.",
+        "Fail clearly without replacing an existing output when hardware is unavailable.",
+        "Independently decode supported profiles, dimensions, frame rates and HDR metadata."
+      ]
+    },
+    {
+      "id": "SP-012",
+      "title": "ScenePath lacks the newly registered upstream AMD AMF path",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Review the complete upstream change, licence and driver fallback contract.",
+        "Test AMD hardware availability and mixed-adapter selection on Windows.",
+        "Do not import unrelated upstream changes or promise hardware results without a device run."
+      ]
+    },
+    {
+      "id": "SP-013",
+      "title": "Interchange fidelity and external-app round trips are unproven",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Make a feature-by-format loss matrix and surface warnings.",
+        "Open owned interchange projects in the actual receiving apps.",
+        "Check track layout, timing, gain, transitions, markers and media relinking independently."
+      ]
+    },
+    {
+      "id": "SP-014",
+      "title": "Native Premiere project compatibility is not established",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Confirm the intended compatibility scope before implementation.",
+        "Use a lawful clean-room behaviour specification and owned fixtures.",
+        "Report unsupported constructs and avoid silently dropping project content."
+      ]
+    },
+    {
+      "id": "SP-015",
+      "title": "Third-party plugin hosting is not established",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Decide which host APIs fit product, safety and licensing constraints.",
+        "Specify discovery, sandboxing, crash isolation, persistence and missing-plugin errors.",
+        "Test real legally available plugins rather than only catalog names."
+      ]
+    },
+    {
+      "id": "SP-016",
+      "title": "Professional camera decode coverage needs current fixtures",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Test owned 10-bit/4:2:2 originals across all target platforms.",
+        "Separate software capability, hardware capability and unsupported-profile messages.",
+        "Check decoded pixels and metadata rather than extension recognition."
+      ]
+    },
+    {
+      "id": "SP-017",
+      "title": "Camera RAW and specialist import remain uncertain",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Create a lawful, hashed format/profile fixture list.",
+        "Check colour transforms, timecode, dimensions and decoded frame integrity.",
+        "Record SDK/licence constraints separately from decoder defects."
+      ]
+    },
+    {
+      "id": "SP-018",
+      "title": "Layered stills, deep EXR and image metadata need validation",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Check PSD/PSB layers and 16/32-bit precision against reference images.",
+        "Exercise tiled/deep/multipart/compressed EXR and unusual DPX layouts.",
+        "Test rotation, alpha, legacy manually rotated projects and exported overlays."
+      ]
+    },
+    {
+      "id": "SP-019",
+      "title": "Specialist delivery formats and smart rendering lack acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Probe each requested delivery profile on the current build.",
+        "Validate metadata, legal levels, audio layout and receiver acceptance.",
+        "Separate codec availability from a standards-compliant delivery package."
+      ]
+    },
+    {
+      "id": "SP-020",
+      "title": "Automatic music remix to a target duration is unavailable",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Keep tool and panel unsupported messages consistent.",
+        "Specify acceptable edit points, beat continuity and target-duration tolerance.",
+        "If implemented, assess output musically as well as with duration assertions."
+      ]
+    },
+    {
+      "id": "SP-021",
+      "title": "Advanced effects have documented approximation risks",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Use original motion, occlusion and geometric reference clips.",
+        "Check edge artifacts, temporal consistency and editable mask round trips.",
+        "Record exact, approximate and unsupported behaviours per effect."
+      ]
+    },
+    {
+      "id": "SP-022",
+      "title": "HDR, colour management and scopes lack hardware acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Render measured SDR/HDR/log ramps with known matrix and transfer metadata.",
+        "Compare CPU, GPU, preview and export with explicit tolerances.",
+        "Check scopes, display transforms and clipping on calibrated hardware."
+      ]
+    },
+    {
+      "id": "SP-023",
+      "title": "Localization and right-to-left completeness are uncertain",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Recount current keys rather than reusing old percentages.",
+        "Have native speakers review menus, dialogs, errors and shortcuts.",
+        "Exercise Arabic/Hebrew mixed-direction fields, titles, caret movement and export."
+      ]
+    },
+    {
+      "id": "SP-024",
+      "title": "Offline privacy and external-service boundaries need audit",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Observe fresh startup/import/edit/export with outbound networking blocked.",
+        "Review control-server binding, read/write roots and file path enforcement.",
+        "Require explicit consent and accurate errors for optional services; inspect without exposing secrets."
+      ]
+    },
+    {
+      "id": "SP-025",
+      "title": "Product licence, naming and redistribution decisions remain open",
+      "status": "owner decision required",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Confirm product and original-art terms with the owner.",
+        "Audit dependency/model/font/media licences for the exact distribution.",
+        "Retain required upstream notices and compatibility identifiers."
+      ]
+    },
+    {
+      "id": "SP-026",
+      "title": "Platform installation lifecycle is not fully accepted",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Test clean install and interactive launch on supported Windows/macOS/Linux versions.",
+        "Check paths, file associations, icons, retained projects and permissions.",
+        "Verify upgrades and explicit migration refusal without damaging an existing installation."
+      ]
+    },
+    {
+      "id": "SP-027",
+      "title": "Adverse-condition project preservation needs wider coverage",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Inject disk-full and permission errors during save and export.",
+        "Exercise hard links, symlinks, output replacement, cancellation and interrupted writes.",
+        "Reopen backups and verify source/output hashes after every failure case."
+      ]
+    },
+    {
+      "id": "SP-028",
+      "title": "No controlled three-app fidelity or performance benchmark",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Pin builds, hardware, project files and original media.",
+        "Compare frames, audio samples, export metadata and task timings.",
+        "Publish tolerances, unsupported cases and raw measurements without reusing inherited percentages."
+      ]
+    },
+    {
+      "id": "SP-029",
+      "title": "Selection tool: remaining acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Single/multi-selection; drag; edge trim; locked tracks; overlap",
+        "Move clips with linked audio, undo and reopen; verify no unrelated clip moves.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-030",
+      "title": "Track Select Forward tool: remaining acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "One-track/all-track selection; modifier rules; locked tracks",
+        "Move the selected later set and verify earlier clips and ineligible tracks remain unchanged.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-031",
+      "title": "Track Select Backward tool: remaining acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Earlier-clip range; modifiers; track eligibility",
+        "Exercise selection at the first edit and locked/hidden tracks; verify movement and undo.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-032",
+      "title": "Ripple tool: remaining acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Head/tail trims; gaps; linked A/V; sync locks",
+        "Trim across an adjacent edit and check source bounds, downstream offsets and total duration.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-033",
+      "title": "Rolling tool: remaining acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Shared edit point; source handles; linked media",
+        "Verify total sequence duration is invariant while both neighboring source ranges change legally.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-034",
+      "title": "Rate Stretch tool: remaining acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Shorter/longer duration; zero/negative limits; audio timing",
+        "Independently inspect exported motion and sound; distinguish rate change from simple trimming.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-035",
+      "title": "Remix tool: remaining acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Audio-only eligibility; disabled reasons; selection and undo",
+        "Check honest unavailable behaviour, not automatic music quality; backend limitation is SP-020.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-036",
+      "title": "Razor tool: remaining acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Pointer/playhead cut; all-track modifier; linked items",
+        "Cut at frame boundaries and existing edges; verify identifiers, durations and exact undo.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-037",
+      "title": "Slip tool: remaining acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Source in/out; fixed timeline bounds; handles",
+        "Check the edited source frames, unchanged neighbors and legal bounds after reopen.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-038",
+      "title": "Slide tool: remaining acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Neighbor trims; linked media; timeline limits",
+        "Verify the moved clip length and source range remain fixed while adjacent edits absorb movement.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-039",
+      "title": "Pen tool: remaining acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Context routing; add/move/delete keyframes; interpolation",
+        "Verify visible handles edit the intended parameter/path and persist without unintended timeline edits.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-040",
+      "title": "Rectangle tool: remaining acceptance",
+      "status": "partially implemented: CI pending",
+      "work": "a172d6e: Rectangle now has a registered assignable shortcut command and keyboard-input regression; drawing/export acceptance still open.",
+      "next_checks": [
+        "No shortcut command; flyout selection; shape geometry",
+        "Confirm shortcut discoverability limitation; test constrained draw, fill/stroke, render and undo.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-041",
+      "title": "Ellipse tool: remaining acceptance",
+      "status": "partially implemented: CI pending",
+      "work": "a172d6e: Ellipse now has a registered assignable shortcut command and keyboard-input regression; drawing/export acceptance still open.",
+      "next_checks": [
+        "No shortcut command; flyout selection; constrained draw",
+        "Confirm shortcut discoverability limitation; test small/large shapes, transforms and exported edges.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-042",
+      "title": "Hand tool: remaining acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Panning; pointer capture; trackpad; focus",
+        "Pan without mutating edit history or clip timing; test after a modal closes.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-043",
+      "title": "Zoom tool: remaining acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Pointer anchor; fit/reset; min/max scale",
+        "Preserve intended anchor and playhead, avoid jumps at view bounds and verify keyboard access.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-044",
+      "title": "Type tool: remaining acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Caret/selection; Unicode; font fallback; render",
+        "Edit horizontal text across focus changes and verify saved/exported glyphs, not only editor labels.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-045",
+      "title": "Vertical Type tool: remaining acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Script support; layout; caret; exported glyphs",
+        "Check vertical text punctuation and mixed scripts; explicitly state unsupported writing modes.",
+        "Repeat with native keyboard/pointer input; save, reopen and independently inspect the result."
+      ]
+    },
+    {
+      "id": "SP-046",
+      "title": "Accessibility beyond a populated application tree",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Traverse every modal and panel without a pointer; check no focus trap.",
+        "Use real screen readers on target platforms and inspect live announcements.",
+        "Measure 4.5:1 text and 3:1 control contrast; do not use colour as the only signal."
+      ]
+    },
+    {
+      "id": "SP-047",
+      "title": "DPI, compact layouts and multiple displays need acceptance",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Check 100/150/200% scaling, large fonts and minimum window dimensions.",
+        "Move windows between mixed-DPI displays and test full-screen transitions.",
+        "Verify flyouts, numeric fields and modal action buttons remain reachable."
+      ]
+    },
+    {
+      "id": "SP-048",
+      "title": "Docking and workspace state need broader native testing",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Save/reset/rename/delete layouts and restart after each action.",
+        "Remove a monitor and recover any off-screen floating panel.",
+        "Verify focus follows the panel and stale workspace data fails safely."
+      ]
+    },
+    {
+      "id": "SP-049",
+      "title": "Project bins and media browsing need scale/error coverage",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Import duplicate names and very large owned media sets.",
+        "Rename/move/delete bins and undo without losing media references.",
+        "Exercise read-only folders, missing drives and cancelled multi-file imports."
+      ]
+    },
+    {
+      "id": "SP-050",
+      "title": "Info and metadata accuracy/write policy needs validation",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Compare metadata with an independent parser for known fixtures.",
+        "Switch selection rapidly and verify fields do not remain stale.",
+        "Document editability and verify source hashes after editable metadata actions."
+      ]
+    },
+    {
+      "id": "SP-051",
+      "title": "Effect Controls and contextual Properties need deep checks",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Edit numeric values with pointer and keyboard, then undo and reopen.",
+        "Test mixed values, multi-selection, effect reorder/removal and parameter reset.",
+        "Confirm preview/export responds to the intended parameter and not stale selection."
+      ]
+    },
+    {
+      "id": "SP-052",
+      "title": "Mixers, meters and voice-over need physical audio tests",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Measure known-tone levels, gain/pan, mute/solo, sends and surround channels.",
+        "Record a physical microphone, cancel safely and verify track/time placement.",
+        "Check device removal/reselection and exported sample alignment."
+      ]
+    },
+    {
+      "id": "SP-053",
+      "title": "Graphics and template fidelity need end-to-end references",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Load original templates with missing fonts and unsupported fields.",
+        "Check transformed shapes, alignment, alpha and precise text metrics.",
+        "Save/reopen and compare exported graphics with the intended layout."
+      ]
+    },
+    {
+      "id": "SP-054",
+      "title": "Sidecar captions and transcript editing need broader checks",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Round-trip owned sidecars with Unicode, overlaps and fractional boundaries.",
+        "Verify burned-in pixels, cue order and any intentional format losses.",
+        "Check transcript edits against source timing and disabled-model states."
+      ]
+    },
+    {
+      "id": "SP-055",
+      "title": "Export option coverage is narrower than the format catalog",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Verify range boundaries, fractional frame rates, audio tails and channel layouts.",
+        "Exercise cancel/retry and confirm partial-output cleanup and truthful completion.",
+        "Independently decode representative outputs for pixels, samples and metadata."
+      ]
+    },
+    {
+      "id": "SP-056",
+      "title": "Proxy, nested-sequence and multicamera workflows need scale tests",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Switch proxy/full media without changing clip in/out or source identity.",
+        "Nest sequences with different rates and verify rendering, undo and reopen.",
+        "Switch multicamera angles during playback and measure sync under load."
+      ]
+    },
+    {
+      "id": "SP-057",
+      "title": "History and markers need durable boundary checks",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Perform compound edits, undo to saved state, redo and branch history.",
+        "Create/update/delete clip and sequence markers with exact boundaries.",
+        "Reopen the project and verify marker identity and current state."
+      ]
+    },
+    {
+      "id": "SP-058",
+      "title": "Script, reference, timecode and notes need consistency checks",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Relink script takes and verify reference monitor sync/independent modes.",
+        "Check drop-frame minute/hour boundaries and reject invalid timecode.",
+        "Save Unicode project notes and ensure panel switching does not lose edits."
+      ]
+    },
+    {
+      "id": "SP-059",
+      "title": "Events, status and progress require truthful failure states",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Cancel and fail concurrent import/render/model tasks deliberately.",
+        "Check progress never reports success for a failed or cancelled operation.",
+        "Ensure errors identify a remedy without leaking private paths or secrets."
+      ]
+    },
+    {
+      "id": "SP-060",
+      "title": "Offline help and residual user-facing identity need review",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Review visible labels in every enabled language and platform integration.",
+        "Distinguish explanatory upstream help links from product identity mistakes.",
+        "Provide owned offline help, accurate version information and preserved attribution."
+      ]
+    },
+    {
+      "id": "SP-061",
+      "title": "Shared editing and integrated review lack equivalent evidence",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Decide whether local/shared-storage collaboration is a product goal.",
+        "Specify locking, conflict resolution, offline operation and media ownership.",
+        "If added, test concurrent edits and retain local editing without mandatory accounts."
+      ]
+    },
+    {
+      "id": "SP-062",
+      "title": "New assisted-editing capabilities are not equivalent",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Prioritize reliable editing before optional assisted features.",
+        "Specify individual workflows instead of one misleading AI parity label.",
+        "Require opt-in model/service use, licensing, consent, cancellation and clear limits."
+      ]
+    },
+    {
+      "id": "SP-063",
+      "title": "Final-tree format, lint and complete platform gates are incomplete",
+      "status": "open: not completed in this batch",
+      "work": "No new implementation or runtime acceptance claimed.",
+      "next_checks": [
+        "Run prescribed formatting/lint/layer/asset checks on the final revision.",
+        "Run applicable full suites, not just selected test-name filters.",
+        "Record ignored/unavailable cases separately and retain exact build/features."
+      ]
+    },
+    {
+      "id": "SP-064",
+      "title": "CI actions report deprecated Node.js runtime targets",
+      "status": "implemented: workflow runtime verification pending",
+      "work": "b6ee20e: checkout v5 and upload-artifact v6 declare Node 24; updated all three ScenePath workflows. Official action metadata and release notes checked; hosted runners require version >=2.327.1. No assertion or job scope changed.",
+      "next_checks": [
+        "Review supported action versions and compatibility before upgrading.",
+        "Keep workflow maintenance separate from product behaviour fixes.",
+        "Verify artifact upload, checkout permissions and runner support after changes."
+      ]
+    }
+  ]
+}

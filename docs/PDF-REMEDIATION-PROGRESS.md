@@ -1,0 +1,110 @@
+# PDF remediation progress
+
+This is a follow-up ledger, not a claim that all 64 topics are fixed. The attached PDF matches the repository PDF byte for byte. The original report stays unchanged so its findings remain traceable.
+
+## Implemented in this batch
+
+- `01359a8`: probe reopened outputs without making an unresponsive stream the master clock; keep wall-clock motion, bounded timeout, and no rewind on delayed callback. Program and Source share the probe logic. Stop/restart clears pending probes.
+- Recovery tests now distinguish a successfully opened but stuck device from one delivering samples. The old `Reviving` fake returned a constant zero even when labelled ticking; it now advances a counter. Existing Program/Source stalled-device integration tests were not edited or weakened.
+- `a172d6e`: Rectangle and Ellipse can be assigned user keyboard shortcuts. Added actual key-dispatch coverage; no default shortcut is imposed on existing users.
+- `b6ee20e`: workflows use checkout v5 and upload-artifact v6, both explicitly declaring Node 24. Actions runtime metadata and minimum runner requirement checked; full workflow execution remains pending.
+- UI inventory generator now emits deterministic LF line endings; current snapshots list 237 literal commands and 875 integration test declarations, 8 ignored. These are inventories, not test results.
+
+## Validation
+
+Local: 11 Python tests pass; `git diff --check` passes. Cargo/native tools are absent in the current sandbox.
+
+Fresh runs (pending at this ledger update):
+- Audio recovery: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875247832
+- UI at audio commit: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875253570
+- UI including shape shortcuts: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875414336
+
+Recovered old audio diagnostics: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875258678 confirmed 13 library recovery tests passed, then Source integration failed. The earlier unknown failure cause is therefore diagnosed, not silently waived.
+
+## All PDF topics accounted for
+
+| ID | Topic | Current status |
+|---|---|---|
+| SP-001 | Cold-start audio can become silent | open: native reproduction required |
+| SP-002 | Stalled-clock integration regressions after retry change | implemented: CI pending |
+| SP-003 | Dedicated audio recovery gate is red | diagnosed; rerun pending |
+| SP-004 | Software-rendered playback drops frames | open: not completed in this batch |
+| SP-005 | Libraries panel has no asset-library implementation | open: not completed in this batch |
+| SP-006 | Sequence geometry controls are partly read-only | open: not completed in this batch |
+| SP-007 | Sequence audio controls are incomplete | open: not completed in this batch |
+| SP-008 | Sequence preview, depth and VR settings are limited | open: not completed in this batch |
+| SP-009 | Embedded CEA-608/708 captions cannot be restored | open: not completed in this batch |
+| SP-010 | Speech and voice capabilities depend on build features | open: not completed in this batch |
+| SP-011 | HEVC and AV1 export depend on registered encoders | open: not completed in this batch |
+| SP-012 | ScenePath lacks the newly registered upstream AMD AMF path | open: not completed in this batch |
+| SP-013 | Interchange fidelity and external-app round trips are unproven | open: not completed in this batch |
+| SP-014 | Native Premiere project compatibility is not established | open: not completed in this batch |
+| SP-015 | Third-party plugin hosting is not established | open: not completed in this batch |
+| SP-016 | Professional camera decode coverage needs current fixtures | open: not completed in this batch |
+| SP-017 | Camera RAW and specialist import remain uncertain | open: not completed in this batch |
+| SP-018 | Layered stills, deep EXR and image metadata need validation | open: not completed in this batch |
+| SP-019 | Specialist delivery formats and smart rendering lack acceptance | open: not completed in this batch |
+| SP-020 | Automatic music remix to a target duration is unavailable | open: not completed in this batch |
+| SP-021 | Advanced effects have documented approximation risks | open: not completed in this batch |
+| SP-022 | HDR, colour management and scopes lack hardware acceptance | open: not completed in this batch |
+| SP-023 | Localization and right-to-left completeness are uncertain | open: not completed in this batch |
+| SP-024 | Offline privacy and external-service boundaries need audit | open: not completed in this batch |
+| SP-025 | Product licence, naming and redistribution decisions remain open | owner decision required |
+| SP-026 | Platform installation lifecycle is not fully accepted | open: not completed in this batch |
+| SP-027 | Adverse-condition project preservation needs wider coverage | open: not completed in this batch |
+| SP-028 | No controlled three-app fidelity or performance benchmark | open: not completed in this batch |
+| SP-029 | Selection tool: remaining acceptance | open: not completed in this batch |
+| SP-030 | Track Select Forward tool: remaining acceptance | open: not completed in this batch |
+| SP-031 | Track Select Backward tool: remaining acceptance | open: not completed in this batch |
+| SP-032 | Ripple tool: remaining acceptance | open: not completed in this batch |
+| SP-033 | Rolling tool: remaining acceptance | open: not completed in this batch |
+| SP-034 | Rate Stretch tool: remaining acceptance | open: not completed in this batch |
+| SP-035 | Remix tool: remaining acceptance | open: not completed in this batch |
+| SP-036 | Razor tool: remaining acceptance | open: not completed in this batch |
+| SP-037 | Slip tool: remaining acceptance | open: not completed in this batch |
+| SP-038 | Slide tool: remaining acceptance | open: not completed in this batch |
+| SP-039 | Pen tool: remaining acceptance | open: not completed in this batch |
+| SP-040 | Rectangle tool: remaining acceptance | partially implemented: CI pending |
+| SP-041 | Ellipse tool: remaining acceptance | partially implemented: CI pending |
+| SP-042 | Hand tool: remaining acceptance | open: not completed in this batch |
+| SP-043 | Zoom tool: remaining acceptance | open: not completed in this batch |
+| SP-044 | Type tool: remaining acceptance | open: not completed in this batch |
+| SP-045 | Vertical Type tool: remaining acceptance | open: not completed in this batch |
+| SP-046 | Accessibility beyond a populated application tree | open: not completed in this batch |
+| SP-047 | DPI, compact layouts and multiple displays need acceptance | open: not completed in this batch |
+| SP-048 | Docking and workspace state need broader native testing | open: not completed in this batch |
+| SP-049 | Project bins and media browsing need scale/error coverage | open: not completed in this batch |
+| SP-050 | Info and metadata accuracy/write policy needs validation | open: not completed in this batch |
+| SP-051 | Effect Controls and contextual Properties need deep checks | open: not completed in this batch |
+| SP-052 | Mixers, meters and voice-over need physical audio tests | open: not completed in this batch |
+| SP-053 | Graphics and template fidelity need end-to-end references | open: not completed in this batch |
+| SP-054 | Sidecar captions and transcript editing need broader checks | open: not completed in this batch |
+| SP-055 | Export option coverage is narrower than the format catalog | open: not completed in this batch |
+| SP-056 | Proxy, nested-sequence and multicamera workflows need scale tests | open: not completed in this batch |
+| SP-057 | History and markers need durable boundary checks | open: not completed in this batch |
+| SP-058 | Script, reference, timecode and notes need consistency checks | open: not completed in this batch |
+| SP-059 | Events, status and progress require truthful failure states | open: not completed in this batch |
+| SP-060 | Offline help and residual user-facing identity need review | open: not completed in this batch |
+| SP-061 | Shared editing and integrated review lack equivalent evidence | open: not completed in this batch |
+| SP-062 | New assisted-editing capabilities are not equivalent | open: not completed in this batch |
+| SP-063 | Final-tree format, lint and complete platform gates are incomplete | open: not completed in this batch |
+| SP-064 | CI actions report deprecated Node.js runtime targets | implemented: workflow runtime verification pending |
+
+## Validation commands
+
+```sh
+python3 -m unittest discover -s tests -v
+git diff --check
+cargo test --locked -p filmcraft-ui-egui --lib audio_recovery_tests -- --test-threads=2
+cargo test --locked -p filmcraft-ui-egui --test it source_playback_ui:: -- --test-threads=2
+cargo test --locked -p filmcraft-ui-egui --test it playback_clock_ui:: -- --test-threads=2
+cargo test --locked -p filmcraft-ui-egui --test it keyboard_ui::shape_tools_accept_custom_keyboard_bindings
+```
+
+The Cargo commands are queued in hosted CI, not represented as locally executed.
+
+## Remaining scope
+
+Libraries, unsupported sequence controls, embedded-caption decoding, AMF integration, native project compatibility, plugin hosting and professional media/delivery expansion are substantial separate implementations. Hardware/device/display acceptance, assistive-technology review and licensed external-application interoperability require appropriate environments. They are not completed by these fixes. Product naming/licensing choices cannot be selected on the owner's behalf.
+
+Each open topic retains its original concrete close-out checks in `docs/validation/pdf-remediation-progress.json`. No unsupported control was made to pretend it works, no test was ignored, no output tolerance was loosened, and no report entry was relabelled fixed merely because a code path exists.
