@@ -259,3 +259,14 @@ checked, so an error closes them all and none leaks. The driver's counts are cla
 and every plane's object index is checked. The public result (`SurfaceDmabuf`) is plain data and
 owned descriptors, no raw pointers. Nothing imports it yet, so the readback stays the only path and
 the fallback guarantee is unchanged.
+
+## ScenePath AMF integration containment
+
+The existing OS-media encoding boundary also contains AMD AMF encoding on
+Windows. `amf::ffi` and `amf::session` opt into unsafe for dynamically loaded
+public AMD SDK interfaces, vtable calls, reference-counted surfaces/buffers and
+runtime handles. Each unsafe operation retains its safety rationale. The
+`amf::export` factory and registration layer keep unsafe denied. No other crate
+or UI module gains an allowance. The public session interface is safe and
+returns errors; the SDK/runtime is not linked or bundled. Provenance, tested
+scope and pending physical-device acceptance are in `docs/AMF-INTEGRATION.md`.

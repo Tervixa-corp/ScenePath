@@ -30,13 +30,13 @@ Recovered old audio diagnostics: https://github.com/Tervixa-corp/ScenePath/actio
 | SP-003 | Dedicated audio recovery gate is red | closed for focused gate at 01359a8 |
 | SP-004 | Software-rendered playback drops frames | open: not completed in this batch |
 | SP-005 | Libraries panel has no asset-library implementation | open: not completed in this batch |
-| SP-006 | Sequence geometry controls are partly read-only | partially implemented: PAR validation pending; Editing Mode/Fields remain open |
+| SP-006 | Sequence geometry controls are partly read-only | partially implemented: PAR Linux/engine and UI CI pass; Editing Mode/Fields remain open |
 | SP-007 | Sequence audio controls are incomplete | open: not completed in this batch |
 | SP-008 | Sequence preview, depth and VR settings are limited | open: not completed in this batch |
 | SP-009 | Embedded CEA-608/708 captions cannot be restored | open: not completed in this batch |
 | SP-010 | Speech and voice capabilities depend on build features | open: not completed in this batch |
 | SP-011 | HEVC and AV1 export depend on registered encoders | open: not completed in this batch |
-| SP-012 | ScenePath lacks the newly registered upstream AMD AMF path | open: not completed in this batch |
+| SP-012 | ScenePath lacks the newly registered upstream AMD AMF path | integrated: Windows compile/tests and physical-device acceptance pending |
 | SP-013 | Interchange fidelity and external-app round trips are unproven | open: not completed in this batch |
 | SP-014 | Native Premiere project compatibility is not established | open: not completed in this batch |
 | SP-015 | Third-party plugin hosting is not established | open: not completed in this batch |
@@ -125,7 +125,8 @@ ratio. Other custom valid ratios can be set through automation.
 Added engine coverage for actual composition geometry, JSON persistence, undo/
 redo, malformed-input atomicity, and new-sequence ratios. Added UI coverage for
 picker changes, cancellation, existing/new sequence application and undo.
-These new Rust tests have not yet completed in this environment. Fresh runs:
+Both hosted CI runs completed successfully at `1a6843c`. Exact fresh test counts
+have not been retrieved; these are run-level conclusions, not invented counts:
 
 - Linux/engine: https://github.com/Tervixa-corp/ScenePath/actions/runs/46881013172
 - UI: https://github.com/Tervixa-corp/ScenePath/actions/runs/46881018424
@@ -138,3 +139,13 @@ Previous full UI success was independently surfaced by inspection run
 Local Python checks: **11 passed**; whitespace check passed. Cargo, formatting,
 clippy, native audio/display and final-tree cross-platform acceptance are not
 represented as freshly passed local checks.
+
+
+## AMF source integration
+
+Imported the pinned upstream MIT-licensed Windows AMF backend, retaining AMD
+SDK notices and ABI/factory-decline tests. Registered conditional HEVC/HDR
+probes and H.264/HEVC export; NVENC takes precedence on mixed-adapter hosts.
+AV1 export remains disabled. See `docs/AMF-INTEGRATION.md` for provenance and
+boundaries. Windows compilation/tests and physical-device export acceptance
+are pending; this is not a closure claim for SP-011, SP-012 or SP-022.

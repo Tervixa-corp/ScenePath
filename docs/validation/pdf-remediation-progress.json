@@ -30,7 +30,14 @@
       "conclusion": "success"
     },
     "sequence_par_linux_1a6843c": 46881013172,
-    "sequence_par_ui_1a6843c": 46881018424
+    "sequence_par_ui_1a6843c": 46881018424,
+    "sequence_par_result": {
+      "conclusion": "success",
+      "revision": "1a6843ceb7f2e19607ef044d02eb923503475d8f",
+      "linux": 46881013172,
+      "ui": 46881018424,
+      "exact_test_counts": "not retrieved"
+    }
   },
   "findings": [
     {
@@ -91,7 +98,7 @@
     {
       "id": "SP-006",
       "title": "Sequence geometry controls are partly read-only",
-      "status": "partially implemented: PAR validation pending; other controls open",
+      "status": "partially implemented: PAR Linux/engine and UI CI pass; other controls open",
       "work": "1a6843c: editable pixel aspect in New Sequence and Sequence Settings, bounded/normalized par automation parameter, renderer geometry reuse, persistence/undo/rejection/UI regression coverage. Editing Mode and Fields remain unsupported.",
       "next_checks": [
         "Test each disabled explanation with keyboard and assistive technology.",
@@ -157,8 +164,8 @@
     {
       "id": "SP-012",
       "title": "ScenePath lacks the newly registered upstream AMD AMF path",
-      "status": "open: not completed in this batch",
-      "work": "No new implementation or runtime acceptance claimed.",
+      "status": "integrated: Windows compile/tests and physical-device acceptance pending",
+      "work": "Imported pinned MIT-licensed upstream AMF session/FFI/export and ABI/factory tests; registered Windows H.264/HEVC, HEVC/HDR probes and NVENC coexistence. AV1 export remains disabled. See docs/AMF-INTEGRATION.md; no hardware success claimed.",
       "next_checks": [
         "Review the complete upstream change, licence and driver fallback contract.",
         "Test AMD hardware availability and mixed-adapter selection on Windows.",
