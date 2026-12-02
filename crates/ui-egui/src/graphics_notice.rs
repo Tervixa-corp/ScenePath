@@ -1,6 +1,6 @@
-//! The notice shown while the window runs in a fallback graphics mode (#820): the desktop app
-//! moved on to DirectX 12 only or a software adapter after earlier starts died in the graphics
-//! driver. It says so and offers a one-click way back to the default mode for the next start.
+//! The notice shown while the window runs in a non-default graphics mode (#820), either
+//! selected explicitly or used after a failed start. It offers a one-click way back to the
+//! default mode for the next start without assuming why this mode was chosen.
 //!
 //! Automation ids: `graphics.notice` (the notice), `graphics.notice.reset` (Use Default Graphics),
 //! `graphics.notice.close`.
@@ -56,7 +56,7 @@ pub(crate) fn show(app: &mut FilmcraftApp, ctx: &egui::Context) {
             if notice.reset_done {
                 ui.label(tl!("The default graphics are used from the next start."));
             } else {
-                ui.label(tl!("An earlier start failed with the default graphics. Updating the graphics driver usually fixes this."));
+                ui.label(tl!("A non-default graphics mode is active. This can be selected manually or used after a graphics startup failure."));
             }
             ui.add_space(6.0);
             ui.horizontal(|ui| {
