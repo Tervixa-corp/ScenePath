@@ -29,8 +29,10 @@ No dependency or lockfile update. Existing Windows bindings suffice.
 
 ## Validation still required
 
-Windows compilation, ABI assertions, factory-decline tests and hardware exports
-must run on the integrated revision. Physical AMD and mixed AMD/NVIDIA tests need
+Windows run 46887785183 at `b330e39` passed platform formatting, clippy
+(`--no-deps`, warnings denied) and platform library tests, including the AMF ABI
+and factory policy coverage. That is source-level validation, not an AMD export.
+Hardware exports still must run on an appropriate integrated revision. Physical AMD and mixed AMD/NVIDIA tests need
 real devices; reference pixels, HDR metadata, bitrate and decoder acceptance must
 be checked independently. Importing reviewed upstream source does not certify
 those results. Do not mark hardware acceptance complete from headless tests.

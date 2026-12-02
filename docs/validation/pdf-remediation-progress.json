@@ -46,7 +46,7 @@
     },
     "offline_help_ui_3d0bd55": {
       "id": 46886206329,
-      "conclusion": "pending"
+      "conclusion": "success"
     },
     "amf_windows_f53d971": {
       "id": 46886746237,
@@ -63,8 +63,24 @@
     },
     "amf_windows_b330e39": {
       "id": 46887785183,
-      "conclusion": "pending",
+      "conclusion": "success",
       "scope": "platform-only clippy (--no-deps) plus independently executed platform tests"
+    },
+    "collections_linux_3c2e1b0": {
+      "id": 46905923939,
+      "conclusion": "pending"
+    },
+    "collections_ui_3c2e1b0": {
+      "id": 46905929784,
+      "conclusion": "pending"
+    },
+    "music_duration_ui_9c05767": {
+      "id": 46906050250,
+      "conclusion": "pending"
+    },
+    "focused_pdf_488506e": {
+      "id": 46906934273,
+      "conclusion": "pending"
     }
   },
   "findings": [
@@ -115,8 +131,8 @@
     {
       "id": "SP-005",
       "title": "Libraries panel has no asset-library implementation",
-      "status": "open: not completed in this batch",
-      "work": "No new implementation or runtime acceptance claimed.",
+      "status": "partially implemented: project-local collections; integrated validation pending",
+      "work": "3c2e1b0 and follow-ups: library.list/add/remove, bounded existing-item metadata membership, real format roundtrip/undo/atomic hostile input tests, GUI add/select/remove. Cloud sync and cross-project packaging remain unsupported.",
       "next_checks": [
         "If prioritized, design local asset collections, search, import and deletion.",
         "Persist library references without modifying source assets.",
@@ -192,8 +208,8 @@
     {
       "id": "SP-012",
       "title": "ScenePath lacks the newly registered upstream AMD AMF path",
-      "status": "integrated: Windows compile/tests and physical-device acceptance pending",
-      "work": "Imported pinned MIT-licensed upstream AMF session/FFI/export and ABI/factory tests; registered Windows H.264/HEVC, HEVC/HDR probes and NVENC coexistence. AV1 export remains disabled. See docs/AMF-INTEGRATION.md; no hardware success claimed.",
+      "status": "integrated: Windows format/clippy/platform tests pass; hardware acceptance open",
+      "work": "Windows run 46887785183 at b330e39 succeeded, including platform formatting, --no-deps clippy and platform tests. Physical AMD and mixed-adapter exports still unverified; AV1 remains disabled.",
       "next_checks": [
         "Review the complete upstream change, licence and driver fallback contract.",
         "Test AMD hardware availability and mixed-adapter selection on Windows.",
@@ -280,8 +296,8 @@
     {
       "id": "SP-020",
       "title": "Automatic music remix to a target duration is unavailable",
-      "status": "open: not completed in this batch",
-      "work": "No new implementation or runtime acceptance claimed.",
+      "status": "partially implemented: duration panel connected and cache isolation fixed; validation pending",
+      "work": "9c05767 connects Essential Sound Duration to existing clip.remix backend. 86786c5 fixes cross-project/source cache collisions; adds actual project-file reload/audio-mix equivalence tests. Full independent listening/export-quality acceptance remains open.",
       "next_checks": [
         "Keep tool and panel unsupported messages consistent.",
         "Specify acceptable edit points, beat continuity and target-duration tolerance.",
@@ -709,8 +725,8 @@
     {
       "id": "SP-059",
       "title": "Events, status and progress require truthful failure states",
-      "status": "open: not completed in this batch",
-      "work": "No new implementation or runtime acceptance claimed.",
+      "status": "partially fixed: outcome/cancellation classification; integrated validation pending",
+      "work": "bfce889 and 6fdfae5: machine-readable job state, cancellation requested versus completed, real errors preserved despite late requests or cancel wording. Engine/UI regressions added; not a full background-task audit.",
       "next_checks": [
         "Cancel and fail concurrent import/render/model tasks deliberately.",
         "Check progress never reports success for a failed or cancelled operation.",
@@ -720,8 +736,8 @@
     {
       "id": "SP-060",
       "title": "Offline help and residual user-facing identity need review",
-      "status": "partially implemented: embedded offline quick start; UI validation pending",
-      "work": "Owned translated quick-start help available through Help and help.offline automation, without opening URLs; existing online documentation retained. Covers save/media references, edit basics, shortcuts, silent playback, export verification and unavailable controls. Full identity/localization and platform accessibility acceptance remain open.",
+      "status": "partially implemented: embedded offline quick start passed full UI; residual identity open",
+      "work": "Full UI run 46886206329 at 3d0bd55 succeeded. Offline help is embedded and browser-free; full identity/localization/platform-accessibility acceptance remains open.",
       "next_checks": [
         "Review visible labels in every enabled language and platform integration.",
         "Distinguish explanatory upstream help links from product identity mistakes.",
@@ -753,8 +769,8 @@
     {
       "id": "SP-063",
       "title": "Final-tree format, lint and complete platform gates are incomplete",
-      "status": "open: not completed in this batch",
-      "work": "No new implementation or runtime acceptance claimed.",
+      "status": "partially implemented: focused regression gate added; final-tree/platform acceptance open",
+      "work": "New pdf-remediation scope covers collection formatting, engine collections/jobs/remix, UI job outcomes and collections/music/help integration. Pending at 488506e; not a substitute for all-platform acceptance.",
       "next_checks": [
         "Run prescribed formatting/lint/layer/asset checks on the final revision.",
         "Run applicable full suites, not just selected test-name filters.",

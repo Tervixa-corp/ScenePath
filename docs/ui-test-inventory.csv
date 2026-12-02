@@ -404,7 +404,7 @@ panels_ui::menu_bar_menus_use_the_13pt_menu_text,crates/ui-egui/tests/it/panels_
 panels_ui::opening_a_clip_in_source_focuses_it_so_space_plays_it,crates/ui-egui/tests/it/panels_ui.rs:897,no,not recorded in this static snapshot
 panels_ui::opening_a_clip_in_source_reopens_a_closed_source_panel,crates/ui-egui/tests/it/panels_ui.rs:913,no,not recorded in this static snapshot
 panels_ui::opening_a_clip_in_source_clears_another_panels_maximize,crates/ui-egui/tests/it/panels_ui.rs:927,no,not recorded in this static snapshot
-panels_ui::local_library_can_select_and_remove_an_asset_without_deleting_it,crates/ui-egui/tests/it/panels_ui.rs:939,no,not recorded in this static snapshot
+panels_ui::local_library_can_select_and_remove_an_asset_without_deleting_it,crates/ui-egui/tests/it/panels_ui.rs:938,no,not recorded in this static snapshot
 par_ui::monitors_show_non_square_pixels_at_the_display_aspect,crates/ui-egui/tests/it/par_ui.rs:58,no,not recorded in this static snapshot
 perf_ui::perf_stats_reports_playback_frames_and_decode,crates/ui-egui/tests/it/perf_ui.rs:62,no,not recorded in this static snapshot
 perf_ui::program_monitor_follows_a_value_that_changes_every_pass,crates/ui-egui/tests/it/perf_ui.rs:94,no,not recorded in this static snapshot
@@ -471,7 +471,7 @@ project_panel_ui::new_items_land_in_the_bin_of_the_panel_they_were_made_in,crate
 properties_scroll_ui::properties_panel_scrolls_to_its_lower_sections,crates/ui-egui/tests/it/properties_scroll_ui.rs:19,no,not recorded in this static snapshot
 remix_ui::remix_menu_and_properties_dialog,crates/ui-egui/tests/it/remix_ui.rs:46,no,not recorded in this static snapshot
 remix_ui::remix_tool_drag_sets_the_duration,crates/ui-egui/tests/it/remix_ui.rs:96,no,not recorded in this static snapshot
-remix_ui::essential_sound_duration_restructures_music_and_can_restore_the_original,crates/ui-egui/tests/it/remix_ui.rs:126,no,not recorded in this static snapshot
+remix_ui::essential_sound_duration_restructures_music_and_can_restore_the_original,crates/ui-egui/tests/it/remix_ui.rs:125,no,not recorded in this static snapshot
 script_ui::switching_scripts_discards_pending_edits_and_rebinds_from_the_previous_document,crates/ui-egui/tests/it/script_ui.rs:106,no,not recorded in this static snapshot
 script_ui::clipboard_text_creates_script_and_inserts_rows_without_using_timeline_paste,crates/ui-egui/tests/it/script_ui.rs:133,no,not recorded in this static snapshot
 script_ui::multiline_clipboard_paste_at_editor_caret_creates_one_row_per_break,crates/ui-egui/tests/it/script_ui.rs:156,no,not recorded in this static snapshot

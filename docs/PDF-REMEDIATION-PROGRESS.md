@@ -1,6 +1,6 @@
 # PDF remediation progress
 
-This is a follow-up ledger, not a claim that all 64 topics are fixed. The attached PDF matches the repository PDF byte for byte. The original report stays unchanged so its findings remain traceable.
+This is a follow-up ledger, not a claim that all 64 topics are fixed. The attachment supplied for this continuation has SHA256 `44e59c218e471ee18c320d93c3a0cb78565d4e2de79a189fe896c2db06f38653`. The restored workspace PDF differs (`ec1b2726a5cab49f08727cb2f4eda623fddc896b228acdf218a5de3ef14a7ef7`); it was preserved, not silently overwritten. The original report stays unchanged so its findings remain traceable.
 
 ## Implemented in this batch
 
@@ -29,14 +29,14 @@ Recovered old audio diagnostics: https://github.com/Tervixa-corp/ScenePath/actio
 | SP-002 | Stalled-clock integration regressions after retry change | fixed: focused and full UI regressions pass |
 | SP-003 | Dedicated audio recovery gate is red | closed for focused gate at 01359a8 |
 | SP-004 | Software-rendered playback drops frames | open: not completed in this batch |
-| SP-005 | Libraries panel has no asset-library implementation | open: not completed in this batch |
+| SP-005 | Libraries panel has no asset-library implementation | partially implemented: project-local collections; integrated validation pending |
 | SP-006 | Sequence geometry controls are partly read-only | partially implemented: PAR Linux/engine and UI CI pass; Editing Mode/Fields remain open |
 | SP-007 | Sequence audio controls are incomplete | open: not completed in this batch |
 | SP-008 | Sequence preview, depth and VR settings are limited | open: not completed in this batch |
 | SP-009 | Embedded CEA-608/708 captions cannot be restored | open: not completed in this batch |
 | SP-010 | Speech and voice capabilities depend on build features | open: not completed in this batch |
 | SP-011 | HEVC and AV1 export depend on registered encoders | open: not completed in this batch |
-| SP-012 | ScenePath lacks the newly registered upstream AMD AMF path | integrated: Windows compile/tests and physical-device acceptance pending |
+| SP-012 | ScenePath lacks the newly registered upstream AMD AMF path | integrated: Windows format/clippy/platform tests pass; hardware acceptance open |
 | SP-013 | Interchange fidelity and external-app round trips are unproven | open: not completed in this batch |
 | SP-014 | Native Premiere project compatibility is not established | open: not completed in this batch |
 | SP-015 | Third-party plugin hosting is not established | open: not completed in this batch |
@@ -44,7 +44,7 @@ Recovered old audio diagnostics: https://github.com/Tervixa-corp/ScenePath/actio
 | SP-017 | Camera RAW and specialist import remain uncertain | open: not completed in this batch |
 | SP-018 | Layered stills, deep EXR and image metadata need validation | open: not completed in this batch |
 | SP-019 | Specialist delivery formats and smart rendering lack acceptance | open: not completed in this batch |
-| SP-020 | Automatic music remix to a target duration is unavailable | open: not completed in this batch |
+| SP-020 | Automatic music remix to a target duration is unavailable | partially implemented: duration panel connected and cache isolation fixed; validation pending |
 | SP-021 | Advanced effects have documented approximation risks | open: not completed in this batch |
 | SP-022 | HDR, colour management and scopes lack hardware acceptance | open: not completed in this batch |
 | SP-023 | Localization and right-to-left completeness are uncertain | open: not completed in this batch |
@@ -83,11 +83,11 @@ Recovered old audio diagnostics: https://github.com/Tervixa-corp/ScenePath/actio
 | SP-056 | Proxy, nested-sequence and multicamera workflows need scale tests | open: not completed in this batch |
 | SP-057 | History and markers need durable boundary checks | open: not completed in this batch |
 | SP-058 | Script, reference, timecode and notes need consistency checks | open: not completed in this batch |
-| SP-059 | Events, status and progress require truthful failure states | open: not completed in this batch |
-| SP-060 | Offline help and residual user-facing identity need review | partially implemented: embedded quick start; UI validation pending |
+| SP-059 | Events, status and progress require truthful failure states | partially fixed: outcome/cancellation classification; integrated validation pending |
+| SP-060 | Offline help and residual user-facing identity need review | partially implemented: embedded offline quick start passed full UI; residual identity open |
 | SP-061 | Shared editing and integrated review lack equivalent evidence | open: not completed in this batch |
 | SP-062 | New assisted-editing capabilities are not equivalent | open: not completed in this batch |
-| SP-063 | Final-tree format, lint and complete platform gates are incomplete | open: not completed in this batch |
+| SP-063 | Final-tree format, lint and complete platform gates are incomplete | partially implemented: focused regression gate added; final-tree/platform acceptance open |
 | SP-064 | CI actions report deprecated Node.js runtime targets | implemented: checkout runtime verified; artifact runtime pending |
 
 ## Validation commands
@@ -191,3 +191,32 @@ unchanged vendored `craft-raw` because `unpack_words32_msb` is unused (inspectio
 independently even if linting fails, while the lint failure still fails the job.
 No lint allowance or test assertion was removed. This new run and offline-help
 UI run 46886206329 remain pending at this update.
+
+
+## Latest implementation stretch
+
+- Reconciled the restored source tree against `origin/arena/979a04ed-scenepath`:
+  every source blob matched the last pushed revision; only the restored report PDF
+  differed. Realigned local branch/index to that existing revision, preserving PDF.
+- SP-005: working project-local asset collections (not cloud or cross-project media
+  packages), undo/redo, bounded atomic commands and guarded membership metadata.
+  Details: `docs/LOCAL-ASSET-COLLECTIONS.md`.
+- SP-020/SP-035: Essential Sound's formerly stale “unavailable” text is replaced
+  by target-duration controls invoking the existing beat-based backend. Original
+  duration can be restored. Independent export/listening acceptance remains open.
+- SP-020: fixed analysis cache collisions between projects or relinked sources:
+  weak media-source identity plus source range and sample rate, not project-local
+  numeric IDs. Regression uses generated rhythmic music versus equal-length silence.
+  Added saved/reloaded audio-plan and mixed-sample equivalence coverage.
+- SP-059: cancellation requests no longer conceal a simultaneous real failure.
+  `jobs.list` includes running/cancelling/cancelled/failed/succeeded state. UI and
+  Events classify the terminal result, not an arbitrary “cancel” substring.
+- SP-012 and SP-060 earlier pending hosted runs are now confirmed successful at
+  their tested revisions: Windows 46887785183 and UI 46886206329 respectively.
+  Exact fresh counts were not retrieved; physical hardware remains unverified.
+
+Local tooling: Python scaffold suite 11 passed. Changed Rust files were parsed/
+formatted with a cached MIT-licensed rustfmt-on-Wasm tool (not an app dependency,
+not committed). This is **not** a local cargo build, clippy or runtime result.
+Hosted integration runs are pending. No baseline PDF topic is closed merely
+because it is mapped to an existing test, an explanation or a future check.
