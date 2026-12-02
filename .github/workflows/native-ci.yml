@@ -15,6 +15,7 @@ on:
           - media-audit
           - media-inspect
           - ui-audit
+          - audio-audit
           - ui-tools
           - ui-log
           - render-audit
@@ -251,6 +252,45 @@ jobs:
               exit "$status"
             fi
           done
+
+  audio-audit:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'audio-audit'
+    name: Audio clock recovery and monitor regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_BUILD_JOBS: 2
+      RUST_MIN_STACK: '8388608'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Install native development dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev
+      - name: Test recovery and both monitor clocks
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked -p filmcraft-ui-egui --lib audio_recovery_tests -- --test-threads=2 2>&1 | tee "$RUNNER_TEMP/audio-recovery.log"
+          cargo test --locked -p filmcraft-ui-egui --test it source_playback_ui:: -- --test-threads=2 2>&1 | tee "$RUNNER_TEMP/source-audio.log"
+          cargo test --locked -p filmcraft-ui-egui --test it playback_clock_ui:: -- --test-threads=2 2>&1 | tee "$RUNNER_TEMP/program-audio.log"
+      - name: Retain audio regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audio-regression-logs
+          path: |
+            ${{ runner.temp }}/audio-recovery.log
+            ${{ runner.temp }}/source-audio.log
+            ${{ runner.temp }}/program-audio.log
+          if-no-files-found: warn
+          retention-days: 14
 
   ui-log:
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'ui-log'
