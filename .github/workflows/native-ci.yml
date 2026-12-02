@@ -490,6 +490,7 @@ jobs:
       - name: Check platform formatting
         run: cargo fmt -p filmcraft-platform --check
       - name: Check platform lints
-        run: cargo clippy --locked -p filmcraft-platform --all-targets -- -D warnings
+        run: cargo clippy --locked -p filmcraft-platform --all-targets --no-deps -- -D warnings
       - name: Test platform including AMF ABI and factory policy
+        if: ${{ !cancelled() }}
         run: cargo test --locked -p filmcraft-platform --lib
