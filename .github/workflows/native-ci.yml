@@ -11,6 +11,7 @@ on:
         type: choice
         options:
           - native
+          - windows-platform-audit
           - linux-audit
           - media-audit
           - media-inspect
@@ -473,3 +474,22 @@ jobs:
               for i, chunk in enumerate(chunks):
                   print(f'::notice title=Desktop evidence screenshot {i+1} of {len(chunks)}::{chunk}')
           PY
+
+  windows-platform:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'windows-platform-audit'
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all --check
+      - name: Check platform lints
+        run: cargo clippy --locked -p filmcraft-platform --all-targets -- -D warnings
+      - name: Test platform including AMF ABI and factory policy
+        run: cargo test --locked -p filmcraft-platform --lib
