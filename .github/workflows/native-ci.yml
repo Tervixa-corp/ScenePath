@@ -11,6 +11,7 @@ on:
         type: choice
         options:
           - native
+          - pdf-remediation
           - windows-platform-audit
           - linux-audit
           - media-audit
@@ -373,8 +374,8 @@ jobs:
           lines = text.splitlines()
           interesting = [line for line in lines if any(s in line for s in ('FAILED', 'panicked at', 'error[', 'error:', 'test result:'))]
           for i, line in enumerate(lines):
-              if 'panicked at' in line:
-                  interesting.extend(lines[i:i+12])
+              if any(marker in line for marker in ('panicked at', 'error[', 'error:')):
+                  interesting.extend(lines[max(0, i-2):i+18])
           report = '\n'.join(interesting)[-14000:] or text[-8000:]
           for n, start in enumerate(range(0, len(report), 2500)):
               chunk = report[start:start+2500].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
@@ -494,3 +495,41 @@ jobs:
       - name: Test platform including AMF ABI and factory policy
         if: ${{ !cancelled() }}
         run: cargo test --locked -p filmcraft-platform --lib
+
+  pdf-remediation:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'pdf-remediation'
+    name: PDF remediation engine and UI regression checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_BUILD_JOBS: 2
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: Install native development dependencies
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev ffmpeg
+      - name: Check new collection module formatting
+        run: rustfmt --edition 2024 --check crates/engine/src/libraries.rs crates/ui-egui/src/panels/libraries.rs
+      - name: Test engine collections, jobs, metadata and restructuring
+        shell: bash
+        run: |
+          set -euo pipefail
+          for filter in libraries:: panels_tests:: remix_tests::; do
+            cargo test --locked -p filmcraft-engine --lib "$filter"
+          done
+      - name: Test UI job outcomes
+        if: ${{ !cancelled() }}
+        run: cargo test --locked -p filmcraft-ui-egui --lib panels::events::tests::
+      - name: Test UI collections, duration controls and help
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for filter in panels_ui:: remix_ui:: keyboard_ui::offline_help; do
+            cargo test --locked -p filmcraft-ui-egui --test it "$filter" -- --test-threads=2
+          done
