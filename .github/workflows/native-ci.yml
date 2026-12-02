@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Install native dependencies and media oracles
@@ -86,7 +86,7 @@ jobs:
       CARGO_BUILD_JOBS: 2
       FILMCRAFT_REQUIRE_ORACLES: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Install media oracles
@@ -103,7 +103,7 @@ jobs:
           exit "$status"
       - name: Save generated test media and log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: phone-media-diagnostics
           path: |
@@ -118,7 +118,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Download and analyze generated source and export
         env:
           GH_TOKEN: ${{ github.token }}
@@ -142,7 +142,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Test editing foundations
@@ -152,7 +152,7 @@ jobs:
       - name: Build and verify canonical unsigned NSIS installer
         shell: pwsh
         run: ./packaging/windows/package.ps1 -Arch x64
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: scenepath-windows-experimental-unsigned
           path: |
@@ -172,7 +172,7 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
       CARGO_BUILD_JOBS: 2
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Install native development dependencies
@@ -198,7 +198,7 @@ jobs:
           exit "$status"
       - name: Save test log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ui-audit-log
           path: ${{ runner.temp }}/ui-audit.log
@@ -215,7 +215,7 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: 0
       CARGO_BUILD_JOBS: 2
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Install native development dependencies
@@ -264,7 +264,7 @@ jobs:
       CARGO_BUILD_JOBS: 2
       RUST_MIN_STACK: '8388608'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -282,7 +282,7 @@ jobs:
           cargo test --locked -p filmcraft-ui-egui --test it playback_clock_ui:: -- --test-threads=2 2>&1 | tee "$RUNNER_TEMP/program-audio.log"
       - name: Retain audio regression evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: audio-regression-logs
           path: |
@@ -298,7 +298,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Read recorded failure details
         env:
           GH_TOKEN: ${{ github.token }}
@@ -324,7 +324,7 @@ jobs:
       FILMCRAFT_REQUIRE_GPU: '1'
       WGPU_BACKEND: vulkan
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Install software Vulkan implementation
@@ -337,7 +337,7 @@ jobs:
           cargo test --locked -p filmcraft-golden --test golden -- --test-threads=1 --nocapture 2>&1 | tee "$RUNNER_TEMP/render-audit.log"
       - name: Retain parity evidence even on failure
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: render-audit-log
           path: ${{ runner.temp }}/render-audit.log
@@ -391,7 +391,7 @@ jobs:
       LIBGL_ALWAYS_SOFTWARE: '1'
       WGPU_BACKEND: vulkan
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -419,7 +419,7 @@ jobs:
           '
       - name: Preserve actual window, state, accessibility and media evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: native-linux-desktop-acceptance
           path: |

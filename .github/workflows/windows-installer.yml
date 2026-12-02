@@ -24,12 +24,12 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Check out Tervixa ScenePath
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           persist-credentials: false
 
       - name: Check out open typography bundle (craft-fonts, SIL OFL 1.1)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: storytold/craft-fonts
           ref: b076417b5880bd4154bd22f00695b1d28c6bea83
@@ -146,7 +146,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Windows Setup Installer (setup.exe)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Tervixa-ScenePath-Windows-x64-Setup
           path: |
@@ -156,7 +156,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload Windows Portable Bundle (.zip)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Tervixa-ScenePath-Windows-x64-Portable
           path: |
