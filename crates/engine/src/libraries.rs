@@ -187,9 +187,14 @@ mod tests {
     fn hostile_collection_parameters_never_mutate_project_or_history() {
         let (mut s, ids) = demo();
         for p in [
-            Value::Null, json!([]), json!({"collection":true}), json!({"collection":"\u0000"}),
-            json!({"collection":"x".repeat(129)}), json!({"collection":"Shots","items":null}),
-            json!({"collection":"Shots","items":[ids[0],-1]}), json!({"collection":"Shots","items":[ids[0],1.5]}),
+            Value::Null,
+            json!([]),
+            json!({"collection":true}),
+            json!({"collection":"\u{0000}"}),
+            json!({"collection":"x".repeat(129)}),
+            json!({"collection":"Shots","items":null}),
+            json!({"collection":"Shots","items":[ids[0],-1]}),
+            json!({"collection":"Shots","items":[ids[0],1.5]}),
             json!({"collection":"Shots","items":vec![ids[0];4097]}),
         ] {
             let before = s.project.clone();
