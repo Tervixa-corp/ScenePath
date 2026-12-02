@@ -41,3 +41,7 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 [dev-dependencies]
 flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 filmcraft-testkit = { workspace = true }
+
+# Safe Windows file identity (volume/file index); already pinned transitively in Cargo.lock.
+[target.'cfg(windows)'.dependencies]
+same-file = "=1.0.6"

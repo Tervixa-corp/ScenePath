@@ -287,6 +287,7 @@ fn phone_vfr_clip_extract_gain_title_to_h264_mp4() {
         return filmcraft_testkit::skip("phone workflow", "ffmpeg could not make the VFR H.264/AAC fixture (libx264?)");
     };
     let src = src.to_string_lossy().into_owned();
+    let original_source = std::fs::read(&src).expect("snapshot generated source before editing");
     let dir = Scratch::new("phone");
     let mut m = Mcp::start(&dir.path("data"));
 
@@ -304,6 +305,16 @@ fn phone_vfr_clip_extract_gain_title_to_h264_mp4() {
     m.run("markers.markIn", json!({"seconds": 1.5}));
     m.run("markers.markOut", json!({"seconds": 2.5}));
     m.run("sequence.extract", json!({}));
+    let extracted = m.tool("sequence_inspect", json!({}));
+    m.run("edit.undo", json!({}));
+    let restored = m.tool("sequence_inspect", json!({}));
+    assert_eq!(restored["durationFrames"], seq["durationFrames"], "undo restores the pre-extract duration");
+    assert_eq!(restored["video"], seq["video"], "undo restores source ranges and clip positions");
+    assert_eq!(restored["audio"], seq["audio"], "undo restores linked audio");
+    m.run("edit.redo", json!({}));
+    let redone = m.tool("sequence_inspect", json!({}));
+    assert_eq!(redone["video"], extracted["video"], "redo restores the picture edit");
+    assert_eq!(redone["audio"], extracted["audio"], "redo restores the audio edit");
     m.run("edit.selectAll", json!({}));
     let gain = m.run("clip.audioGain", json!({"mode": "set", "db": -6.0}));
     assert_eq!(gain["clips"], 2, "both audio pieces: {gain}");
@@ -328,6 +339,19 @@ fn phone_vfr_clip_extract_gain_title_to_h264_mp4() {
         diagnostic_phone_frame(&ffmpeg, &ffprobe, &src, &out);
     }
     verify_phone_export(&ffmpeg, &ffprobe, &src, &out);
+
+    // Reopen with an independent process: unsaved in-memory state must not hide a persistence bug.
+    let project = dir.path("phone_edit.spproj");
+    m.run("file.saveAs", json!({"path": project}));
+    let reopened = crate::filmcraft_command()
+        .args(["--data-dir", &dir.path("reopened-data"), "--project", &project, "inspect", "sequence"])
+        .output()
+        .expect("reopen saved ScenePath project");
+    assert!(reopened.status.success(), "reopen: {}", String::from_utf8_lossy(&reopened.stderr));
+    let persisted: Value = serde_json::from_slice(&reopened.stdout).expect("reopened sequence JSON");
+    assert_eq!(persisted["video"], seq["video"], "saved picture edits and title survive reopening");
+    assert_eq!(persisted["audio"], seq["audio"], "saved source references and gain survive reopening");
+    assert_eq!(std::fs::read(&src).unwrap(), original_source, "editing and export must never modify source media");
 }
 
 /// Compare independently decoded RGB values and metadata at the first failing sample. These
@@ -341,17 +365,17 @@ fn diagnostic_phone_frame(ffmpeg: &Path, ffprobe: &Path, src: &str, out: &str) {
         return;
     };
     let count = (a.len() / 3) as f64;
-    let means = |pixels: &[u8]| -> [f64; 3] {
-        std::array::from_fn(|channel| pixels.chunks_exact(3).map(|p| f64::from(p[channel])).sum::<f64>() / count)
-    };
-    let mae: [f64; 3] = std::array::from_fn(|channel| {
-        a.chunks_exact(3).zip(b.chunks_exact(3)).map(|(x, y)| f64::from(x[channel].abs_diff(y[channel]))).sum::<f64>() / count
-    });
+    let means = |pixels: &[u8]| -> [f64; 3] { std::array::from_fn(|channel| pixels.chunks_exact(3).map(|p| f64::from(p[channel])).sum::<f64>() / count) };
+    let mae: [f64; 3] =
+        std::array::from_fn(|channel| a.chunks_exact(3).zip(b.chunks_exact(3)).map(|(x, y)| f64::from(x[channel].abs_diff(y[channel]))).sum::<f64>() / count);
     eprintln!("MEDIA_DIAG frame 20 RGB source mean {:?}; output mean {:?}; channel mean absolute difference {:?}", means(a), means(b), mae);
     for (label, path) in [("source", src), ("output", out)] {
         let metadata = probe(ffprobe, path);
         if let Some(v) = streams(&metadata, "video").first() {
-            eprintln!("MEDIA_DIAG {label} color range={} space={} transfer={} primaries={}", v["color_range"], v["color_space"], v["color_transfer"], v["color_primaries"]);
+            eprintln!(
+                "MEDIA_DIAG {label} color range={} space={} transfer={} primaries={}",
+                v["color_range"], v["color_space"], v["color_transfer"], v["color_primaries"]
+            );
         }
     }
 }
@@ -434,9 +458,10 @@ fn camera_long_gop_two_audio_tracks_trim_dissolve_to_prores() {
         return filmcraft_testkit::skip("camera workflow", "ffmpeg could not make the long-GOP Matroska fixture (libx264?)");
     };
     let src = src.to_string_lossy().into_owned();
+    let original_source = std::fs::read(&src).expect("snapshot generated camera source");
     let dir = Scratch::new("camera");
     let data = dir.path("data");
-    let project = dir.path("camera.fcproj");
+    let project = dir.path("camera.spproj");
     {
         let mut m = Mcp::start(&data);
         let imported = m.tool("media_import", json!({"paths": [src]}));
@@ -479,6 +504,7 @@ fn camera_long_gop_two_audio_tracks_trim_dissolve_to_prores() {
     let total = 71 + 50;
     assert_eq!(r["result"]["frames"], total, "{r}");
 
+    assert_eq!(std::fs::read(&src).unwrap(), original_source, "save/reopen/export must preserve source bytes");
     let j = probe(&ffprobe, &out);
     let (v, a) = (streams(&j, "video"), streams(&j, "audio"));
     assert_eq!((v.len(), a.len()), (1, 1), "{j}");

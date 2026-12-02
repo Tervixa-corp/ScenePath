@@ -2,6 +2,8 @@ Tervixa ScenePath
 =================
 Developed by Tervixa Forge (Tervixa Corp) — "Every scene has a story."
 
+The unchanged imported FilmCraft notice is provided in NOTICE-UPSTREAM.
+
 Product & Licensing Notice
 --------------------------
 Tervixa ScenePath is a 100% native Rust desktop non-linear video editor (NLE) and headless
@@ -25,9 +27,9 @@ automation CLI.
      in accordance with upstream trademark separation guidelines. Tervixa ScenePath is an
      independent product by Tervixa Forge (Tervixa Corp) and is NOT affiliated with, endorsed by,
      or sponsored by ArtCraft or the FilmCraft maintainers.
-   - "Adobe", "Premiere", "Premiere Pro", and "Lumetri" are registered trademarks of Adobe Inc.
-     Tervixa ScenePath is NOT affiliated with, endorsed by, or sponsored by Adobe Inc., and
-     contains zero Adobe code, fonts, presets, or visual assets.
+   - Adobe and Premiere Pro names belong to their respective owner. Tervixa ScenePath
+     is not affiliated with, endorsed by, or sponsored by Adobe. Workflow comparisons do not
+     imply compatibility or permission to use proprietary code, fonts, presets or visual assets.
    - "Tervixa ScenePath" and "ScenePath" are working product names used by Tervixa Forge without
      completed formal trademark registration; product naming and branding remain configurable in
      `assets/brand/branding.json`.
@@ -39,7 +41,11 @@ automation CLI.
    - Optional additional open fonts checked out at build time from `storytold/craft-fonts` under SIL OFL 1.1 / Apache-2.0.
 
 5. UI Toolkit (`egui` / `eframe`) Embedded Font & Icon Notices:
-   `eframe` (`default_fonts`) embeds Ubuntu-Light (Ubuntu Font Licence 1.0), Hack (MIT + Bitstream
-    Vera License), Twemoji (CC-BY-4.0, Copyright 2020 Twitter, Inc. and other contributors), and
-   emoji-icon-font. All Rust crate dependencies and their open-source licenses are documented in
-   `THIRD_PARTY_LICENSES.md` and `Cargo.lock`.
+   See NOTICE-UPSTREAM for the imported dependency-font/icon notice text. The current pinned
+   egui family and all transitive dependencies still require a release-specific inventory.
+   THIRD_PARTY_LICENSES.md is partial; Cargo.lock records versions, not complete license terms.
+
+6. Windows file identity dependency:
+   same-file 1.0.6 — Copyright (c) 2017 Andrew Gallant; MIT OR Unlicense.
+   Source: https://github.com/BurntSushi/same-file/tree/1.0.6
+   License text: https://github.com/BurntSushi/same-file/blob/1.0.6/LICENSE-MIT

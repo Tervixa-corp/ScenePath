@@ -1,0 +1,63 @@
+{
+  "upstream_snapshot": "0b4de505f1ab8fe4f0629d5affd7d01cf638af5d",
+  "comparison_kind": "selected source bytes only; upstream executable not built or run",
+  "files": [
+    {
+      "path": "crates/edit/src/lib.rs",
+      "matches_upstream_snapshot": false,
+      "local_sha256": "94f5dd52a2430c816c7e49b3f2e236086887a476a321cf37428bfc86541f54bf",
+      "upstream_sha256": "45cafa1bd6a7534e28d090eeee793f357cd85b23486755257683beee5eca5197"
+    },
+    {
+      "path": "crates/engine/src/commands.rs",
+      "matches_upstream_snapshot": false,
+      "local_sha256": "662e9dc5bfb2ac025b170bb6fe3d6905b3ed7b195e94fa14f1309a6df7b7a93b",
+      "upstream_sha256": "0fea99ecc40b52d01e4fecf9a568e293180e81f7b575b328e3531cb7b6f1c1c8"
+    },
+    {
+      "path": "crates/render/src/lib.rs",
+      "matches_upstream_snapshot": true,
+      "local_sha256": "6deb48b6e65759cd955b1b185d4ea80dad7965351be8792a273de079d1ccc4dd",
+      "upstream_sha256": "6deb48b6e65759cd955b1b185d4ea80dad7965351be8792a273de079d1ccc4dd"
+    },
+    {
+      "path": "crates/ui-egui/src/panels.rs",
+      "matches_upstream_snapshot": false,
+      "local_sha256": "3a47da6c10ce6867e278587d29c2ed441d25c49c8a9c87583c8bdadc9fb1a2a4",
+      "upstream_sha256": "edc5eb70242251ef948894fd2043e7b0d611021be4839fe34d3d16589b2cc99c"
+    },
+    {
+      "path": "crates/ui-egui/src/panels/sequence_settings.rs",
+      "matches_upstream_snapshot": false,
+      "local_sha256": "473f19d7531ca22264e77a98c9ef5bbf3ee3d1c141f7ec30bb864d6f45e11336",
+      "upstream_sha256": "a978bac4d358de12a9b0177370173a2ab1bdce6a2e5e4271d639883baa167333"
+    },
+    {
+      "path": "crates/ui-egui/src/source_playback.rs",
+      "matches_upstream_snapshot": false,
+      "local_sha256": "2383875daeca72ef2e854e17b991df345eefbfcceca23bf6fc7ebdc019af78bf",
+      "upstream_sha256": "229f5a9dde926ac63effcb6154099ebf1b30fb31a03bc16c3c75cf332c7712ac"
+    },
+    {
+      "path": "crates/export/src/format.rs",
+      "matches_upstream_snapshot": true,
+      "local_sha256": "faee924c3bfdfbeb0026ef5884b96e64e10aaf4a2cca0aa1776f3e0ba48ed5ce",
+      "upstream_sha256": "faee924c3bfdfbeb0026ef5884b96e64e10aaf4a2cca0aa1776f3e0ba48ed5ce"
+    },
+    {
+      "path": "docs/gaps.md",
+      "matches_upstream_snapshot": false,
+      "local_sha256": "efced75e82df792aa43fe2ceeaaa36331470d793b56d04fb15904dadfcbc4cf7",
+      "upstream_sha256": "d546e8376a8a74ff73e2897547eb88f2214d4305f0de2388ecffe8b29e989b9e"
+    }
+  ],
+  "fresh_checks": {
+    "python_tests": {
+      "passed": 11,
+      "failed": 0
+    },
+    "literal_ui_commands": 235,
+    "ui_test_declarations": 874
+  },
+  "native_rerun_this_review": false
+}

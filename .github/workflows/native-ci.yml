@@ -11,13 +11,19 @@ on:
         type: choice
         options:
           - native
+          - linux-audit
           - media-audit
           - media-inspect
           - ui-audit
+          - audio-audit
           - ui-tools
           - ui-log
+          - render-audit
+          - job-log
+          - desktop-audit
+          - desktop-evidence
       run-id:
-        description: Run ID to inspect when scope is ui-log or media-inspect
+        description: Run ID for ui-log/media-inspect, or completed job ID for job-log
         required: false
         type: string
 
@@ -27,7 +33,7 @@ permissions:
 
 jobs:
   linux:
-    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'native'
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'native' || inputs.scope == 'linux-audit'
     name: Linux native build and media tests
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -39,12 +45,22 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev ffmpeg
+      - name: Install pinned APV-capable independent media oracles
+        run: bash scripts/install-linux-media-oracles.sh
       - name: Static scaffold checks
         run: python3 -m unittest discover -s tests -v
       - name: Compile native desktop
-        run: cargo check --locked -p filmcraft
+        run: cargo check --locked -p scenepath
+      - name: Compile legacy compatibility desktop and exercise compatibility CLI
+        run: |
+          cargo check --locked -p filmcraft
+          cargo test --locked -p filmcraft-cli --bins --test it cli::
       - name: Test editing foundations
         run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
+      - name: Test render, color, audio, captions and interchange behavior
+        run: cargo test --locked --lib -p filmcraft-engine -p filmcraft-render -p filmcraft-color -p filmcraft-audio-dsp -p filmcraft-captions -p filmcraft-interchange -p filmcraft-scopes
+      - name: Test streamed export finalization safety
+        run: cargo test --locked -p filmcraft-export --lib output::tests
       - name: Test headless real-media workflows
         env:
           FILMCRAFT_REQUIRE_ORACLES: '1'
@@ -52,7 +68,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          cargo test --quiet --locked -p filmcraft-cli --test it workflows:: 2>&1 | tee "$RUNNER_TEMP/media-tests.log"
+          cargo test --quiet --locked -p scenepath-cli --test it workflows:: 2>&1 | tee "$RUNNER_TEMP/media-tests.log"
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
             python3 -c 'import os, pathlib; text=pathlib.Path(os.environ["RUNNER_TEMP"], "media-tests.log").read_text(errors="replace")[-1800:]; print("::error title=Media workflow failure::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
@@ -81,7 +97,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          cargo test --locked -p filmcraft-cli --test it workflows::phone_vfr_clip_extract_gain_title_to_h264_mp4 -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/media-audit.log"
+          cargo test --locked -p scenepath-cli --test it workflows::phone_vfr_clip_extract_gain_title_to_h264_mp4 -- --test-threads=1 2>&1 | tee "$RUNNER_TEMP/media-audit.log"
           status=${PIPESTATUS[0]}
           python3 -c 'import os, pathlib; t=pathlib.Path(os.environ["RUNNER_TEMP"],"media-audit.log").read_text(errors="replace"); lines=[l for l in t.splitlines() if "MEDIA_DIAG" in l or "expected source frame" in l or l.startswith("test result:")]; message="\n".join(lines); message += "\nLog tail:\n" + t[-1600:] if "test result: FAILED" in t else ""; print("::notice title=Media diagnostics::" + (message or "No diagnostic summary").replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))'
           exit "$status"
@@ -131,26 +147,18 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Test editing foundations
         run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
-      - name: Build native desktop
-        run: cargo build --locked --release -p filmcraft
-      - name: Smoke test command-line version
+      - name: Test Windows output identity and displacement safety
+        run: cargo test --locked -p filmcraft-export --lib output::tests
+      - name: Build and verify canonical unsigned NSIS installer
         shell: pwsh
-        run: |
-          & target/release/filmcraft.exe --version
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Build unsigned installer
-        shell: pwsh
-        run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { throw "Inno Setup 6 was not found on this runner" }
-          $version = python -c "import tomllib; print(tomllib.load(open('Cargo.toml', 'rb'))['workspace']['package']['version'])"
-          if ($LASTEXITCODE -ne 0 -or -not $version) { throw "Unable to read workspace version" }
-          & $iscc "/DAppVersion=$version" packaging/windows/scenepath.iss
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        run: ./packaging/windows/package.ps1 -Arch x64
       - uses: actions/upload-artifact@v4
         with:
           name: scenepath-windows-experimental-unsigned
-          path: packaging/windows/output/setup.exe
+          path: |
+            dist/release/Tervixa-ScenePath-Setup.exe
+            dist/release/Tervixa-ScenePath-Windows-x64-Portable.zip
+            dist/release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
 
@@ -171,6 +179,13 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev ffmpeg
+      - name: Repeat queued-frame idle regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..10}; do
+            cargo test --locked -p filmcraft-ui-egui --test it perf_ui::queued_frames_do_not_poll_the_ui -- --exact --test-threads=1
+          done
       - name: Run headless egui integration suite
         shell: bash
         run: |
@@ -238,6 +253,45 @@ jobs:
             fi
           done
 
+  audio-audit:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'audio-audit'
+    name: Audio clock recovery and monitor regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_BUILD_JOBS: 2
+      RUST_MIN_STACK: '8388608'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Install native development dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev
+      - name: Test recovery and both monitor clocks
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked -p filmcraft-ui-egui --lib audio_recovery_tests -- --test-threads=2 2>&1 | tee "$RUNNER_TEMP/audio-recovery.log"
+          cargo test --locked -p filmcraft-ui-egui --test it source_playback_ui:: -- --test-threads=2 2>&1 | tee "$RUNNER_TEMP/source-audio.log"
+          cargo test --locked -p filmcraft-ui-egui --test it playback_clock_ui:: -- --test-threads=2 2>&1 | tee "$RUNNER_TEMP/program-audio.log"
+      - name: Retain audio regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audio-regression-logs
+          path: |
+            ${{ runner.temp }}/audio-recovery.log
+            ${{ runner.temp }}/source-audio.log
+            ${{ runner.temp }}/program-audio.log
+          if-no-files-found: warn
+          retention-days: 14
+
   ui-log:
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'ui-log'
     name: Inspect UI audit failures
@@ -257,3 +311,165 @@ jobs:
       - name: Read remaining failure details
         shell: bash
         run: python3 scripts/ci_ui_diagnostics.py "$RUNNER_TEMP/ui-log/ui-audit.log" 10
+
+  render-audit:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'render-audit'
+    name: CPU goldens and software Vulkan parity (not physical GPU acceptance)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_PROFILE_TEST_DEBUG: 0
+      CARGO_BUILD_JOBS: 2
+      FILMCRAFT_REQUIRE_GPU: '1'
+      WGPU_BACKEND: vulkan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install software Vulkan implementation
+        run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers libvulkan1
+      - name: Compare committed CPU goldens and GPU compositor output
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP"
+          cargo test --locked -p filmcraft-golden --test golden -- --test-threads=1 --nocapture 2>&1 | tee "$RUNNER_TEMP/render-audit.log"
+      - name: Retain parity evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-audit-log
+          path: ${{ runner.temp }}/render-audit.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  inspect-job:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'job-log'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Retrieve completed job log and surface diagnostics
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_ID: ${{ inputs.run-id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$JOB_ID" =~ ^[0-9]+$ ]] || { echo 'Numeric job ID required'; exit 1; }
+          set +e
+          gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/$JOB_ID/logs" > "$RUNNER_TEMP/job.log" 2> "$RUNNER_TEMP/job-error.log"
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ]; then
+            python3 -c 'import os,pathlib; t=pathlib.Path(os.environ["RUNNER_TEMP"],"job-error.log").read_text(errors="replace"); print("::error title=Log retrieval failure::" + t.replace("%","%25").replace("\r","%0D").replace("\n","%0A"))'
+            exit "$status"
+          fi
+          python3 - <<'PY'
+          import os, pathlib
+          text = pathlib.Path(os.environ['RUNNER_TEMP'], 'job.log').read_text(errors='replace')
+          text = ''.join(c for c in text if c in '\n\t' or ord(c) >= 32).replace('\x7f', '')
+          lines = text.splitlines()
+          interesting = [line for line in lines if any(s in line for s in ('FAILED', 'panicked at', 'error[', 'error:', 'test result:'))]
+          for i, line in enumerate(lines):
+              if 'panicked at' in line:
+                  interesting.extend(lines[i:i+12])
+          report = '\n'.join(interesting)[-14000:] or text[-8000:]
+          for n, start in enumerate(range(0, len(report), 2500)):
+              chunk = report[start:start+2500].replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(f'::notice title=Acceptance diagnostics {n+1}::{chunk}')
+          PY
+
+  desktop-audit:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'desktop-audit'
+    name: Real native Linux window and 17-tool sample edit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_BUILD_JOBS: 2
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      WGPU_BACKEND: vulkan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: Install native virtual desktop, audio and accessibility dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libasound2-dev libasound2-plugins libudev-dev libwayland-dev libxkbcommon-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-dev xvfb xauth openbox pulseaudio dbus-x11 at-spi2-core python3-pyatspi python3-pil ffmpeg
+      - name: Build actual desktop and CLI executables
+        run: cargo build --locked -p scenepath -p scenepath-cli
+      - name: Exercise native window on a virtual Linux desktop
+        shell: bash
+        run: |
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/scenepath-xdg"
+          mkdir -p "$XDG_RUNTIME_DIR"
+          chmod 700 "$XDG_RUNTIME_DIR"
+          export ALSA_CONFIG_PATH="$RUNNER_TEMP/scenepath-alsa.conf"
+          printf 'pcm.!default { type pulse }\nctl.!default { type pulse }\n' > "$ALSA_CONFIG_PATH"
+          xvfb-run -a -s '-screen 0 1600x1000x24' dbus-run-session -- bash -euc '
+            openbox > "$RUNNER_TEMP/openbox.log" 2>&1 &
+            pulseaudio --start --exit-idle-time=-1
+            pactl load-module module-null-sink sink_name=scenepath-test
+            pactl set-default-sink scenepath-test
+            /usr/bin/python3 scripts/desktop_acceptance.py --app target/debug/scenepath --cli target/debug/scenepath-cli --output "$RUNNER_TEMP/desktop-acceptance"
+          '
+      - name: Preserve actual window, state, accessibility and media evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-linux-desktop-acceptance
+          path: |
+            ${{ runner.temp }}/desktop-acceptance/*.json
+            ${{ runner.temp }}/desktop-acceptance/*.png
+            ${{ runner.temp }}/desktop-acceptance/*.jpg
+            ${{ runner.temp }}/desktop-acceptance/*.txt
+            ${{ runner.temp }}/desktop-acceptance/*.log
+            ${{ runner.temp }}/desktop-acceptance/*.spproj
+            ${{ runner.temp }}/desktop-acceptance/edited.mp4
+            ${{ runner.temp }}/desktop-acceptance/sample.mp4
+            ${{ runner.temp }}/desktop-acceptance/music.wav
+          if-no-files-found: warn
+          retention-days: 14
+
+  desktop-evidence:
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'desktop-evidence'
+    name: Inspect native desktop evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Surface recorded report and accessibility tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          AUDIT_RUN: ${{ inputs.run-id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$AUDIT_RUN" =~ ^[0-9]+$ ]] || { echo 'Numeric run ID required'; exit 1; }
+          gh run download "$AUDIT_RUN" --name native-linux-desktop-acceptance --dir "$RUNNER_TEMP/desktop-evidence"
+          python3 - <<'PY'
+          import json, os, pathlib
+          root = pathlib.Path(os.environ['RUNNER_TEMP'], 'desktop-evidence')
+          for name in ['report.json', 'before-accessibility.json', 'edited-accessibility.json', 'desktop.log', 'fatal-trace.txt']:
+              path = root / name
+              if not path.exists():
+                  print(f'::notice title=Desktop evidence {name}::Not recorded')
+                  continue
+              data = json.loads(path.read_text()) if path.suffix == '.json' else {'tail': path.read_text(errors='replace')[-12000:]}
+              if 'nodes' in data:
+                  data['recordedNodeCount'] = len(data['nodes'])
+                  data['nodes'] = data['nodes'][:100]
+              text = json.dumps(data).replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(f'::notice title=Desktop evidence {name}::{text}')
+          import base64
+          shot = root / 'desktop-review.jpg'
+          if shot.exists():
+              encoded = base64.b64encode(shot.read_bytes()).decode()
+              chunks = [encoded[i:i+60000] for i in range(0, len(encoded), 60000)]
+              for i, chunk in enumerate(chunks):
+                  print(f'::notice title=Desktop evidence screenshot {i+1} of {len(chunks)}::{chunk}')
+          PY

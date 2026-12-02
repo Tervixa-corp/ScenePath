@@ -18,20 +18,14 @@ jobs:
         run: rustc --version
       - name: Test editing foundations
         run: cargo test --locked -p filmcraft-time -p filmcraft-edit -p filmcraft-format
-      - name: Build native editor
-        run: cargo build --locked --release -p filmcraft
-      - name: Build unsigned setup.exe
+      - name: Build and verify canonical unsigned NSIS installer
         shell: pwsh
-        run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { throw "Inno Setup 6 was not found on this runner" }
-          $version = python -c "import tomllib; print(tomllib.load(open('Cargo.toml', 'rb'))['workspace']['package']['version'])"
-          if ($LASTEXITCODE -ne 0 -or -not $version) { throw "Unable to read workspace version" }
-          & $iscc "/DAppVersion=$version" packaging/windows/scenepath.iss
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        run: ./packaging/windows/package.ps1 -Arch x64
       - uses: actions/upload-artifact@v4
         with:
           name: scenepath-windows-experimental-unsigned
-          path: packaging/windows/output/setup.exe
+          path: |
+            dist/release/Tervixa-ScenePath-Setup.exe
+            dist/release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14

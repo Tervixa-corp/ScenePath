@@ -9,11 +9,16 @@ class ScaffoldChecks(unittest.TestCase):
         return (ROOT / path).read_text(encoding="utf-8")
 
     def test_upstream_updater_disabled_at_desktop_start(self):
-        main = self.read("apps/filmcraft/src/main.rs")
-        self.assertIn("app.disable_updates();", main)
-        self.assertNotIn("app.set_startup_update_check(", main)
-        self.assertNotIn("craft_update::self_update::finish(", main)
+        # Legacy binary names compile the canonical implementation, not a divergent copy.
+        desktop = self.read("apps/filmcraft/Cargo.toml")
+        cli = self.read("apps/filmcraft-cli/Cargo.toml")
+        self.assertIn('path = "../scenepath/src/main.rs"', desktop)
+        self.assertIn('build = "../scenepath/build.rs"', desktop)
+        self.assertIn('path = "../scenepath-cli/src/main.rs"', cli)
+        self.assertFalse((ROOT / "apps/filmcraft/src/main.rs").exists())
+        self.assertFalse((ROOT / "apps/filmcraft-cli/src/main.rs").exists())
         app = self.read("apps/scenepath/src/main.rs")
+        self.assertNotIn("app.set_startup_update_check(", app)
         self.assertIn("app.disable_updates();", app)
         self.assertNotIn("craft_update::self_update::finish(", app)
 
@@ -40,12 +45,14 @@ class ScaffoldChecks(unittest.TestCase):
         self.assertIn("workflow_dispatch", workflow)
         self.assertIn("upload-artifact", workflow)
         self.assertNotIn("create-release", workflow)
-        setup = self.read("packaging/windows/scenepath.iss")
-        self.assertIn("PrivilegesRequired=lowest", setup)
+        setup = self.read("packaging/windows/installer.nsi")
+        self.assertIn("RequestExecutionLevel user", setup)
         self.assertIn("NOTICE", setup)
-        self.assertIn("#ifndef AppVersion", setup)
-        for path in (".github/workflows/native-ci.yml", ".github/workflows/windows-experimental.yml"):
-            self.assertIn("/DAppVersion=$version", self.read(path))
+        self.assertIn('!ifndef APP_VERSION', setup)
+        self.assertFalse((ROOT / "packaging/windows/scenepath.iss").exists())
+        for path in (".github/workflows/native-ci.yml", ".github/workflows/windows-experimental.yml", ".github/workflows/windows-installer.yml"):
+            self.assertIn("./packaging/windows/package.ps1 -Arch x64", self.read(path))
+            self.assertNotIn("ISCC.exe", self.read(path))
 
 if __name__ == "__main__":
     unittest.main()

@@ -3684,6 +3684,7 @@ dependencies = [
  "image",
  "log",
  "rayon",
+ "same-file",
  "serde",
  "serde_json",
  "thiserror 2.0.21",

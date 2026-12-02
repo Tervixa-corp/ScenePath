@@ -230,3 +230,5 @@ Existing main-branch sidecars and their stated terms are preserved below; SceneP
 | `assets/brand/scenepath-logo-dark.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
 | `assets/brand/scenepath-logo-light.png` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
 | `assets/brand/scenepath-logo.svg` | Tervixa Forge (Tervixa Corp) | original work generated for Tervixa ScenePath | MIT OR Apache-2.0 |
+
+| `same-file` 1.0.6 (Windows dependency) | Andrew Gallant | https://github.com/BurntSushi/same-file/tree/1.0.6 | MIT OR Unlicense |

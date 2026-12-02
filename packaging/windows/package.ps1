@@ -14,7 +14,9 @@
 #>
 param(
   [ValidateSet('x64', 'arm64')] [string] $Arch = 'x64',
-  [switch] $SkipBuild
+  [switch] $SkipBuild,
+  # Optional model downloads/inference are deliberately absent from local-editor builds.
+  [switch] $WithOnlineModels
 )
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -55,10 +57,12 @@ if (-not $SkipBuild) {
   $flagVar = 'CARGO_TARGET_' + ($Target.ToUpper() -replace '-', '_') + '_RUSTFLAGS'
   [Environment]::SetEnvironmentVariable($flagVar, '-C target-feature=+crt-static')
 
+  $FeatureArgs = @()
+  if ($WithOnlineModels) {
+    $FeatureArgs = @('--features', 'scenepath/whisper,scenepath/neural-voices,scenepath-cli/whisper')
+  }
   Invoke-Native "cargo build ($Target)" {
-    cargo build --locked --release -p scenepath -p scenepath-cli `
-      --features "scenepath/whisper,scenepath/neural-voices,scenepath-cli/whisper" `
-      --target $Target
+    cargo build --locked --release -p scenepath -p scenepath-cli --target $Target @FeatureArgs
   }
 }
 
@@ -100,9 +104,11 @@ New-Item -ItemType Directory -Force -Path $Stage | Out-Null
 
 Copy-Item (Join-Path $Bin 'scenepath.exe'), (Join-Path $Bin 'scenepath-cli.exe') $Stage
 Copy-Item -LiteralPath (Join-Path $Root 'assets\app-icon\scenepath.ico') -Destination $Stage
-foreach ($doc in @('NOTICE', 'THIRD_PARTY_LICENSES.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'README.md')) {
+foreach ($doc in @('NOTICE', 'NOTICE-UPSTREAM', 'THIRD_PARTY_LICENSES.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'ATTRIBUTION.md', 'README.md')) {
   Copy-Item -LiteralPath (Join-Path $Root $doc) -Destination $Stage
 }
+
+Copy-Item -LiteralPath (Join-Path $Root 'licenses') -Destination (Join-Path $Stage 'licenses') -Recurse
 
 $FontLicDir = Join-Path $Stage 'font-licences'
 New-Item -ItemType Directory -Force -Path $FontLicDir | Out-Null
@@ -183,11 +189,43 @@ if ($Arch -ne 'arm64' -or $HostArch -eq 'arm64') {
     if ($cmds.Count -lt 100) { throw "Expected 100+ engine commands, got $($cmds.Count)" }
   }
 
+  # Create a real engine project beside the executable; no user's media/profile is accessed.
+  $UserProject = Join-Path $SmokeDir 'retain-user-project.spproj'
+  Invoke-Native 'Save installed CLI acceptance project' {
+    & (Join-Path $SmokeDir 'scenepath-cli.exe') --demo exec file.newBin 'name=Installer Preservation' --save-as $UserProject
+  }
+  $UserProjectHash = (Get-FileHash -LiteralPath $UserProject -Algorithm SHA256).Hash
+
+  # Same-version repair/reinstall acceptance. This is not a cross-version migration test.
+  $repair = Start-Process -FilePath $SetupExe -ArgumentList @('/S', "/D=$SmokeDir") -Wait -PassThru
+  if ($repair.ExitCode -ne 0) { throw "Reinstall failed: $($repair.ExitCode)" }
+  if ((Get-FileHash -LiteralPath $UserProject -Algorithm SHA256).Hash -ne $UserProjectHash) {
+    throw 'Reinstall modified a user-created project'
+  }
+  Invoke-Native 'Reinstalled CLI version' { & (Join-Path $SmokeDir 'scenepath-cli.exe') --version }
+  Invoke-Native 'Reopen project after reinstall' {
+    $project = & (Join-Path $SmokeDir 'scenepath-cli.exe') --project $UserProject inspect project
+    if ($LASTEXITCODE -ne 0 -or -not ($project -match 'Installer Preservation')) {
+      throw 'Reinstalled editor could not reopen the preserved project'
+    }
+  }
+
   # Clean up silent install test via uninstaller
   $uninst = Start-Process -FilePath (Join-Path $SmokeDir 'Uninstall.exe') -ArgumentList @('/S', "_?=$SmokeDir") -Wait -PassThru
   if ($uninst.ExitCode -ne 0) { throw "Silent Uninstall.exe exited with $($uninst.ExitCode)" }
-  Remove-Item -Recurse -Force $SmokeDir -ErrorAction SilentlyContinue
-  Write-Output "Silent setup.exe install + CLI smoke check + uninstall verified cleanly!"
+  if (-not (Test-Path -LiteralPath $UserProject) -or
+      (Get-FileHash -LiteralPath $UserProject -Algorithm SHA256).Hash -ne $UserProjectHash) {
+    throw 'Uninstall removed or modified a user-created project beside the application'
+  }
+  # NSIS may leave its own executable behind with _?= (no copied self-deleting uninstaller).
+  # Do not hide leftover application files by recursively deleting the smoke-test directory.
+  $Remaining = @(Get-ChildItem -LiteralPath $SmokeDir -Recurse -File -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -ne (Join-Path $SmokeDir 'Uninstall.exe') -and $_.FullName -ne $UserProject })
+  if ($Remaining.Count -gt 0) { throw "Uninstall left application files: $($Remaining.FullName -join ', ')" }
+  Remove-Item -LiteralPath $UserProject -ErrorAction Stop
+  Remove-Item -LiteralPath (Join-Path $SmokeDir 'Uninstall.exe') -Force -ErrorAction SilentlyContinue
+  if (Test-Path $SmokeDir) { Remove-Item -LiteralPath $SmokeDir -Recurse -ErrorAction Stop }
+  Write-Output "Silent install, installed CLI smoke check and application-file removal passed (not a GUI/upgrade test)."
 }
 
 # 6. Write SHA256SUMS.txt

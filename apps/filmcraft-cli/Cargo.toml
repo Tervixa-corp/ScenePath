@@ -1,6 +1,6 @@
 [package]
 name = "filmcraft-cli"
-description = "FilmCraft headless CLI and MCP server"
+description = "Compatibility binary name for the canonical ScenePath CLI"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -10,7 +10,7 @@ workspace = true
 
 [[bin]]
 name = "filmcraft-cli"
-path = "src/main.rs"
+path = "../scenepath-cli/src/main.rs"
 
 [features]
 default = []

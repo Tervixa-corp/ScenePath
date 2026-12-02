@@ -509,3 +509,54 @@ fn playback_gives_the_scrub_device_back_before_it_opens_its_stream() {
     assert!(!app.scrub.is_open(), "the scrub stream counts as closed");
     app.stop();
 }
+
+/// A device can keep reporting its last frame count without reporting an error.
+/// Both monitors must keep moving and retry it, without requiring pause/play.
+#[test]
+fn stalled_outputs_are_retried_for_program_and_source_without_rewinding() {
+    for source in [false, true] {
+        let mut session = Session::default();
+        session.execute("file.openDemoProject", json!({})).unwrap();
+        let ctx = egui::Context::default();
+        let mut app = FilmcraftApp::new(session);
+        let starts = Arc::new(AtomicUsize::new(0));
+        app.audio = Some(Box::new(Reviving {
+            starts: starts.clone(),
+            opens: Arc::new(AtomicBool::new(true)),
+            ticking: Arc::new(AtomicBool::new(true)),
+        }));
+        app.set_now_for_test(0.0);
+        if source {
+            app.session.execute("source.open", json!({"item": 11})).unwrap();
+            app.play_source().unwrap();
+        } else {
+            app.play(1.0);
+            app.end_preroll(0.0);
+        }
+        let advance = |app: &mut FilmcraftApp, now: f64| {
+            app.set_now_for_test(now);
+            let mut output = ctx.run_ui(egui::RawInput { time: Some(now), ..Default::default() }, |ui| {
+                if source { app.advance_source_playback(ui.ctx()) } else { app.advance_playback(ui.ctx()) }
+            });
+            output.textures_delta.clear();
+        };
+        let position = |app: &FilmcraftApp| if source { app.session.state.source_playhead } else { app.session.playhead() };
+        let audio_clock = |app: &FilmcraftApp| if source { app.source_playback.clock.audio_clock } else { app.playback.audio_clock };
+        advance(&mut app, 0.0);
+        let stalled_at = AUDIO_STALL_S + 0.25;
+        advance(&mut app, stalled_at);
+        assert!(!audio_clock(&app), "a stuck clock must not freeze either monitor");
+        advance(&mut app, stalled_at + AUDIO_RETRY_S * 0.5);
+        let before_retry = position(&app);
+        assert!(before_retry > Tick::ZERO, "silent playback must keep moving");
+        let original_starts = starts.load(Ordering::Relaxed);
+        advance(&mut app, stalled_at + AUDIO_RETRY_S + 0.25);
+        assert!(starts.load(Ordering::Relaxed) > original_starts, "retry the stalled output without pause/play (source={source})");
+        assert!(audio_clock(&app), "a reopened output regains its clock");
+        assert!(position(&app) >= before_retry, "reopening must not rewind the edit");
+        if source { app.stop_source() } else { app.stop() }
+        let stopped_starts = starts.load(Ordering::Relaxed);
+        advance(&mut app, stalled_at + AUDIO_RETRY_S * 3.0);
+        assert_eq!(starts.load(Ordering::Relaxed), stopped_starts, "stop must cancel retries");
+    }
+}

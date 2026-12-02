@@ -1,11 +1,15 @@
 [package]
 name = "filmcraft"
-description = "FilmCraft desktop app"
+description = "Compatibility binary name for the canonical ScenePath desktop app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 default-run = "filmcraft"
-build = "build.rs"
+build = "../scenepath/build.rs"
+
+[[bin]]
+name = "filmcraft"
+path = "../scenepath/src/main.rs"
 
 [lints]
 workspace = true

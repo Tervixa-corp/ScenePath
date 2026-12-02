@@ -33,8 +33,8 @@ Design principles:
 ```
 
 Most internal crates retain the upstream `filmcraft-<dir>` name (`crates/time` is `filmcraft-time`).
-The candidate integration includes both ScenePath-named and legacy FilmCraft-named native app/CLI
-packages; they still need deliberate unification. `filmcraft-web` is a nonfunctional manifest stub,
+The legacy FilmCraft-named app/CLI packages are compatibility binary targets whose manifests point
+at the canonical ScenePath source and desktop build script. They do not maintain separate implementations. `filmcraft-web` is a nonfunctional manifest stub,
 not a browser interface.
 
 | Crate | Layer | Purpose |

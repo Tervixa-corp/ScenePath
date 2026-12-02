@@ -627,6 +627,18 @@ impl FrameServer {
     }
 
     pub fn new(pool: Arc<MediaPool>, services: Arc<dyn Services>, previews: Arc<PreviewStore>, workers: usize) -> Self {
+        Self::with_workers(pool, services, previews, workers.max(1))
+    }
+
+    /// A deterministic pending-work fixture: requests queue normally but no background thread
+    /// consumes them on native builds. Desktop code must use `new`.
+    /// Kept separate so requesting zero production workers still starts at least one worker.
+    #[doc(hidden)]
+    pub fn pending_for_testing(pool: Arc<MediaPool>, services: Arc<dyn Services>, previews: Arc<PreviewStore>) -> Self {
+        Self::with_workers(pool, services, previews, 0)
+    }
+
+    fn with_workers(pool: Arc<MediaPool>, services: Arc<dyn Services>, previews: Arc<PreviewStore>, workers: usize) -> Self {
         let shared = Arc::new(Shared {
             queue: Mutex::new(VecDeque::new()),
             cv: Condvar::new(),
@@ -636,7 +648,7 @@ impl FrameServer {
             profiling: AtomicBool::new(false),
             records: Mutex::new(Vec::new()),
             render_cost: Mutex::new(0.0),
-            workers: workers.max(1),
+            workers,
             stats: Mutex::new(FrameStats::default()),
             raw16: AtomicBool::new(false),
             stop: AtomicBool::new(false),
@@ -644,7 +656,7 @@ impl FrameServer {
         });
         let repaint: Arc<Mutex<Option<Box<dyn Fn() + Send + Sync>>>> = Arc::new(Mutex::new(None));
         #[cfg(not(target_arch = "wasm32"))]
-        for i in 0..workers.max(1) {
+        for i in 0..workers {
             let sh = shared.clone();
             let pool = pool.clone();
             let services = services.clone();
