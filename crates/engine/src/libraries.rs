@@ -25,6 +25,10 @@ fn name(p: &Value, command: &str) -> Result<String> {
 fn memberships(project: &Project, id: ItemId) -> std::result::Result<BTreeSet<String>, String> {
     let Some(item) = project.item(id) else { return Err("no such project item".into()) };
     let Some(raw) = item.metadata.get(MEMBERSHIP_KEY) else { return Ok(BTreeSet::new()) };
+    // JSON escaping can expand one byte to six; bound before allocating parsed strings.
+    if raw.len() > MAX_COLLECTIONS * (MAX_NAME_BYTES * 6 + 3) + 2 {
+        return Err("local collection metadata exceeds its limit; preserved without overwriting".into());
+    }
     let names: BTreeSet<String> = serde_json::from_str(raw).map_err(|_| "invalid local collection metadata; preserved without overwriting")?;
     if names.len() > MAX_COLLECTIONS || names.iter().any(|n| n.is_empty() || n.len() > MAX_NAME_BYTES || n.trim() != n || n.chars().any(char::is_control)) {
         return Err("invalid local collection metadata; preserved without overwriting".into());
@@ -177,6 +181,28 @@ mod tests {
         assert!(s.execute("library.add", json!({"collection":"Shots", "items":ids})).is_err());
         assert_eq!(*s.project, *before);
         assert!(!catalog(&s.project)["errors"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn hostile_collection_parameters_never_mutate_project_or_history() {
+        let (mut s, ids) = demo();
+        for p in [
+            Value::Null, json!([]), json!({"collection":true}), json!({"collection":"\u0000"}),
+            json!({"collection":"x".repeat(129)}), json!({"collection":"Shots","items":null}),
+            json!({"collection":"Shots","items":[ids[0],-1]}), json!({"collection":"Shots","items":[ids[0],1.5]}),
+            json!({"collection":"Shots","items":vec![ids[0];4097]}),
+        ] {
+            let before = s.project.clone();
+            let undo = s.history.undo.len();
+            assert!(s.execute("library.add", p.clone()).is_err(), "{p}");
+            assert!(s.execute("library.remove", p).is_err());
+            assert_eq!(*s.project, *before);
+            assert_eq!(s.history.undo.len(), undo);
+        }
+        std::sync::Arc::make_mut(&mut s.project).item_mut(ItemId(ids[0])).unwrap().metadata.insert(MEMBERSHIP_KEY.into(), " ".repeat(100_000));
+        let before = s.project.clone();
+        assert!(s.execute("library.add", json!({"collection":"Shots","items":ids})).is_err());
+        assert_eq!(*s.project, *before);
     }
 
     #[test]
