@@ -215,3 +215,31 @@ Rust is unavailable in the current sandbox. Actual external validation was start
 Both runs were **in progress at the last check**. Neither is counted as passing.
 They do not substitute for physical-device audio, rendering performance, Windows/
 macOS installation, Premiere round-trip compatibility, or exhaustive UI acceptance.
+
+### Completed-run update
+
+Both fresh runs have now completed with **failure**. Audio run 46866092590
+failed in its test step (exit 101); redirected log/artifact storage is blocked in
+this environment, so its specific failure cause is not established. UI run
+46866181525 reported **864 passed, 2 failed, 8 ignored**. Failed cases:
+
+- `playback_clock_ui::a_stalled_audio_device_does_not_freeze_playback`
+- `source_playback_ui::stalled_source_audio_falls_back_to_wall_clock`
+
+Both assertions observe `audio_clock` still true at the final check following the
+new retry lifecycle. Diagnose whether an attempted stream is incorrectly treated
+as an advancing clock; do not weaken the existing no-freeze tests to obtain green
+CI. The repeated queued-frame idle regression step passed.
+
+All accumulated implementation edits and evidence were merged via PR #4 into
+`main` at `1de7308f746ec879eb070c1fa0a76de54d0b2101` at the owner's explicit request.
+That merge is not release approval or a passing validation claim.
+
+The subsequent refreshed comparison and complete 80-page review register are in
+[the PDF](reports/ScenePath-Three-App-Audit-80-Pages.pdf), with
+[searchable text](reports/ScenePath-Three-App-Audit.md) and
+[structured findings](reports/scenepath-audit-register.json).
+The new FilmCraft source snapshot is `1c2616fa0ad0f6f51bdab050b8d59dc0c17ce339`;
+its AMF encoder registration is a confirmed difference from ScenePath, not a
+runtime performance measurement. The original source comparison above remains
+historical and pinned to its stated older revision.

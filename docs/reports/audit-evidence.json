@@ -1,0 +1,53 @@
+{
+  "filmcraft_revision": "1c2616fa0ad0f6f51bdab050b8d59dc0c17ce339",
+  "selected_files": [
+    {
+      "path": "docs/gaps.md",
+      "sha256": "d546e8376a8a74ff73e2897547eb88f2214d4305f0de2388ecffe8b29e989b9e",
+      "repository": "storytold/filmcraft",
+      "revision": "1c2616fa0ad0f6f51bdab050b8d59dc0c17ce339"
+    },
+    {
+      "path": "crates/platform/src/lib.rs",
+      "sha256": "51db4a8d62be6e932fab9f7bc4df1f0bf3acdf7214a3b90192b9d6e0732143ce",
+      "repository": "storytold/filmcraft",
+      "revision": "1c2616fa0ad0f6f51bdab050b8d59dc0c17ce339"
+    },
+    {
+      "path": "crates/export/src/format.rs",
+      "sha256": "faee924c3bfdfbeb0026ef5884b96e64e10aaf4a2cca0aa1776f3e0ba48ed5ce",
+      "repository": "storytold/filmcraft",
+      "revision": "1c2616fa0ad0f6f51bdab050b8d59dc0c17ce339"
+    },
+    {
+      "path": "crates/platform/src/lib.rs",
+      "sha256": "67926b620a0c195671f42975fcfbf1fc3af045e1826cc2c15a2ca29c7bf36acb",
+      "repository": "Tervixa-corp/ScenePath",
+      "revision": "8005852"
+    },
+    {
+      "path": "crates/export/src/format.rs",
+      "sha256": "faee924c3bfdfbeb0026ef5884b96e64e10aaf4a2cca0aa1776f3e0ba48ed5ce",
+      "repository": "Tervixa-corp/ScenePath",
+      "revision": "8005852"
+    }
+  ],
+  "pdf_sha256": "44e59c218e471ee18c320d93c3a0cb78565d4e2de79a189fe896c2db06f38653",
+  "pages": 80,
+  "audio_run": {
+    "id": 46866092590,
+    "conclusion": "failure",
+    "root_cause": "unknown; redirected log storage blocked"
+  },
+  "ui_run": {
+    "id": 46866181525,
+    "conclusion": "failure",
+    "passed": 864,
+    "failed": 2,
+    "ignored": 8,
+    "failed_cases": [
+      "playback_clock_ui::a_stalled_audio_device_does_not_freeze_playback",
+      "source_playback_ui::stalled_source_audio_falls_back_to_wall_clock"
+    ]
+  }
+}
