@@ -471,6 +471,7 @@ project_panel_ui::new_items_land_in_the_bin_of_the_panel_they_were_made_in,crate
 properties_scroll_ui::properties_panel_scrolls_to_its_lower_sections,crates/ui-egui/tests/it/properties_scroll_ui.rs:19,no,not recorded in this static snapshot
 remix_ui::remix_menu_and_properties_dialog,crates/ui-egui/tests/it/remix_ui.rs:46,no,not recorded in this static snapshot
 remix_ui::remix_tool_drag_sets_the_duration,crates/ui-egui/tests/it/remix_ui.rs:96,no,not recorded in this static snapshot
+remix_ui::essential_sound_duration_restructures_music_and_can_restore_the_original,crates/ui-egui/tests/it/remix_ui.rs:126,no,not recorded in this static snapshot
 script_ui::switching_scripts_discards_pending_edits_and_rebinds_from_the_previous_document,crates/ui-egui/tests/it/script_ui.rs:106,no,not recorded in this static snapshot
 script_ui::clipboard_text_creates_script_and_inserts_rows_without_using_timeline_paste,crates/ui-egui/tests/it/script_ui.rs:133,no,not recorded in this static snapshot
 script_ui::multiline_clipboard_paste_at_editor_caret_creates_one_row_per_break,crates/ui-egui/tests/it/script_ui.rs:156,no,not recorded in this static snapshot

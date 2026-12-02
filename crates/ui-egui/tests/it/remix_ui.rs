@@ -119,3 +119,30 @@ fn remix_tool_drag_sets_the_duration() {
     assert!((p["seconds"].as_f64().unwrap() - p["targetSeconds"].as_f64().unwrap()).abs() <= 0.5);
     assert!(!p["cuts"].as_array().unwrap().is_empty());
 }
+
+
+/// Essential Sound must reach the real restructuring backend, not a disabled explanatory label.
+#[test]
+fn essential_sound_duration_restructures_music_and_can_restore_the_original() {
+    let (mut s, clip) = session();
+    s.execute("essentialSound.setType", json!({"type": "Music", "clips": [clip]})).unwrap();
+    let mut d = Driver::new(s);
+    d.ok("ui.set", json!({"workspace": "Audio"}));
+    d.frames(3);
+    d.click("essentialSound.section.Duration");
+    let original = d.duration(clip);
+    d.click("essentialSound.duration.seconds");
+    d.ok("ui.key", json!({"key": "Cmd+A"}));
+    d.ok("ui.type", json!({"text": "20"}));
+    d.ok("ui.key", json!({"key": "Enter"}));
+    d.frames(3);
+    let before = d.harness.state().session.history.undo.len();
+    d.click("essentialSound.duration.apply");
+    let actual = d.duration(clip);
+    assert!((actual - 20.0).abs() <= 0.5 && actual < original, "actual: {actual}");
+    assert_eq!(d.harness.state().session.history.undo.len(), before + 1);
+    d.click("essentialSound.duration.revert");
+    assert_eq!(d.duration(clip), original);
+    d.exec("edit.undo", json!({}));
+    assert_eq!(d.duration(clip), actual);
+}

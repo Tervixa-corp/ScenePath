@@ -318,11 +318,31 @@ fn typed_body(ui: &mut egui::Ui, cx: &mut Ctx, st: &EssentialSound, items: &[Tra
                 }
                 Section::Ducking => ducking(ui, cx, st, on),
                 Section::Duration => {
-                    ui.label(
-                        egui::RichText::new(tl!("Remixing music to a target duration is not available yet. Trim the clip and add a crossfade instead."))
-                            .color(t.text_faint)
-                            .size(11.5),
-                    );
+                    ui.label(tl!("Restructure one music clip at detected beats. The result may differ slightly from the target; review the audio before delivery."));
+                    let one = items.len() == 1;
+                    if !one {
+                        ui.label(tl!("Select one audio clip to set its target duration."));
+                    }
+                    if let Some(item) = items.first() {
+                        let key = egui::Id::new(("essential-sound-target-duration", item.id.0));
+                        let mut seconds = ui.data(|d| d.get_temp::<f64>(key)).unwrap_or(item.duration.seconds());
+                        ui.label(tl!("Target Duration:"));
+                        let r = ui.add_enabled(one, crate::widgets::number_drag(&mut seconds).range(1.0..=36_000.0).suffix(" s"));
+                        cx.auto.add_response("essentialSound.duration.seconds", &r, tl!("Target Duration:"));
+                        ui.data_mut(|d| d.insert_temp(key, seconds));
+                        let r = ui.add_enabled(one, egui::Button::new(tl!("Apply target duration")));
+                        cx.auto.add_response("essentialSound.duration.apply", &r, tl!("Apply target duration"));
+                        if r.clicked() {
+                            cx.actions.push(("clip.remix".into(), json!({"clip": item.id.0, "seconds": seconds})));
+                        }
+                        if filmcraft_render::remix::is_remixed(item) {
+                            let r = ui.add_enabled(one, egui::Button::new(tl!("Restore original duration")));
+                            cx.auto.add_response("essentialSound.duration.revert", &r, tl!("Restore original duration"));
+                            if r.clicked() {
+                                cx.actions.push(("clip.remix.revert".into(), json!({"clip": item.id.0})));
+                            }
+                        }
+                    }
                 }
                 Section::Pan => slider(ui, cx, tl!("Pan"), "pan.value", st.pan.value, (-100.0, 100.0), 1, "", on),
             }
