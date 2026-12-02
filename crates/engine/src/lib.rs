@@ -24,8 +24,8 @@ pub mod graphic_templates;
 pub mod graphics;
 pub mod interchange;
 pub mod keyboard;
-pub mod libraries;
 mod keyframe_move;
+pub mod libraries;
 mod marker_edit;
 mod marker_export;
 pub mod masks;
@@ -624,7 +624,17 @@ impl Job {
     pub fn to_json(&self) -> Value {
         use std::sync::atomic::Ordering;
         let res = self.result.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        // A cancellation request is not an outcome: an I/O failure may win the race,
+        // or the job may finish successfully before it observes the request.
+        let state = match &res {
+            Some(Ok(_)) => "succeeded",
+            Some(Err(e)) if e.eq_ignore_ascii_case("cancelled") => "cancelled",
+            Some(Err(_)) => "failed",
+            None if self.progress.cancel.load(Ordering::Relaxed) => "cancelling",
+            None => "running",
+        };
         serde_json::json!({
+            "state": state,
             "id": self.id,
             "label": self.label,
             "progress": self.progress.fraction(),

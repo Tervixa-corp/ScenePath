@@ -244,3 +244,28 @@ fn project_notes_refuse_bad_input() {
     assert!(s.execute("project.setNotes", json!({"text": huge})).is_err());
     assert_eq!(s.project.notes, "");
 }
+
+/// Requesting cancellation must never relabel a disk/codec failure as a successful cancellation.
+#[test]
+fn job_outcomes_override_late_cancellation_requests_and_error_wording() {
+    use std::sync::atomic::Ordering;
+    let mut s = demo();
+    s.execute("events.clear", json!({})).unwrap();
+    for (id, result, request, expected) in [
+        (991, None, true, "cancelling"),
+        (992, Some(Err("disk full; cannot cancel output cleanup".into())), true, "failed"),
+        (993, Some(Err("cancelled".into())), false, "cancelled"),
+        (994, Some(Ok(filmcraft_export::Report::default())), true, "succeeded"),
+    ] {
+        let j = crate::Job { id, label: expected.into(), progress: Arc::new(Default::default()), result: Arc::new(std::sync::Mutex::new(result)) };
+        j.progress.cancel.store(request, Ordering::Relaxed);
+        assert_eq!(j.to_json()["state"], expected);
+        s.jobs.push(j);
+    }
+    let events = s.execute("events.list", json!({})).unwrap();
+    let entries = events["entries"].as_array().unwrap();
+    assert!(entries.iter().any(|e| e["level"] == "error" && e["message"].as_str().unwrap().starts_with("Failed: failed: disk full")));
+    assert!(entries.iter().any(|e| e["level"] == "warning" && e["message"] == "Cancelled: cancelled"));
+    assert!(entries.iter().any(|e| e["level"] == "info" && e["message"] == "Finished: succeeded"));
+    assert!(!entries.iter().any(|e| e["message"] == "Cancelled: failed" || e["message"] == "Cancelled: cancelling"));
+}

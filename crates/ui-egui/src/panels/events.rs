@@ -174,9 +174,10 @@ pub fn progress(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
             ui.painter().text(r.min + vec2(8.0, 6.0), Align2::LEFT_TOP, label, Tokens::semibold(12.0), t.text);
             let err = j["result"]["error"].as_str();
             let status = match (done, err) {
-                (true, Some(e)) if e.to_ascii_lowercase().contains("cancel") => tl!("Cancelled").to_string(),
+                (true, Some(_)) if j["state"] == "cancelled" => tl!("Cancelled").to_string(),
                 (true, Some(e)) => tlf!("Failed: {e}", e),
                 (true, None) => tl!("Done").to_string(),
+                (false, _) if j["state"] == "cancelling" => tl!("Cancelling…").to_string(),
                 (false, _) => texts.get(&format!("job.{id}"), now, || {
                     let s = j["status"].as_str().unwrap_or("");
                     let n = format!("{} / {}", j["done"].as_u64().unwrap_or(0), j["total"].as_u64().unwrap_or(0));

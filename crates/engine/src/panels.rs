@@ -117,14 +117,13 @@ pub fn log_jobs(s: &mut Session) {
         if known != Some(true)
             && let Some(r) = finished
         {
-            let cancelled = j.progress.cancel.load(std::sync::atomic::Ordering::Relaxed);
             match r {
                 Ok(report) => {
                     out.push((Level::Info, format!("Finished: {}", j.label)));
                     // what the export said about how it ran: hardware encoding asked for, software ran
                     out.extend(report.warnings.iter().map(|w| (Level::Warning, format!("{}: {w}", j.label))));
                 }
-                Err(_) if cancelled => out.push((Level::Warning, format!("Cancelled: {}", j.label))),
+                Err(e) if e.eq_ignore_ascii_case("cancelled") => out.push((Level::Warning, format!("Cancelled: {}", j.label))),
                 Err(e) => out.push((Level::Error, format!("Failed: {}: {e}", j.label))),
             }
             s.log.jobs.insert(j.id, true);
