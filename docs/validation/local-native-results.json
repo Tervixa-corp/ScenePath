@@ -1,0 +1,384 @@
+{
+  "environment": "real eframe/winit desktop on Linux virtual X11/Mesa/audio",
+  "not_verified": [
+    "physical GPU/display/speakers",
+    "screen-reader usability",
+    "exhaustive tool edge cases"
+  ],
+  "tools": {
+    "Selection": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "TrackSelectForward": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "TrackSelectBackward": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "Ripple": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "Rolling": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "RateStretch": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "Remix": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "Razor": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "Slip": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "Slide": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "Pen": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "Rectangle": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "Ellipse": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "Hand": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "Zoom": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "Type": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    },
+    "VerticalType": {
+      "scenario": "native toolbar selection and pointer/keyboard behavior",
+      "result": "passed"
+    }
+  },
+  "playback": {
+    "advanced": true,
+    "state": {
+      "audioClock": true,
+      "dropped": 29,
+      "loop": false,
+      "playing": true,
+      "preroll": false,
+      "shown": 6,
+      "speed": 1.0
+    },
+    "stats": {
+      "decode": {
+        "animatedBudgetMB": 1073.741824,
+        "animatedCacheMB": 0.0,
+        "cacheBudgetMB": 1073.741824,
+        "cacheHitRate": 0.8870967741935484,
+        "cacheHits": 55,
+        "cacheMB": 24.8832,
+        "cacheMisses": 7,
+        "decodeMs": 384.700573,
+        "decodeMsPerSample": 2.6349354315068494,
+        "draftFrames": 0,
+        "evicted": 0,
+        "framesDecoded": 140,
+        "h264Threads": 2,
+        "hardware": {
+          "backend": null,
+          "declined": 0,
+          "enabled": true,
+          "fallbacks": 0,
+          "frames": 0,
+          "sessions": 0,
+          "softwareFrames": 140
+        },
+        "liveDecoders": 1,
+        "planePoolMB": 0.43648,
+        "planesReused": 0,
+        "requests": 62,
+        "samplesDecoded": 146,
+        "samplesSkipped": 0,
+        "seeks": 2
+      },
+      "export": {
+        "hardware": {
+          "declined": 0,
+          "frames": 0,
+          "sessions": 0
+        },
+        "stages": {
+          "audioMs": 0.0,
+          "convertMs": 0.0,
+          "encodeMs": 0.0,
+          "finishMs": 0.0,
+          "loudnessMs": 0.0,
+          "muxMs": 0.0,
+          "renderMs": 0.0,
+          "setupMs": 0.0,
+          "waitMs": 0.0
+        }
+      },
+      "frames": {
+        "cache": {
+          "imageMB": 13.27528,
+          "images": 54,
+          "planMB": 0.0,
+          "plans": 0
+        },
+        "cancelled": 0,
+        "decodeMs": {
+          "mean": 7.488852907407405,
+          "p50": 0.005563999991863966,
+          "p95": 27.51543617248535
+        },
+        "failedJobs": 0,
+        "jobMsMean": 16.158360111111104,
+        "jobs": 54,
+        "prefetchJobs": 48,
+        "previewJobs": 0,
+        "queued": 0,
+        "renderCostMs": 10.23202268742308,
+        "renderMs": {
+          "mean": 8.669507203703704,
+          "p50": 7.045712947845459,
+          "p95": 18.6848087310791
+        },
+        "replaced": 0,
+        "requestHitRate": 0.5714285714285714,
+        "workers": 2
+      },
+      "gpu": null,
+      "jobs": {
+        "running": 0,
+        "total": 0
+      },
+      "media": {
+        "openSources": 1
+      },
+      "monitor": {
+        "frame": 34,
+        "playheadFrame": 34,
+        "projectRevision": 8,
+        "revision": 8
+      },
+      "playback": {
+        "audio": {
+          "callbacks": 531,
+          "minLeadMs": 170.8125,
+          "missingFrames": 0,
+          "underruns": 0
+        },
+        "draftDecode": false,
+        "dropRate": 0.8285714285714286,
+        "dropped": 29,
+        "playing": true,
+        "resolution": "1/2",
+        "shown": 6,
+        "speed": 1.0
+      },
+      "process": {
+        "cpuS": 20.674095541
+      },
+      "ui": {
+        "fps": 4.954024791717529,
+        "frameMs": 201.8560750184107
+      }
+    }
+  },
+  "accessibility": {
+    "native_application_found": true,
+    "recorded_nodes": 194
+  },
+  "workflow": {
+    "result": "passed",
+    "source_sha256": "d693703cb72e1a8692e29152d3e2f4d85b7c4593fca057234b47f622d196d39b",
+    "probe": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "profile": "High",
+          "level": 41,
+          "codec_type": "video",
+          "codec_tag_string": "avc1",
+          "codec_tag": "0x31637661",
+          "mime_codec_string": "avc1.640029",
+          "width": 640,
+          "height": 360,
+          "coded_width": 640,
+          "coded_height": 360,
+          "has_b_frames": 1,
+          "sample_aspect_ratio": "1:1",
+          "display_aspect_ratio": "16:9",
+          "pix_fmt": "yuv420p",
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": "bt709",
+          "color_primaries": "bt709",
+          "chroma_location": "left",
+          "field_order": "progressive",
+          "is_avc": "true",
+          "nal_length_size": "4",
+          "id": "0x1",
+          "r_frame_rate": "24/1",
+          "avg_frame_rate": "24/1",
+          "time_base": "1/24",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 180,
+          "duration": "7.500000",
+          "bit_rate": "3201928",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "180",
+          "extradata_size": 48,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "VideoHandler"
+          }
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_long_name": "AAC (Advanced Audio Coding)",
+          "profile": "LC",
+          "codec_type": "audio",
+          "codec_tag_string": "mp4a",
+          "codec_tag": "0x6134706d",
+          "mime_codec_string": "mp4a.40.2",
+          "sample_fmt": "fltp",
+          "sample_rate": "48000",
+          "channels": 2,
+          "channel_layout": "stereo",
+          "bits_per_sample": 0,
+          "initial_padding": 1024,
+          "seek_preroll": 1024,
+          "id": "0x2",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/48000",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 360432,
+          "duration": "7.509000",
+          "bit_rate": "319941",
+          "nb_frames": "353",
+          "extradata_size": 2,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "SoundHandler"
+          }
+        }
+      ],
+      "format": {
+        "nb_streams": 2,
+        "nb_programs": 0,
+        "nb_stream_groups": 0,
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "format_long_name": "QuickTime / MOV",
+        "start_time": "0.000000",
+        "duration": "7.509000",
+        "size": "3307678",
+        "bit_rate": "3523961",
+        "probe_score": 100,
+        "tags": {
+          "major_brand": "isom",
+          "minor_version": "512",
+          "compatible_brands": "isomiso2avc1mp41mp42",
+          "encoder": "Tervixa ScenePath 0.21.0"
+        }
+      }
+    },
+    "actions": [
+      "native razor gesture",
+      "native typed title",
+      "save",
+      "fresh-process reopen",
+      "export",
+      "independent video/audio decode",
+      "source preservation"
+    ]
+  },
+  "rust_regressions": {
+    "passed": 1854,
+    "failed": 0,
+    "existing_ignored": 9
+  },
+  "python_checks": {
+    "passed": 11,
+    "failed": 0
+  },
+  "conditions": [
+    "Linux Debian 12 x86_64, Xvfb, Mesa llvmpipe",
+    "AT-SPI explicitly enabled",
+    "PulseAudio null sink kept warm with a separate silent pacat stream",
+    "No concurrent Rust compilation or tests during final native run"
+  ],
+  "remaining": [
+    "Cold virtual audio startup triggers the one-second fallback",
+    "High software-renderer frame drop rate",
+    "No physical GPU/speaker/microphone or screen-reader usability acceptance",
+    "No new Windows/macOS validation",
+    "Existing formatting-check differences"
+  ]
+}
