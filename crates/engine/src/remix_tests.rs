@@ -160,3 +160,37 @@ fn overlaps_are_refused_and_noise_cannot_be_remixed() {
     let err = s.execute("clip.remix.enable", json!({})).unwrap_err().to_string();
     assert!(err.contains("beat") || err.contains("short"), "{err}");
 }
+
+/// Item IDs and duration can coincide in two projects while their audio is completely different.
+#[test]
+fn music_analysis_cache_does_not_leak_between_projects_with_the_same_item_ids() {
+    let (music, _) = music();
+    let (mut first, clip) = session(&music, None);
+    first.execute("clip.remix", json!({"clip":clip.0,"seconds":20.0})).unwrap();
+    let silence = vec![vec![0.0; music[0].len()]; 2];
+    let (mut second, other) = session(&silence, None);
+    assert_eq!(clip, other, "exercise the colliding IDs");
+    let before = second.project.clone();
+    assert!(second.execute("clip.remix", json!({"clip":other.0,"seconds":20.0})).is_err(), "silence must not reuse another project's detected beats");
+    assert_eq!(*second.project, *before);
+}
+
+#[test]
+fn remixed_audio_plan_survives_project_file_reload_without_changing_the_mix() {
+    let (music, _) = music();
+    let (mut s, clip) = session(&music, None);
+    s.execute("clip.remix", json!({"clip":clip.0,"seconds":20.0})).unwrap();
+    let project = s.project.clone();
+    let sequence_id = s.state.active_sequence.unwrap();
+    let provider = s.media.provider(project.clone(), s.services.clone());
+    let sequence = project.sequence(sequence_id).unwrap();
+    let before = filmcraft_render::audio::mix_sequence(&project, sequence, SR as i64 * 5, 2048, &provider);
+    let restored = Arc::new(filmcraft_format::decode(&filmcraft_format::encode(&project, false)).unwrap().project);
+    let restored_provider = s.media.provider(restored.clone(), s.services.clone());
+    let after = filmcraft_render::audio::mix_sequence(&restored, restored.sequence(sequence_id).unwrap(), SR as i64 * 5, 2048, &restored_provider);
+    assert_eq!(before.channels, after.channels);
+    assert_eq!(
+        filmcraft_render::remix::Remix::of(&item(&s, clip)).unwrap().pieces.len(),
+        filmcraft_render::remix::Remix::of(restored.sequence(sequence_id).unwrap().find_item(clip).unwrap().1).unwrap().pieces.len()
+    );
+}

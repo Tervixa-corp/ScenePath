@@ -19,7 +19,7 @@
 //! changing the target or the sliders re-plans instantly. Everything is deterministic.
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 use filmcraft_audio_dsp::remix::{self as dsp, Analysis, Params};
 use filmcraft_project::{ClipId, ItemId, TrackKind};
@@ -30,7 +30,9 @@ use serde_json::{Value, json};
 use crate::commands::{CommandSpec, bad, f64_p, has_seq, u64_p};
 use crate::{EngineError, Result, Session};
 
-type Key = (u64, i64, i64, u32);
+// IDs are only unique within a project; a relink can also replace the source of the same ID.
+// A weak source identity avoids stale cross-project analysis without retaining a decoder.
+type Key = (Weak<dyn filmcraft_media::MediaSource>, i64, i64, u32);
 
 fn cache() -> &'static Mutex<Vec<(Key, Arc<Analysis>)>> {
     static C: OnceLock<Mutex<Vec<(Key, Arc<Analysis>)>>> = OnceLock::new();
@@ -106,12 +108,12 @@ fn analysis(s: &Session, item: ItemId, source_in: Tick, dur: Tick) -> Result<Arc
     if !(0..=max).contains(&len) {
         return Err(EngineError::Other(format!("cannot remix: audio is longer than {} minutes", dsp::MAX_ANALYSIS_SECONDS / 60)));
     }
-    let key = (item.0, m0, len, sr);
-    if let Some((_, a)) = cache().lock().unwrap_or_else(|e| e.into_inner()).iter().find(|(k, _)| *k == key) {
-        return Ok(a.clone());
-    }
     let provider = s.media.provider(s.project.clone(), s.services.clone());
     let src = filmcraft_render::SourceProvider::source(&provider, item).ok_or_else(|| EngineError::Other("the clip's media is offline".into()))?;
+    let key = (Arc::downgrade(&src), m0, len, sr);
+    if let Some((_, a)) = cache().lock().unwrap_or_else(|e| e.into_inner()).iter().find(|(k, _)| k.0.ptr_eq(&key.0) && k.1 == m0 && k.2 == len && k.3 == sr) {
+        return Ok(a.clone());
+    }
     let buf = src.audio(m0, len as usize, sr).map_err(|e| EngineError::Other(format!("reading the clip's audio: {e}")))?;
     let refs: Vec<&[f32]> = buf.channels.iter().map(Vec::as_slice).collect();
     let a = Arc::new(dsp::analyze(&refs, sr).map_err(|e| EngineError::Other(format!("cannot remix: {e}")))?);
