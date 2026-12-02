@@ -237,6 +237,26 @@ mod tests {
 
     use super::*;
 
+    #[test]
+    fn a_failed_job_is_not_hidden_by_cancel_wording_or_a_late_cancel_request() {
+        let mut app = FilmcraftApp::new(filmcraft_engine::Session::default());
+        app.ui.panels.progress.show_finished = true;
+        let job = filmcraft_engine::Job { id: 7, label: "Export".into(), progress: Default::default(), result: Default::default() };
+        job.progress.cancel.store(true, Ordering::Relaxed);
+        *job.result.lock().unwrap() = Some(Err("disk full; cancel cleanup also failed".into()));
+        app.session.jobs.push(job);
+        let ctx = egui::Context::default();
+        app.auto.begin_frame();
+        let _ = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let rect = ui.max_rect();
+            progress(&mut app, ui, rect);
+        });
+        let row = &app.auto.find("progress.job.7").unwrap().label;
+        assert!(row.contains("Failed:") && row.contains("disk full"), "{row}");
+        assert!(!row.contains("Cancelled"));
+        assert!(app.auto.find("progress.cancel.7").is_none());
+    }
+
     /// A running job's row made its text on every repaint (four times a second), so its count and
     /// its time left shuffled the line.
     #[test]
