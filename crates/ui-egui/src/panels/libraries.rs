@@ -18,10 +18,10 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
     ui.data_mut(|d| d.insert_temp(key, name.clone()));
     let add = ui.add_enabled(!name.trim().is_empty() && !app.session.state.project_selection.is_empty(), egui::Button::new(tl!("Add selected project items")));
     app.auto.add_response("libraries.add", &add, tl!("Add selected project items"));
-    if add.clicked() {
-        if let Err(e) = app.session.execute("library.add", json!({"collection": name})) {
-            app.ui.status = e.to_string();
-        }
+    if add.clicked()
+        && let Err(e) = app.session.execute("library.add", json!({"collection": name}))
+    {
+        app.ui.status = e.to_string();
     }
     let catalog = filmcraft_engine::libraries::catalog(&app.session.project);
     if !catalog["errors"].as_array().is_none_or(Vec::is_empty) {
@@ -45,17 +45,17 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
                             let selected = app.session.state.project_selection.iter().any(|i| i.0 == id);
                             let r = ui.selectable_label(selected, label);
                             app.auto.add_response(&format!("libraries.item.{n}.{id}"), &r, label);
-                            if r.clicked() {
-                                if let Err(e) = app.session.execute("project.select", json!({"items": [id]})) {
-                                    app.ui.status = e.to_string();
-                                }
+                            if r.clicked()
+                                && let Err(e) = app.session.execute("project.select", json!({"items": [id]}))
+                            {
+                                app.ui.status = e.to_string();
                             }
                             let r = ui.button(tl!("Remove from collection"));
                             app.auto.add_response(&format!("libraries.remove.{n}.{id}"), &r, tl!("Remove from collection"));
-                            if r.clicked() {
-                                if let Err(e) = app.session.execute("library.remove", json!({"collection": n, "items": [id]})) {
-                                    app.ui.status = e.to_string();
-                                }
+                            if r.clicked()
+                                && let Err(e) = app.session.execute("library.remove", json!({"collection": n, "items": [id]}))
+                            {
+                                app.ui.status = e.to_string();
                             }
                         });
                     }
