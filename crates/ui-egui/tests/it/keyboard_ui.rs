@@ -439,3 +439,21 @@ fn shape_tools_accept_custom_keyboard_bindings() {
         assert_eq!(d.app().ui.tool, Tool::Selection, "ordinary tool shortcuts must keep working");
     }
 }
+
+
+/// Local help must remain usable when no browser hook exists and must not edit the project.
+#[test]
+fn offline_help_opens_without_a_browser_and_closes_by_keyboard() {
+    let mut d = Driver::new();
+    d.harness.state_mut().hooks.open_url = Some(Box::new(|_| panic!("offline help attempted to open a browser")));
+    let before = d.app().session.project.clone();
+    let help = d.ok("ui.menu.invoke", json!({"id": "help.offline"}));
+    assert_eq!(help["offline"], true);
+    assert!(help["sections"].as_array().unwrap().iter().any(|s| s["id"] == "export" && !s["text"].as_str().unwrap().is_empty()));
+    d.frames(3);
+    assert_eq!(d.app().dialog, Some(filmcraft_ui_egui::Dialog::OfflineHelp));
+    assert!(!d.ok("ui.elements", json!({"prefix": "help.offline.close"})).as_array().unwrap().is_empty());
+    d.key("Escape");
+    assert_eq!(d.app().dialog, None);
+    assert_eq!(*d.app().session.project, *before);
+}

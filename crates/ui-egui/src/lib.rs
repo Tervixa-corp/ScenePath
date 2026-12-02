@@ -123,6 +123,7 @@ pub(crate) use native_dialogs::EXPORT_SAVE_DIALOGS;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Dialog {
     About,
+    OfflineHelp,
     Shortcuts,
     NewSequence,
     /// Settings (Preferences window; page in `UiState::settings`).

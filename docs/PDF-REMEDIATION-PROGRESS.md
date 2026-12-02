@@ -84,7 +84,7 @@ Recovered old audio diagnostics: https://github.com/Tervixa-corp/ScenePath/actio
 | SP-057 | History and markers need durable boundary checks | open: not completed in this batch |
 | SP-058 | Script, reference, timecode and notes need consistency checks | open: not completed in this batch |
 | SP-059 | Events, status and progress require truthful failure states | open: not completed in this batch |
-| SP-060 | Offline help and residual user-facing identity need review | open: not completed in this batch |
+| SP-060 | Offline help and residual user-facing identity need review | partially implemented: embedded quick start; UI validation pending |
 | SP-061 | Shared editing and integrated review lack equivalent evidence | open: not completed in this batch |
 | SP-062 | New assisted-editing capabilities are not equivalent | open: not completed in this batch |
 | SP-063 | Final-tree format, lint and complete platform gates are incomplete | open: not completed in this batch |
@@ -149,3 +149,24 @@ probes and H.264/HEVC export; NVENC takes precedence on mixed-adapter hosts.
 AV1 export remains disabled. See `docs/AMF-INTEGRATION.md` for provenance and
 boundaries. Windows compilation/tests and physical-device export acceptance
 are pending; this is not a closure claim for SP-011, SP-012 or SP-022.
+
+
+## Embedded offline help (SP-060)
+
+An owned quick start now opens from Help through `help.offline`. Its translated
+content is embedded Rust text and is also returned through automation. It does
+not read a remote resource or invoke the browser. Existing online documentation
+and F1 behavior remain unchanged. A regression rejects browser calls, checks
+visible help, dismisses it with Escape, and verifies the project is unchanged.
+
+Accessibility design: a standard resizable window with built-in heading/label
+nodes, scroll area and a keyboard-focusable Close button. Real focus moves to
+Close on opening; Escape dismisses it. Existing window and text theme tokens are
+used. No proprietary app was operated or copied. Native accessibility adapters,
+focus restoration and magnifier/screen-reader acceptance are not certified here.
+No screenshot was taken in this environment. Full manual coverage and residual
+identity review remain open. English source strings use the translation system;
+new locale translations are not fabricated.
+
+Windows AMF run 46885871742 failed at formatting before compilation/tests. That
+is a failed check, not hardware or encoder validation; diagnostics are in flight.

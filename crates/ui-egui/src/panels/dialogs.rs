@@ -37,6 +37,19 @@ pub fn show(app: &mut FilmcraftApp, ctx: &egui::Context) {
     }
     let mut open = true;
     match d {
+        Dialog::OfflineHelp => {
+            egui::Window::new(tl!("ScenePath help (offline)"))
+                .id(egui::Id::unique("ScenePath offline help"))
+                .open(&mut open)
+                .collapsible(false)
+                .default_width(620.0)
+                .pivot(egui::Align2::CENTER_CENTER)
+                .default_pos(crate::widgets::dialog_center(ctx))
+                .show(ctx, |ui| crate::panels::offline_help::show(app, ui));
+            if crate::widgets::escape_closes(ctx) {
+                open = false;
+            }
+        }
         Dialog::About => {
             egui::Window::new(tl!("About ScenePath"))
                 .id(egui::Id::unique("About ScenePath"))

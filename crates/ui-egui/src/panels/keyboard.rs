@@ -133,6 +133,7 @@ pub const COMMANDS: &[UiCommand] = &[
     uic!("mixer.showHideTracks", "Show/Hide Tracks…", [], None),
     uic!("mixer.meterInputOnly", "Meter Input(s) Only", [], None),
     uic!("graphics.beginTextEditing", "Begin Text Editing for a Graphic Layer", [], Some("Cmd+Alt+'")),
+    uic!("help.offline", "ScenePath help (offline)…", ["Help"], None),
     uic!("help.filmcraftHelp", "ScenePath help (online)…", ["Help"], Some("F1")),
     uic!("app.quit", "Quit ScenePath", [], Some("Cmd+Q")),
 ];
@@ -233,6 +234,7 @@ pub fn route(app: &mut FilmcraftApp, ctx: &egui::Context, id: &str, params: &Val
         "mixer.showHideTracks" => Ok(crate::panels::mixer::open_show_hide_tracks(app, ctx)),
         "mixer.meterInputOnly" => crate::panels::mixer::set_meter_input_only(app, params),
         "graphics.beginTextEditing" => begin_text_editing(app),
+        "help.offline" => Ok(crate::panels::offline_help::open(app, ctx)),
         "help.filmcraftHelp" => {
             crate::links::open(app, ctx, HELP_URL);
             Ok(json!({"url": HELP_URL}))
