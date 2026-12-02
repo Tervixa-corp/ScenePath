@@ -182,3 +182,12 @@ is a failed check, not hardware or encoder validation; diagnostics are in flight
 - Local scaffold tests **11 passed**; `git diff --check` passed.
 
 These entries supersede neither physical-device gates nor the immutable PDF.
+
+
+Latest Windows result: 46886746237 passed platform formatting, then stopped in
+unchanged vendored `craft-raw` because `unpack_words32_msb` is unused (inspection
+46887525834). No platform test success is claimed. New run 46887785183 at
+`b330e39` scopes clippy to platform code with `--no-deps`; platform tests now run
+independently even if linting fails, while the lint failure still fails the job.
+No lint allowance or test assertion was removed. This new run and offline-help
+UI run 46886206329 remain pending at this update.

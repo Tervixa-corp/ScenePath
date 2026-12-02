@@ -50,15 +50,21 @@
     },
     "amf_windows_f53d971": {
       "id": 46886746237,
-      "conclusion": "pending",
+      "conclusion": "failure",
       "platform_formatting": "success",
-      "clippy_and_tests": "in progress"
+      "clippy_and_tests": "clippy stopped in unchanged vendored craft-raw: unused unpack_words32_msb; platform tests not reached",
+      "inspection_run": 46887525834
     },
     "amf_windows_dfe6e8b": {
       "id": 46886254919,
       "conclusion": "failure",
       "failed_step": "Check platform formatting",
       "diagnosis": "module declaration ordering; corrected in f53d971; compilation/tests not reached"
+    },
+    "amf_windows_b330e39": {
+      "id": 46887785183,
+      "conclusion": "pending",
+      "scope": "platform-only clippy (--no-deps) plus independently executed platform tests"
     }
   },
   "findings": [
