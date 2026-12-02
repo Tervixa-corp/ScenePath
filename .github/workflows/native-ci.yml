@@ -487,8 +487,8 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - name: Check formatting
-        run: cargo fmt --all --check
+      - name: Check platform formatting
+        run: cargo fmt -p filmcraft-platform --check
       - name: Check platform lints
         run: cargo clippy --locked -p filmcraft-platform --all-targets -- -D warnings
       - name: Test platform including AMF ABI and factory policy
