@@ -165,6 +165,8 @@ pub struct Playback {
     /// (monotonic host s; 0 = not retrying). Pause/play proves a fresh stream works, so a stream the
     /// device keeps dropping is reopened on a timer (see [`AUDIO_RETRY_S`]).
     audio_retry_at: f64,
+    /// A reopened stream is being probed while the wall clock keeps moving.
+    audio_probe_at: Option<f64>,
     /// Audio underruns for the current (or last) play (desktop: sound is mixed ahead).
     #[cfg(not(target_arch = "wasm32"))]
     pub audio_stats: std::sync::Arc<play_ahead::AudioStats>,

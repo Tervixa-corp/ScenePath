@@ -11,6 +11,29 @@ pub const AUDIO_STALL_S: f64 = 1.0;
 /// timer brings the sound back when the device recovers (#2503).
 pub const AUDIO_RETRY_S: f64 = 2.0;
 
+impl super::Playback {
+    /// Opening a retry stream does not prove that it consumes samples. Keep the wall
+    /// clock until it does, and stop a failed probe after a bounded startup grace.
+    /// Returns true when the caller must stop the output.
+    pub(crate) fn poll_audio_probe(&mut self, reading: Option<(u64, u32)>, now: f64, position: filmcraft_time::Tick) -> bool {
+        let Some(since) = self.audio_probe_at else { return false };
+        if let Some((frames, sr)) = reading.filter(|(frames, sr)| *frames > 0 && *sr > 0) {
+            let elapsed = filmcraft_time::Tick::from_seconds_f64(frames as f64 / f64::from(sr) * self.speed);
+            // A delayed callback must not rewind the displayed frame.
+            self.anchor_tick = self.anchor_tick.max(position - elapsed);
+            self.audio_seen = (frames, now);
+            self.audio_clock = true;
+            self.audio_probe_at = None;
+            self.audio_retry_at = 0.0;
+        } else if reading.is_none() || now - since >= AUDIO_RETRY_S + AUDIO_STALL_S {
+            self.audio_probe_at = None;
+            self.audio_retry_at = now + AUDIO_RETRY_S;
+            return true;
+        }
+        false
+    }
+}
+
 /// Effective sample rate for shuttle playback. The audio device still runs at `device_rate`,
 /// so at 2x its output samples represent twice the timeline duration. Reverse and
 /// extreme shuttle speeds remain silent rather than asking the mixer for invalid rates.

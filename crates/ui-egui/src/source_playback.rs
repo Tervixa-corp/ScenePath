@@ -112,6 +112,8 @@ impl FilmcraftApp {
         }
         self.source_playback.clock.playing = false;
         self.source_playback.clock.audio_clock = false;
+        self.source_playback.clock.audio_probe_at = None;
+        self.source_playback.clock.audio_retry_at = 0.0;
         self.source_playback.clock.meter.finish();
         self.frames.stop_prefetch();
         if let Some(audio) = self.audio.as_mut() {
@@ -120,6 +122,7 @@ impl FilmcraftApp {
     }
 
     fn start_source_audio(&mut self, now: f64) {
+        self.source_playback.clock.audio_probe_at = None;
         self.source_playback.clock.audio_clock = false;
         if (self.source_playback.clock.speed - 1.0).abs() > 1e-9 {
             if let Some(audio) = self.audio.as_mut() {
@@ -265,7 +268,11 @@ impl FilmcraftApp {
             self.source_playback.clock.audio_seen = (0, now);
             self.start_source_audio(now);
         }
-        if !self.source_playback.clock.audio_clock && self.source_playback.clock.audio_retry_at > 0.0 && now >= self.source_playback.clock.audio_retry_at {
+        if !self.source_playback.clock.audio_clock
+            && self.source_playback.clock.audio_probe_at.is_none()
+            && self.source_playback.clock.audio_retry_at > 0.0
+            && now >= self.source_playback.clock.audio_retry_at
+        {
             // The output failed mid-play: open it again where the wall clock got to, so a
             // recovering device brings the sound back without a pause/play.
             self.source_playback.clock.audio_retry_at = now + AUDIO_RETRY_S;
@@ -273,8 +280,12 @@ impl FilmcraftApp {
             self.source_playback.clock.anchor_time = now;
             self.source_playback.clock.audio_seen = (0, now);
             self.start_source_audio(now);
+            if self.source_playback.clock.audio_clock {
+                self.source_playback.clock.audio_clock = false;
+                self.source_playback.clock.audio_probe_at = Some(now);
+            }
         }
-        if self.source_playback.clock.audio_clock
+        if (self.source_playback.clock.audio_clock || self.source_playback.clock.audio_probe_at.is_some())
             && let Some(audio) = self.audio.as_mut()
         {
             audio.recover();
@@ -284,8 +295,17 @@ impl FilmcraftApp {
             clock.anchor_time = now;
             clock.audio_seen = (0, now);
         }
-        let reading = if clock.audio_clock { self.audio.as_ref().and_then(|a| a.played_frames().map(|n| (n, a.sample_rate()))) } else { None };
-        if let Some((frames, _)) = reading
+        let reading = if clock.audio_clock || clock.audio_probe_at.is_some() {
+            self.audio.as_ref().and_then(|a| a.played_frames().map(|n| (n, a.sample_rate())))
+        } else {
+            None
+        };
+        if clock.poll_audio_probe(reading, now, time)
+            && let Some(audio) = self.audio.as_mut()
+        {
+            audio.stop();
+        }
+        if let Some((frames, _)) = reading.filter(|_| clock.audio_clock)
             && frames != clock.audio_seen.0
         {
             clock.audio_seen = (frames, now);

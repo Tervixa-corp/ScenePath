@@ -4,7 +4,7 @@ use filmcraft_engine::Session;
 use serde_json::json;
 use std::sync::{
     Arc,
-    atomic::{AtomicBool, AtomicUsize, Ordering},
+    atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
 };
 
 struct Device {
@@ -259,12 +259,14 @@ fn a_restarted_stream_keeps_the_device_clock_and_the_sound() {
 /// A device whose stream dies mid-play (`ticking`) or whose open fails (`opens`).
 struct Reviving {
     starts: Arc<AtomicUsize>,
+    frames: AtomicU64,
     opens: Arc<AtomicBool>,
     ticking: Arc<AtomicBool>,
 }
 
 impl AudioOut for Reviving {
     fn start(&mut self, _: Box<dyn FnMut(&mut [f32], usize) + Send>) -> Result<u32, String> {
+        self.frames.store(0, Ordering::Relaxed);
         self.starts.fetch_add(1, Ordering::Relaxed);
         if self.opens.load(Ordering::Relaxed) { Ok(48_000) } else { Err("device unavailable".into()) }
     }
@@ -273,7 +275,7 @@ impl AudioOut for Reviving {
         48_000
     }
     fn played_frames(&self) -> Option<u64> {
-        self.ticking.load(Ordering::Relaxed).then_some(0)
+        self.ticking.load(Ordering::Relaxed).then(|| self.frames.fetch_add(4_800, Ordering::Relaxed) + 4_800)
     }
 }
 
@@ -286,7 +288,7 @@ fn a_lost_output_is_reopened_and_the_sound_returns() {
     let mut app = FilmcraftApp::new(session);
     let starts = Arc::new(AtomicUsize::new(0));
     let ticking = Arc::new(AtomicBool::new(true));
-    app.audio = Some(Box::new(Reviving { starts: starts.clone(), opens: Arc::new(AtomicBool::new(true)), ticking: ticking.clone() }));
+    app.audio = Some(Box::new(Reviving { starts: starts.clone(), frames: AtomicU64::new(0), opens: Arc::new(AtomicBool::new(true)), ticking: ticking.clone() }));
     app.play(1.0);
     app.end_preroll(0.0);
     assert!(app.playback.audio_clock && starts.load(Ordering::Relaxed) == 1);
@@ -315,7 +317,7 @@ fn a_device_that_appears_mid_playback_starts_sounding() {
     let mut app = FilmcraftApp::new(session);
     let starts = Arc::new(AtomicUsize::new(0));
     let opens = Arc::new(AtomicBool::new(false));
-    app.audio = Some(Box::new(Reviving { starts: starts.clone(), opens: opens.clone(), ticking: Arc::new(AtomicBool::new(true)) }));
+    app.audio = Some(Box::new(Reviving { starts: starts.clone(), frames: AtomicU64::new(0), opens: opens.clone(), ticking: Arc::new(AtomicBool::new(true)) }));
     app.play(1.0);
     app.end_preroll(0.0);
     assert!(!app.playback.audio_clock, "no device yet: playing on the wall clock");
@@ -520,11 +522,28 @@ fn stalled_outputs_are_retried_for_program_and_source_without_rewinding() {
         let ctx = egui::Context::default();
         let mut app = FilmcraftApp::new(session);
         let starts = Arc::new(AtomicUsize::new(0));
-        app.audio = Some(Box::new(Reviving {
-            starts: starts.clone(),
-            opens: Arc::new(AtomicBool::new(true)),
-            ticking: Arc::new(AtomicBool::new(true)),
-        }));
+        // A successfully opened stream can remain stuck, then receive its first
+        // callback well after the retry. Model that independently of open success.
+        struct Probed {
+            starts: Arc<AtomicUsize>,
+            frames: Arc<AtomicU64>,
+        }
+        impl AudioOut for Probed {
+            fn start(&mut self, _: Box<dyn FnMut(&mut [f32], usize) + Send>) -> Result<u32, String> {
+                self.starts.fetch_add(1, Ordering::Relaxed);
+                self.frames.store(0, Ordering::Relaxed);
+                Ok(48_000)
+            }
+            fn stop(&mut self) {}
+            fn sample_rate(&self) -> u32 {
+                48_000
+            }
+            fn played_frames(&self) -> Option<u64> {
+                Some(self.frames.load(Ordering::Relaxed))
+            }
+        }
+        let frames = Arc::new(AtomicU64::new(0));
+        app.audio = Some(Box::new(Probed { starts: starts.clone(), frames: frames.clone() }));
         app.set_now_for_test(0.0);
         if source {
             app.session.execute("source.open", json!({"item": 11})).unwrap();
@@ -552,8 +571,15 @@ fn stalled_outputs_are_retried_for_program_and_source_without_rewinding() {
         let original_starts = starts.load(Ordering::Relaxed);
         advance(&mut app, stalled_at + AUDIO_RETRY_S + 0.25);
         assert!(starts.load(Ordering::Relaxed) > original_starts, "retry the stalled output without pause/play (source={source})");
-        assert!(audio_clock(&app), "a reopened output regains its clock");
-        assert!(position(&app) >= before_retry, "reopening must not rewind the edit");
+        assert!(!audio_clock(&app), "opening a silent stream must not reclaim the master clock");
+        advance(&mut app, stalled_at + AUDIO_RETRY_S + 0.75);
+        assert!(!audio_clock(&app), "a still-stuck retry must stay on the wall clock");
+        assert!(position(&app) > before_retry, "probing must not freeze playback");
+        let before_callback = position(&app);
+        frames.store(4_800, Ordering::Relaxed);
+        advance(&mut app, stalled_at + AUDIO_RETRY_S + 1.0);
+        assert!(audio_clock(&app), "an output consuming samples regains its clock");
+        assert!(position(&app) >= before_callback, "a delayed callback must not rewind the edit");
         if source { app.stop_source() } else { app.stop() }
         let stopped_starts = starts.load(Ordering::Relaxed);
         advance(&mut app, stalled_at + AUDIO_RETRY_S * 3.0);

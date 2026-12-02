@@ -56,6 +56,7 @@ impl FilmcraftApp {
             a.stop();
         }
         self.playback.audio_clock = false;
+        self.playback.audio_probe_at = None;
         self.playback.audio_retry_at = 0.0;
     }
 
@@ -142,6 +143,7 @@ impl FilmcraftApp {
         }
         self.scrub.device_stopped();
         self.playback.audio_clock = false;
+        self.playback.audio_probe_at = None;
         self.playback.audio_retry_at = 0.0;
         if self.session.mixrec.active() {
             let t = self.session.playhead();
@@ -174,6 +176,7 @@ impl FilmcraftApp {
     }
 
     pub(super) fn start_audio(&mut self, now: f64) {
+        self.playback.audio_probe_at = None;
         let Some(seq_id) = self.session.state.active_sequence else { return };
         let start_tick = self.session.playhead();
         self.release_scrub_output();
@@ -278,7 +281,7 @@ impl FilmcraftApp {
         if self.playback.anchor_time < 0.0 {
             self.playback.anchor_time = now;
         }
-        if !self.playback.audio_clock && self.playback.audio_retry_at > 0.0 && now >= self.playback.audio_retry_at {
+        if !self.playback.audio_clock && self.playback.audio_probe_at.is_none() && self.playback.audio_retry_at > 0.0 && now >= self.playback.audio_retry_at {
             // The output failed mid-play: open it again where the wall clock got to (what
             // pause/play does by hand), so a recovering device brings the sound back.
             self.playback.audio_retry_at = now + AUDIO_RETRY_S;
@@ -286,14 +289,27 @@ impl FilmcraftApp {
             self.playback.anchor_time = now;
             self.playback.audio_seen = (0, now);
             self.start_audio(now);
+            if self.playback.audio_clock {
+                self.playback.audio_clock = false;
+                self.playback.audio_probe_at = Some(now);
+            }
         }
         let rate = self.session.sequence_rate();
-        if self.playback.audio_clock
+        if (self.playback.audio_clock || self.playback.audio_probe_at.is_some())
             && let Some(audio) = self.audio.as_mut()
         {
             audio.recover();
         }
-        let reading = if self.playback.audio_clock { self.audio.as_ref().and_then(|a| a.played_frames().map(|f| (f, a.sample_rate()))) } else { None };
+        let reading = if self.playback.audio_clock || self.playback.audio_probe_at.is_some() {
+            self.audio.as_ref().and_then(|a| a.played_frames().map(|f| (f, a.sample_rate())))
+        } else {
+            None
+        };
+        if self.playback.poll_audio_probe(reading, now, self.session.playhead())
+            && let Some(audio) = self.audio.as_mut()
+        {
+            audio.stop();
+        }
         if self.playback.audio_clock && reading.is_none() {
             // A device error relinquishes its clock immediately. Resume from the displayed
             // frame, rather than jumping to the old wall-clock anchor after buffered playback.
@@ -307,7 +323,7 @@ impl FilmcraftApp {
             log::warn!("audio output lost its playback clock; playing without sound");
             self.ui.status = tl!("Audio output failed: playing without sound (check Settings > Audio Hardware)").into();
         }
-        if let Some((f, sr)) = reading {
+        if let Some((f, sr)) = reading.filter(|_| self.playback.audio_clock) {
             if f != self.playback.audio_seen.0 {
                 self.playback.audio_seen = (f, now);
             } else if now - self.playback.audio_seen.1 >= AUDIO_STALL_S {
