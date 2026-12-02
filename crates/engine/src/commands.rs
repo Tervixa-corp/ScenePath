@@ -333,6 +333,13 @@ pub(crate) fn checked_u32_p(p: &Value, key: &str, cmd: &str) -> Result<Option<u3
     exact.map(Some).ok_or_else(|| bad(cmd, format!("`{key}` must be an unsigned 32-bit integer")))
 }
 
+/// Sequence pixel geometry uses the same bounded, reduced ratio as rendering.
+fn sequence_par_p(p: &Value, cmd: &str) -> Result<Option<(u32, u32)>> {
+    let Some(v) = p.get("par") else { return Ok(None) };
+    let ratio: (u32, u32) = serde_json::from_value(v.clone()).map_err(|_| bad(cmd, "`par` must be [numerator, denominator] with unsigned integer components"))?;
+    filmcraft_project::checked_par(ratio).map(Some).ok_or_else(|| bad(cmd, "`par` must be positive and between 1:8 and 8:1"))
+}
+
 /// Parse a time from params: `time` (ticks), `frame`, `seconds` or `timecode`, with `prefix`.
 pub(crate) fn time_p(s: &Session, p: &Value, prefix: &str) -> Option<Tick> {
     let rate = s.sequence_rate();
@@ -1656,7 +1663,7 @@ fn build() -> Vec<CommandSpec> {
             "Sequence…",
             ["File", "New"],
             Some("Cmd+N"),
-            r#"{"name":str,"width":u32=1920,"height":u32=1080,"fps":f64=23.976,"sampleRate":u32=48000,"video":n=3,"audio":n=3,"mix":"Stereo|Mono|5.1|Adaptive"?,"trackType":"Standard|Mono|5.1|Adaptive"?,"fromItem":itemId?,"fromItems":[itemId]?,"bin":binId?}"#,
+            r#"{"name":str,"width":u32=1920,"height":u32=1080,"fps":f64=23.976,"sampleRate":u32=48000,"video":n=3,"audio":n=3,"mix":"Stereo|Mono|5.1|Adaptive"?,"trackType":"Standard|Mono|5.1|Adaptive"?,"fromItem":itemId?,"fromItems":[itemId]?,"bin":binId?,"par":[u32,u32]?}"#,
             always,
             |s, p| s.edit_group("New Sequence", |s| {
                 let bin = bin_p(s, p, "file.newSequence")?;
@@ -1698,6 +1705,9 @@ fn build() -> Vec<CommandSpec> {
                     ),
                     None => None,
                 };
+                if let Some(par) = sequence_par_p(p, "file.newSequence")? {
+                    st.par = par;
+                }
                 st.preset = format!("{}x{} {}", st.width, st.height, st.frame_rate.label());
                 st.validate().map_err(|e| bad("file.newSequence", e))?;
                 let nv = checked_u32_p(p, "video", "file.newSequence")?.unwrap_or(3);
@@ -2869,7 +2879,7 @@ fn build() -> Vec<CommandSpec> {
             "Sequence Settings…",
             ["Sequence"],
             None,
-            r#"{"width":u32?,"height":u32?,"fps":f64?,"name":str?,"sampleRate":u32?,"mix":"Stereo|Mono|5.1|Adaptive"?,"dropFrame":bool?,"videoDisplay":"timecode|feet35|feet16|frames"?,"maxRenderQuality":bool?,"workingSpace":"rec709"|"rec2100-pq"|"rec2100-hlg"?,"wideGamut":bool?,"autoToneMap":bool?,"scaleMotion":bool=false}"#,
+            r#"{"width":u32?,"height":u32?,"fps":f64?,"name":str?,"sampleRate":u32?,"mix":"Stereo|Mono|5.1|Adaptive"?,"dropFrame":bool?,"videoDisplay":"timecode|feet35|feet16|frames"?,"maxRenderQuality":bool?,"workingSpace":"rec709"|"rec2100-pq"|"rec2100-hlg"?,"wideGamut":bool?,"autoToneMap":bool?,"scaleMotion":bool=false,"par":[u32,u32]?}"#,
             has_seq,
             |s, p| {
                 const CMD: &str = "sequence.settings";
@@ -2883,6 +2893,7 @@ fn build() -> Vec<CommandSpec> {
                 if !p.is_object() {
                     return Err(bad(CMD, "`params` must be an object"));
                 }
+                let par = sequence_par_p(p, CMD)?;
                 let fps = fps_p(p, CMD)?;
                 let mix = match str_p(p, "mix") {
                     Some(m) => Some(crate::mixer::channels_from(m).ok_or_else(|| bad(CMD, format!("unknown mix `{m}` (Stereo, Mono, 5.1, Adaptive)")))?),
@@ -2913,6 +2924,9 @@ fn build() -> Vec<CommandSpec> {
                     }
                     let q = pr.sequence_mut(id).ok_or(EngineError::NoSequence)?;
                     let old_size = (q.settings.width, q.settings.height);
+                    if let Some(par) = par {
+                        q.settings.par = par;
+                    }
                     if let Some(w) = checked_u32_p(&p, "width", CMD)? {
                         q.settings.width = w;
                     }

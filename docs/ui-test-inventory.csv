@@ -594,6 +594,7 @@ sequence_ui::a_range_marker_band_opens_its_menu_and_keeps_the_marker_identity,cr
 sequence_ui::markers_panel_label_refreshes_the_colour_filter_in_both_themes,crates/ui-egui/tests/it/sequence_ui.rs:1880,no,not recorded in this static snapshot
 sequence_ui::timeline_clip_label_is_disabled_without_a_selected_clip,crates/ui-egui/tests/it/sequence_ui.rs:1906,no,not recorded in this static snapshot
 sequence_ui::new_sequence_stays_open_on_invalid_frame_size,crates/ui-egui/tests/it/sequence_ui.rs:1938,no,not recorded in this static snapshot
+sequence_ui::sequence_pixel_aspect_picker_applies_and_cancels,crates/ui-egui/tests/it/sequence_ui.rs:1962,no,not recorded in this static snapshot
 settings_menus_ui::the_timeline_settings_menu_stays_open_while_options_are_toggled,crates/ui-egui/tests/it/settings_menus_ui.rs:17,no,not recorded in this static snapshot
 settings_menus_ui::the_track_height_actions_set_both_heights_and_close_the_timeline_menu,crates/ui-egui/tests/it/settings_menus_ui.rs:37,no,not recorded in this static snapshot
 settings_menus_ui::the_monitor_wrench_stays_open_for_toggles_and_closes_on_a_display_choice,crates/ui-egui/tests/it/settings_menus_ui.rs:52,no,not recorded in this static snapshot

@@ -229,3 +229,34 @@ fn ffmpeg_anamorphic_files_fill_a_square_frame_and_make_anamorphic_sequences() {
         assert!(c.iter().all(|a| *a > 0.99), "{}: {c:?}", file.display());
     }
 }
+
+/// Changing sequence pixel geometry reaches rendering, persists, and is undoable.
+#[test]
+fn sequence_pixel_aspect_is_editable_and_invalid_edits_are_atomic() {
+    let mut s = Session::default();
+    let item = matte(&mut s, (1, 1));
+    overwrite_into_square_hd(&mut s, item);
+    s.execute("playhead.set", json!({"seconds": 0.5})).unwrap();
+    let before = s.project.to_json();
+    let original = coverage(&s, &[12, 30, 96, 162, 180]);
+    s.execute("sequence.settings", json!({"par": [8, 6]})).unwrap();
+    assert_eq!(s.active_sequence().unwrap().settings.par, (4, 3));
+    assert_ne!(coverage(&s, &[12, 30, 96, 162, 180]), original, "pixel geometry must affect the composed frame");
+    let restored = filmcraft_project::Project::from_json(&s.project.to_json()).unwrap();
+    let id = s.state.active_sequence.unwrap();
+    assert_eq!(restored.sequence(id).unwrap().settings.par, (4, 3));
+    s.execute("edit.undo", json!({})).unwrap();
+    assert_eq!(s.project.to_json(), before, "one undo must restore sequence geometry");
+    s.execute("edit.redo", json!({})).unwrap();
+    for par in [json!([0, 1]), json!([1, 0]), json!([9, 1]), json!([1, 9]), json!([-1, 1]), json!([1.5, 1]), json!([1]), json!([1, 1, 1]), json!(null)] {
+        for command in ["sequence.settings", "file.newSequence"] {
+            let before = s.project.to_json();
+            let history = s.history.undo.len();
+            assert!(s.execute(command, json!({"par": par})).is_err(), "{command} must reject {par}");
+            assert_eq!(s.project.to_json(), before, "invalid geometry must not change the project");
+            assert_eq!(s.history.undo.len(), history, "invalid geometry must not create undo history");
+        }
+    }
+    s.execute("file.newSequence", json!({"width": 144, "height": 108, "par": [16, 12]})).unwrap();
+    assert_eq!(s.active_sequence().unwrap().settings.par, (4, 3));
+}

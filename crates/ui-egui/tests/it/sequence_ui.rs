@@ -1955,3 +1955,34 @@ fn new_sequence_stays_open_on_invalid_frame_size() {
     assert_eq!(d.label("sequenceSettings.width"), "20000");
     assert_eq!(d.label("sequenceSettings.height"), "20000");
 }
+
+/// Pixel aspect is an editable setting, not a disabled cosmetic field. Cancel
+/// must discard it and both existing/new sequence paths must apply the choice.
+#[test]
+fn sequence_pixel_aspect_picker_applies_and_cancels() {
+    let mut d = Driver::demo();
+    let before = d.app().session.project.to_json();
+    d.ok("ui.menu.invoke", json!({"id":"sequence.settings"}));
+    d.frames(10);
+    d.click("sequenceSettings.par");
+    d.click("sequenceSettings.par.option.4/3");
+    assert_ne!(d.label("sequenceSettings.aspect"), "16:9", "display geometry follows the draft");
+    d.click("sequenceSettings.cancel");
+    assert_eq!(d.app().session.project.to_json(), before, "Cancel must preserve the project");
+    d.ok("ui.menu.invoke", json!({"id":"sequence.settings"}));
+    d.frames(10);
+    d.click("sequenceSettings.par");
+    d.click("sequenceSettings.par.option.4/3");
+    d.click("sequenceSettings.ok");
+    assert_eq!(d.app().session.active_sequence().unwrap().settings.par, (4, 3));
+    d.exec("edit.undo", json!({}));
+    assert_eq!(d.app().session.project.to_json(), before);
+    d.ok("ui.menu.invoke", json!({"id":"file.newSequence"}));
+    d.frames(10);
+    d.click("sequenceSettings.par");
+    d.click("sequenceSettings.par.option.2/1");
+    d.click("sequenceSettings.ok");
+    assert_eq!(d.app().session.active_sequence().unwrap().settings.par, (2, 1));
+    d.exec("edit.undo", json!({}));
+    assert_eq!(d.app().session.project.to_json(), before, "new sequence geometry belongs to the creation undo step");
+}

@@ -910,6 +910,7 @@ pub struct SequenceSettingsDraft {
     pub fps_den: i64,
     pub width: u32,
     pub height: u32,
+    pub par: (u32, u32),
     pub scale_motion: bool,
     pub drop_frame: bool,
     /// Video Display Format: Timecode, Feet + Frames 35mm / 16mm or Frames.
@@ -935,6 +936,7 @@ impl Default for SequenceSettingsDraft {
             fps_den: 1001,
             width: 1920,
             height: 1080,
+            par: (1, 1),
             scale_motion: true,
             drop_frame: false,
             display: filmcraft_time::TimeDisplay::Timecode,

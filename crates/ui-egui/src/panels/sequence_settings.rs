@@ -5,14 +5,14 @@
 //! starting from the default settings, and a Tracks tab with the number of video and audio
 //! tracks (`tracks.video`, `tracks.audio`); OK runs `file.newSequence`.
 //!
-//! What it changes (one `sequence.settings` command, one undo step): Timebase, Frame Size (with
+//! What it changes (one `sequence.settings` command, one undo step): Timebase, Pixel Aspect Ratio, Frame Size (with
 //! "Scale motion effects proportionally when changing frame size", on by default), drop-frame or
 //! non-drop-frame timecode for the NTSC rates (or the Feet + Frames 16mm / 35mm and Frames display formats), audio Channel Format and Sample Rate, Maximum Render
 //! Quality, and the Color Management tab (working colour space, wide gamut, auto tone map).
 //!
 //! Premiere settings FilmCraft has no equivalent for yet are shown greyed out with their current
 //! value and a "not supported yet" hint, rather than editable and silently ignored: Editing Mode,
-//! Pixel Aspect Ratio (rendered, and set by New Sequence From Clip, but not editable here yet), Fields, Number of Channels, audio Display Format, the Video Previews format, codec and size,
+//! Fields, Number of Channels, audio Display Format, the Video Previews format, codec and size,
 //! Maximum Bit Depth, and the VR Properties tab. Composite in Linear Color is shown on and greyed:
 //! FilmCraft always composites in linear light.
 //!
@@ -83,6 +83,7 @@ pub fn open(app: &mut FilmcraftApp) {
         fps_den: st.frame_rate.den,
         width: st.width,
         height: st.height,
+        par: st.par,
         scale_motion: true,
         drop_frame: st.drop_frame && st.frame_rate.supports_drop_frame(),
         display: st.display,
@@ -111,6 +112,7 @@ pub fn open_new(app: &mut FilmcraftApp, bin: Option<Option<u64>>) {
         fps_den: st.frame_rate.den,
         width: st.width,
         height: st.height,
+        par: st.par,
         scale_motion: true,
         drop_frame: st.drop_frame && st.frame_rate.supports_drop_frame(),
         display: st.display,
@@ -136,6 +138,9 @@ fn new_sequence_params(d: &SequenceSettingsDraft) -> (Map<String, Value>, Map<St
     }
     p.insert("width".into(), json!(d.width));
     p.insert("height".into(), json!(d.height));
+    if d.par != (1, 1) {
+        p.insert("par".into(), json!(d.par));
+    }
     p.insert("fps".into(), json!(rate(d).as_f64()));
     p.insert("sampleRate".into(), json!(d.sample_rate));
     p.insert("mix".into(), json!(d.mix));
@@ -224,6 +229,9 @@ fn changes(d: &SequenceSettingsDraft, cur: &SequenceSettings, cur_name: &str) ->
     let name = d.name.trim();
     if !name.is_empty() && name != cur_name {
         p.insert("name".into(), json!(name));
+    }
+    if d.par != cur.par {
+        p.insert("par".into(), json!(d.par));
     }
     let r = rate(d);
     if r != cur.frame_rate {
@@ -354,13 +362,31 @@ fn general(ui: &mut egui::Ui, d: &mut SequenceSettingsDraft, cur: &SequenceSetti
             elems.push(("sequenceSettings.height".into(), h.rect, d.height.to_string()));
             ui.label(tl!("vertical"));
             // the display aspect: 1440 x 1080 with 4:3 pixels is 16:9
-            let a = aspect(display_width(d.width, d.height, cur.par), d.height);
+            let a = aspect(display_width(d.width, d.height, d.par), d.height);
             let ar = ui.label(&a);
             elems.push(("sequenceSettings.aspect".into(), ar.rect, a));
         });
         let r = ui.checkbox(&mut d.scale_motion, tl!("Scale motion effects proportionally when changing frame size"));
         elems.push(("sequenceSettings.scaleMotion".into(), r.rect, d.scale_motion.to_string()));
-        row(ui, label_w, "Pixel Aspect Ratio:", false, |ui| fixed_combo(ui, elems, "par", "Pixel Aspect Ratio:", &par_label(cur.par), list_w, NOT_YET));
+        row(ui, label_w, "Pixel Aspect Ratio:", true, |ui| {
+            let mut choices = vec![(1, 1), (16, 15), (64, 45), (4, 3), (2, 1)];
+            if !choices.contains(&d.par) {
+                choices.push(d.par);
+            }
+            let shown = par_label(d.par);
+            let resp = crate::legacy_dropdown::Dropdown::from_id_salt("seq-settings-par").selected_text(&shown).width(list_w).show_ui(ui, |ui| {
+                for par in choices {
+                    let label = par_label(par);
+                    let r = ui.selectable_label(d.par == par, &label);
+                    if r.clicked() {
+                        d.par = par;
+                    }
+                    elems.push((format!("sequenceSettings.par.option.{}/{}", par.0, par.1), r.rect, label));
+                }
+            });
+            let r = crate::widgets::accessible_name(resp.response, t("Pixel Aspect Ratio:"));
+            elems.push(("sequenceSettings.par".into(), r.rect, shown));
+        });
         row(ui, label_w, "Fields:", false, |ui| fixed_combo(ui, elems, "fields", "Fields:", "No Fields (Progressive Scan)", list_w, NOT_YET));
         row(ui, label_w, "Display Format:", true, |ui| {
             let r = rate(d);
