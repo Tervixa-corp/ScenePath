@@ -317,6 +317,9 @@ impl FilmcraftApp {
                 self.playback.anchor_tick += Tick::from_seconds_f64(played * self.playback.speed);
                 self.playback.anchor_time = now;
                 self.playback.audio_clock = false;
+                // A stalled device may recover just like one that reports an error.
+                // Keep playback moving, but do not leave this run permanently silent.
+                self.playback.audio_retry_at = now + AUDIO_RETRY_S;
                 if let Some(a) = self.audio.as_mut() {
                     a.stop();
                 }
