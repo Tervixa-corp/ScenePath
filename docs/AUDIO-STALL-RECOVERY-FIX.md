@@ -69,3 +69,17 @@ preservation fault injection, output fidelity, unsupported sequence controls and
 local asset library. Some are missing product features rather than bugs. They are
 not fixed by the audio change and must not be marked complete without implementation
 and applicable acceptance evidence. See `docs/READINESS-REVIEW.md`.
+
+## Subsequent CI result — not validated as fixed
+
+Audio CI run 46866092590 failed in its test step. Its specific cause could not be
+retrieved through the blocked redirected log/artifact storage hosts. Full UI run
+46866181525 failed with 864 passed, 2 failed and 8 ignored. Both existing stalled
+monitor cases (`playback_clock_ui::a_stalled_audio_device_does_not_freeze_playback`
+and `source_playback_ui::stalled_source_audio_falls_back_to_wall_clock`) observed
+an active `audio_clock` at their final check after the retry change. The retry
+lifecycle and distinction between stream-open and clock-advancing require
+investigation. Existing assertions have not been weakened or removed.
+
+These changes were merged by PR #4 at the owner's explicit request, with failed/
+incomplete CI disclosed. Merging does not establish correct cold-start audio.
