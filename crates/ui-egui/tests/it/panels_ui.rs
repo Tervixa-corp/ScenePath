@@ -74,13 +74,14 @@ fn every_panel_opens_from_the_window_menu() {
 }
 
 #[test]
-fn libraries_reports_that_it_is_unavailable_and_points_to_local_project_media() {
+fn libraries_explains_local_scope_and_points_to_project_media_when_empty() {
     let mut d = Driver::demo();
     d.ok("ui.menu.invoke", json!({"id": "window.panel.Libraries"}));
     d.frames(3);
     assert!(d.has("panel.tab.Libraries"));
-    let label = d.label("libraries.unavailable");
-    assert!(label.contains("not available") && label.contains("Project panel"), "{label}");
+    let scope = d.label("libraries.scope");
+    assert!(scope.contains("Cloud") && scope.contains("not available"), "{scope}");
+    assert!(d.label("libraries.empty").contains("Project panel"));
 }
 
 /// #284 point 3: the panel menu's Maximize Frame keeps the layout (Restore Frame brings it back),
@@ -931,4 +932,23 @@ fn opening_a_clip_in_source_clears_another_panels_maximize() {
     d.frames(3);
     assert_eq!(d.app().ui.keys.maximized, None, "the maximize is cleared so Source is visible");
     assert_eq!(d.app().ui.focused, PanelKind::Source);
+}
+
+
+#[test]
+fn local_library_can_select_and_remove_an_asset_without_deleting_it() {
+    let mut s = demo_session();
+    let id = s.project.items.keys().next().unwrap().0;
+    s.execute("library.add", json!({"collection": "References", "items": [id]})).unwrap();
+    let mut d = Driver::with(s);
+    d.ok("ui.menu.invoke", json!({"id": "window.panel.Libraries"}));
+    d.frames(3);
+    d.click(&format!("libraries.item.References.{id}"));
+    assert_eq!(d.app().session.state.project_selection.iter().map(|i| i.0).collect::<Vec<_>>(), vec![id]);
+    d.click(&format!("libraries.remove.References.{id}"));
+    assert!(d.app().session.project.items.contains_key(&filmcraft_project::ItemId(id)));
+    assert!(d.has("libraries.empty"));
+    d.exec("edit.undo", json!({}));
+    d.frames(3);
+    assert!(d.has(&format!("libraries.item.References.{id}")));
 }

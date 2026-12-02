@@ -19,6 +19,7 @@ pub mod graphics_templates;
 pub mod import_mode;
 pub mod interchange_export;
 pub mod keyboard;
+pub mod libraries;
 pub mod lumetri;
 pub mod masks;
 pub mod media_browser;
@@ -171,11 +172,7 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, p: PanelKind, rect: Rect)
         PanelKind::EssentialSound => essential_sound::show(app, ui, rect),
         PanelKind::TextToSpeech => tts::show(app, ui, rect),
         PanelKind::ProjectNotes => notes::show(app, ui, rect),
-        PanelKind::Libraries => {
-            let label = tl!("Libraries are not available yet. Use the Project panel to import and organize local media.");
-            let response = ui.put(rect, egui::Label::new(egui::RichText::new(label).color(app.tokens.text_dim)).wrap());
-            app.auto.add_response("libraries.unavailable", &response, label);
-        }
+        PanelKind::Libraries => libraries::show(app, ui, rect),
     }
 }
 

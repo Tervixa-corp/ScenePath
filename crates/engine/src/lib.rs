@@ -24,6 +24,7 @@ pub mod graphic_templates;
 pub mod graphics;
 pub mod interchange;
 pub mod keyboard;
+pub mod libraries;
 mod keyframe_move;
 mod marker_edit;
 mod marker_export;
