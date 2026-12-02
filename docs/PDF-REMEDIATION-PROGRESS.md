@@ -170,3 +170,15 @@ new locale translations are not fabricated.
 
 Windows AMF run 46885871742 failed at formatting before compilation/tests. That
 is a failed check, not hardware or encoder validation; diagnostics are in flight.
+
+### Follow-up CI evidence
+
+- Initial Windows formatting traversed incomplete vendored-workspace test paths;
+  the workflow now scopes formatting to `filmcraft-platform` (not dependencies).
+- Run 46886254919 then identified AMF module ordering; fixed in `f53d971`.
+- Windows run 46886746237 at `f53d971`: platform formatting **passed**;
+  clippy/compilation and platform tests still in progress when recorded.
+- Offline help full UI run 46886206329 at `3d0bd55`: still in progress when recorded.
+- Local scaffold tests **11 passed**; `git diff --check` passed.
+
+These entries supersede neither physical-device gates nor the immutable PDF.

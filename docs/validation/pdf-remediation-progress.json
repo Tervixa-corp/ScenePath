@@ -43,6 +43,22 @@
       "conclusion": "failure",
       "failed_step": "Check formatting",
       "compilation_and_tests": "not reached"
+    },
+    "offline_help_ui_3d0bd55": {
+      "id": 46886206329,
+      "conclusion": "pending"
+    },
+    "amf_windows_f53d971": {
+      "id": 46886746237,
+      "conclusion": "pending",
+      "platform_formatting": "success",
+      "clippy_and_tests": "in progress"
+    },
+    "amf_windows_dfe6e8b": {
+      "id": 46886254919,
+      "conclusion": "failure",
+      "failed_step": "Check platform formatting",
+      "diagnosis": "module declaration ordering; corrected in f53d971; compilation/tests not reached"
     }
   },
   "findings": [
