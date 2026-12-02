@@ -16,8 +16,8 @@ Local: 11 Python tests pass; `git diff --check` passes. Cargo/native tools are a
 
 Fresh runs:
 - **PASSED:** Audio recovery at `01359a8`: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875247832 — 13 library recovery cases, 11 Source cases and 3 Program-clock cases, zero failures. Counts surfaced by inspection run 46877564424.
-- **Pending:** UI at audio commit: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875253570
-- **Pending:** UI including shape shortcuts: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875414336
+- **PASSED:** UI at audio commit: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875253570
+- **PASSED:** UI including shape shortcuts: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875414336
 
 Recovered old audio diagnostics: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875258678 confirmed 13 library recovery tests passed, then Source integration failed. The earlier unknown failure cause is therefore diagnosed, not silently waived.
 
@@ -26,11 +26,11 @@ Recovered old audio diagnostics: https://github.com/Tervixa-corp/ScenePath/actio
 | ID | Topic | Current status |
 |---|---|---|
 | SP-001 | Cold-start audio can become silent | open: native reproduction required |
-| SP-002 | Stalled-clock integration regressions after retry change | fixed: focused regressions pass; full UI pending |
+| SP-002 | Stalled-clock integration regressions after retry change | fixed: focused and full UI regressions pass |
 | SP-003 | Dedicated audio recovery gate is red | closed for focused gate at 01359a8 |
 | SP-004 | Software-rendered playback drops frames | open: not completed in this batch |
 | SP-005 | Libraries panel has no asset-library implementation | open: not completed in this batch |
-| SP-006 | Sequence geometry controls are partly read-only | open: not completed in this batch |
+| SP-006 | Sequence geometry controls are partly read-only | partially implemented: PAR validation pending; Editing Mode/Fields remain open |
 | SP-007 | Sequence audio controls are incomplete | open: not completed in this batch |
 | SP-008 | Sequence preview, depth and VR settings are limited | open: not completed in this batch |
 | SP-009 | Embedded CEA-608/708 captions cannot be restored | open: not completed in this batch |
@@ -64,8 +64,8 @@ Recovered old audio diagnostics: https://github.com/Tervixa-corp/ScenePath/actio
 | SP-037 | Slip tool: remaining acceptance | open: not completed in this batch |
 | SP-038 | Slide tool: remaining acceptance | open: not completed in this batch |
 | SP-039 | Pen tool: remaining acceptance | open: not completed in this batch |
-| SP-040 | Rectangle tool: remaining acceptance | partially implemented: CI pending |
-| SP-041 | Ellipse tool: remaining acceptance | partially implemented: CI pending |
+| SP-040 | Rectangle tool: remaining acceptance | shortcut fix verified; drawing/export acceptance remains open |
+| SP-041 | Ellipse tool: remaining acceptance | shortcut fix verified; drawing/export acceptance remains open |
 | SP-042 | Hand tool: remaining acceptance | open: not completed in this batch |
 | SP-043 | Zoom tool: remaining acceptance | open: not completed in this batch |
 | SP-044 | Type tool: remaining acceptance | open: not completed in this batch |
@@ -101,7 +101,7 @@ cargo test --locked -p filmcraft-ui-egui --test it playback_clock_ui:: -- --test
 cargo test --locked -p filmcraft-ui-egui --test it keyboard_ui::shape_tools_accept_custom_keyboard_bindings
 ```
 
-The audio Cargo commands passed in hosted CI at `01359a8`, not locally. Shape-shortcut and full UI acceptance remain pending at this update.
+The audio Cargo commands passed in hosted CI at `01359a8`, not locally. Shape-shortcut and full UI acceptance passed at `a172d6e` (867 passed, zero failed, 8 ignored). The new pixel-aspect changes are queued separately.
 
 Node 24 checkout validation: inspection run 46877424649 passed using checkout v5. Artifact action v6 metadata declares Node 24, but its upload path has not yet been exercised in a fresh run.
 
@@ -110,3 +110,31 @@ Node 24 checkout validation: inspection run 46877424649 passed using checkout v5
 Libraries, unsupported sequence controls, embedded-caption decoding, AMF integration, native project compatibility, plugin hosting and professional media/delivery expansion are substantial separate implementations. Hardware/device/display acceptance, assistive-technology review and licensed external-application interoperability require appropriate environments. They are not completed by these fixes. Product naming/licensing choices cannot be selected on the owner's behalf.
 
 Each open topic retains its original concrete close-out checks in `docs/validation/pdf-remediation-progress.json`. No unsupported control was made to pretend it works, no test was ignored, no output tolerance was loosened, and no report entry was relabelled fixed merely because a code path exists.
+
+## Sequence geometry follow-up
+
+Commit `1a6843c` adds editable Pixel Aspect Ratio to existing/new sequence dialogs
+and a `par: [numerator, denominator]` parameter to `sequence.settings` and
+`file.newSequence`. Ratios are reduced using the existing project helper and
+rejected if zero, malformed or outside the renderer's existing 1:8 through 8:1
+bounds. Existing rendering, saved project settings and command undo are reused.
+The dialog's display-aspect preview follows its draft ratio; Cancel leaves the
+project unchanged. The UI offers common ratios and retains a custom current
+ratio. Other custom valid ratios can be set through automation.
+
+Added engine coverage for actual composition geometry, JSON persistence, undo/
+redo, malformed-input atomicity, and new-sequence ratios. Added UI coverage for
+picker changes, cancellation, existing/new sequence application and undo.
+These new Rust tests have not yet completed in this environment. Fresh runs:
+
+- Linux/engine: https://github.com/Tervixa-corp/ScenePath/actions/runs/46881013172
+- UI: https://github.com/Tervixa-corp/ScenePath/actions/runs/46881018424
+
+No claim that sequence field-order, editing-mode, preview-codec, VR or other
+unsupported controls now work is made. SP-006 is only partially addressed.
+
+Previous full UI success was independently surfaced by inspection run
+46880769879: **867 passed, 0 failed, 8 ignored**, revision `a172d6e`.
+Local Python checks: **11 passed**; whitespace check passed. Cargo, formatting,
+clippy, native audio/display and final-tree cross-platform acceptance are not
+represented as freshly passed local checks.

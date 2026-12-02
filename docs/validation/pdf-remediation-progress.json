@@ -18,7 +18,19 @@
     "node24_checkout_inspection": {
       "id": 46877424649,
       "conclusion": "success"
-    }
+    },
+    "ui_a172d6e_result": {
+      "conclusion": "success",
+      "passed": 867,
+      "failed": 0,
+      "ignored": 8,
+      "inspection_run": 46880769879
+    },
+    "ui_01359a8_result": {
+      "conclusion": "success"
+    },
+    "sequence_par_linux_1a6843c": 46881013172,
+    "sequence_par_ui_1a6843c": 46881018424
   },
   "findings": [
     {
@@ -35,8 +47,8 @@
     {
       "id": "SP-002",
       "title": "Stalled-clock integration regressions after retry change",
-      "status": "fixed: focused regressions pass; full UI pending",
-      "work": "01359a8: shared retry-probe state keeps Program/Source on wall time until samples arrive; adds delayed-callback/no-rewind coverage. Existing stalled-device integration assertions unchanged.",
+      "status": "fixed: focused and full UI regressions pass",
+      "work": "01359a8: shared retry-probe state keeps Program/Source on wall time until samples arrive; adds delayed-callback/no-rewind coverage. Existing stalled-device integration assertions unchanged. Full UI at a172d6e passed 867 tests, zero failures, 8 existing ignored.",
       "next_checks": [
         "Reproduce both existing failures at the merged audio revision.",
         "Track playhead and audio_clock before, during and after every retry.",
@@ -79,8 +91,8 @@
     {
       "id": "SP-006",
       "title": "Sequence geometry controls are partly read-only",
-      "status": "open: not completed in this batch",
-      "work": "No new implementation or runtime acceptance claimed.",
+      "status": "partially implemented: PAR validation pending; other controls open",
+      "work": "1a6843c: editable pixel aspect in New Sequence and Sequence Settings, bounded/normalized par automation parameter, renderer geometry reuse, persistence/undo/rejection/UI regression coverage. Editing Mode and Fields remain unsupported.",
       "next_checks": [
         "Test each disabled explanation with keyboard and assistive technology.",
         "For future support, verify geometry, export metadata, undo and reopen.",
@@ -453,8 +465,8 @@
     {
       "id": "SP-040",
       "title": "Rectangle tool: remaining acceptance",
-      "status": "partially implemented: CI pending",
-      "work": "a172d6e: Rectangle now has a registered assignable shortcut command and keyboard-input regression; drawing/export acceptance still open.",
+      "status": "shortcut fix verified; drawing/export acceptance remains open",
+      "work": "a172d6e: Rectangle now has a registered assignable shortcut command and keyboard-input regression; drawing/export acceptance still open. Full UI run 46875414336 passed, including the new key-dispatch regression; no blanket drawing/export acceptance claimed.",
       "next_checks": [
         "No shortcut command; flyout selection; shape geometry",
         "Confirm shortcut discoverability limitation; test constrained draw, fill/stroke, render and undo.",
@@ -464,8 +476,8 @@
     {
       "id": "SP-041",
       "title": "Ellipse tool: remaining acceptance",
-      "status": "partially implemented: CI pending",
-      "work": "a172d6e: Ellipse now has a registered assignable shortcut command and keyboard-input regression; drawing/export acceptance still open.",
+      "status": "shortcut fix verified; drawing/export acceptance remains open",
+      "work": "a172d6e: Ellipse now has a registered assignable shortcut command and keyboard-input regression; drawing/export acceptance still open. Full UI run 46875414336 passed, including the new key-dispatch regression; no blanket drawing/export acceptance claimed.",
       "next_checks": [
         "No shortcut command; flyout selection; constrained draw",
         "Confirm shortcut discoverability limitation; test small/large shapes, transforms and exported edges.",
