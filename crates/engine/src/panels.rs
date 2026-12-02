@@ -242,7 +242,7 @@ pub fn metadata_fields(p: &Project, id: ItemId) -> Vec<Field> {
     }
     // other stored fields (from imports, Edit Offline, agents…)
     for (k, v) in &it.metadata {
-        if !LOG_FIELDS.contains(&k.as_str()) && !crate::project_panel::is_freeform_key(k) {
+        if !LOG_FIELDS.contains(&k.as_str()) && !crate::project_panel::is_freeform_key(k) && k != crate::libraries::MEMBERSHIP_KEY {
             add("Clip", k, v.clone(), true);
         }
     }
@@ -303,6 +303,9 @@ fn metadata_set(s: &mut Session, p: &Value) -> Result<Value> {
     for (k, v) in &changes {
         if k.trim().is_empty() {
             return Err(bad("metadata.set", "empty field name"));
+        }
+        if k == crate::libraries::MEMBERSHIP_KEY {
+            return Err(bad("metadata.set", "local collection membership must be changed with library.add or library.remove"));
         }
         if k.eq_ignore_ascii_case("label") && Label::from_color_name(v).is_none() && filmcraft_project::HexColor::parse(v).is_none() {
             return Err(bad("metadata.set", format!("unknown label `{v}`")));

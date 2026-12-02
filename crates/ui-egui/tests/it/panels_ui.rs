@@ -934,7 +934,6 @@ fn opening_a_clip_in_source_clears_another_panels_maximize() {
     assert_eq!(d.app().ui.focused, PanelKind::Source);
 }
 
-
 #[test]
 fn local_library_can_select_and_remove_an_asset_without_deleting_it() {
     let mut s = demo_session();

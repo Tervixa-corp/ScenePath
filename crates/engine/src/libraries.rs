@@ -97,18 +97,37 @@ fn change(s: &mut Session, p: &Value, add: bool) -> Result<Value> {
 pub(crate) fn commands() -> Vec<CommandSpec> {
     vec![
         CommandSpec {
-            id: "library.list", label: "List Local Collections", menu: &[], shortcut: None, params: "{}", enabled: always,
-            run: |s, _| Ok(catalog(&s.project)), journal: false, named: NamedKeys::NONE,
+            id: "library.list",
+            label: "List Local Collections",
+            menu: &[],
+            shortcut: None,
+            params: "{}",
+            enabled: always,
+            run: |s, _| Ok(catalog(&s.project)),
+            journal: false,
+            named: NamedKeys::NONE,
         },
         CommandSpec {
-            id: "library.add", label: "Add to Local Collection", menu: &[], shortcut: None,
-            params: r#"{"collection":str,"items":[itemId]?}"#, enabled: always,
-            run: |s, p| change(s, p, true), journal: true, named: NamedKeys::NONE,
+            id: "library.add",
+            label: "Add to Local Collection",
+            menu: &[],
+            shortcut: None,
+            params: r#"{"collection":str,"items":[itemId]?}"#,
+            enabled: always,
+            run: |s, p| change(s, p, true),
+            journal: true,
+            named: NamedKeys::NONE,
         },
         CommandSpec {
-            id: "library.remove", label: "Remove from Local Collection", menu: &[], shortcut: None,
-            params: r#"{"collection":str,"items":[itemId]?}"#, enabled: always,
-            run: |s, p| change(s, p, false), journal: true, named: NamedKeys::NONE,
+            id: "library.remove",
+            label: "Remove from Local Collection",
+            menu: &[],
+            shortcut: None,
+            params: r#"{"collection":str,"items":[itemId]?}"#,
+            enabled: always,
+            run: |s, p| change(s, p, false),
+            journal: true,
+            named: NamedKeys::NONE,
         },
     ]
 }
@@ -144,7 +163,11 @@ mod tests {
     #[test]
     fn invalid_batches_and_damaged_metadata_are_not_partially_overwritten() {
         let (mut s, ids) = demo();
-        for p in [json!({"collection":"", "items":ids}), json!({"collection":"Shots", "items":[ids[0],u64::MAX]}), json!({"collection":"Shots", "items":[ids[0],"bad"]})] {
+        for p in [
+            json!({"collection":"", "items":ids}),
+            json!({"collection":"Shots", "items":[ids[0],u64::MAX]}),
+            json!({"collection":"Shots", "items":[ids[0],"bad"]}),
+        ] {
             let before = s.project.clone();
             assert!(s.execute("library.add", p).is_err());
             assert_eq!(*s.project, *before);
@@ -154,6 +177,15 @@ mod tests {
         assert!(s.execute("library.add", json!({"collection":"Shots", "items":ids})).is_err());
         assert_eq!(*s.project, *before);
         assert!(!catalog(&s.project)["errors"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn generic_metadata_edits_cannot_replace_collection_bookkeeping() {
+        let (mut s, ids) = demo();
+        s.execute("library.add", json!({"collection":"Shots", "items":ids})).unwrap();
+        let before = s.project.clone();
+        assert!(s.execute("metadata.set", json!({"item":ids[0],"fields":{"Description":"partial edit",MEMBERSHIP_KEY:"[]"}})).is_err());
+        assert_eq!(*s.project, *before);
     }
 
     #[test]

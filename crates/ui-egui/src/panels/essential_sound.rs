@@ -318,7 +318,9 @@ fn typed_body(ui: &mut egui::Ui, cx: &mut Ctx, st: &EssentialSound, items: &[Tra
                 }
                 Section::Ducking => ducking(ui, cx, st, on),
                 Section::Duration => {
-                    ui.label(tl!("Restructure one music clip at detected beats. The result may differ slightly from the target; review the audio before delivery."));
+                    ui.label(tl!(
+                        "Restructure one music clip at detected beats. The result may differ slightly from the target; review the audio before delivery."
+                    ));
                     let one = items.len() == 1;
                     if !one {
                         ui.label(tl!("Select one audio clip to set its target duration."));

@@ -336,7 +336,8 @@ pub(crate) fn checked_u32_p(p: &Value, key: &str, cmd: &str) -> Result<Option<u3
 /// Sequence pixel geometry uses the same bounded, reduced ratio as rendering.
 fn sequence_par_p(p: &Value, cmd: &str) -> Result<Option<(u32, u32)>> {
     let Some(v) = p.get("par") else { return Ok(None) };
-    let ratio: (u32, u32) = serde_json::from_value(v.clone()).map_err(|_| bad(cmd, "`par` must be [numerator, denominator] with unsigned integer components"))?;
+    let ratio: (u32, u32) =
+        serde_json::from_value(v.clone()).map_err(|_| bad(cmd, "`par` must be [numerator, denominator] with unsigned integer components"))?;
     filmcraft_project::checked_par(ratio).map(Some).ok_or_else(|| bad(cmd, "`par` must be positive and between 1:8 and 8:1"))
 }
 

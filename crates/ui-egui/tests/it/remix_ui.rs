@@ -120,7 +120,6 @@ fn remix_tool_drag_sets_the_duration() {
     assert!(!p["cuts"].as_array().unwrap().is_empty());
 }
 
-
 /// Essential Sound must reach the real restructuring backend, not a disabled explanatory label.
 #[test]
 fn essential_sound_duration_restructures_music_and_can_restore_the_original() {
