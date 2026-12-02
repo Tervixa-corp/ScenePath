@@ -6,7 +6,19 @@
     "audio_01359a8": 46875247832,
     "ui_01359a8": 46875253570,
     "ui_a172d6e": 46875414336,
-    "historical_audio_diagnostics": 46875258678
+    "historical_audio_diagnostics": 46875258678,
+    "audio_01359a8_result": {
+      "conclusion": "success",
+      "library_recovery": 13,
+      "source_monitor": 11,
+      "program_clock": 3,
+      "failures": 0,
+      "inspection_run": 46877564424
+    },
+    "node24_checkout_inspection": {
+      "id": 46877424649,
+      "conclusion": "success"
+    }
   },
   "findings": [
     {
@@ -23,7 +35,7 @@
     {
       "id": "SP-002",
       "title": "Stalled-clock integration regressions after retry change",
-      "status": "implemented: CI pending",
+      "status": "fixed: focused regressions pass; full UI pending",
       "work": "01359a8: shared retry-probe state keeps Program/Source on wall time until samples arrive; adds delayed-callback/no-rewind coverage. Existing stalled-device integration assertions unchanged.",
       "next_checks": [
         "Reproduce both existing failures at the merged audio revision.",
@@ -34,8 +46,8 @@
     {
       "id": "SP-003",
       "title": "Dedicated audio recovery gate is red",
-      "status": "diagnosed; rerun pending",
-      "work": "Historical audio job diagnostics recovered through inspection run 46875258678: 13 library recovery tests passed, then Source integration failed (10 passed, 1 failed). Same assertion family as SP-002; not a separate compiler error.",
+      "status": "closed for focused gate at 01359a8",
+      "work": "Historical audio job diagnostics recovered through inspection run 46875258678: 13 library recovery tests passed, then Source integration failed (10 passed, 1 failed). Same assertion family as SP-002; not a separate compiler error. Rerun 46875247832 passed all 27 selected cases (13 library, 11 Source, 3 Program); independently surfaced by inspection run 46877564424.",
       "next_checks": [
         "Read the retained audio-regression-logs artifact in GitHub.",
         "Identify whether failure is compilation, a library assertion or a monitor integration case.",
@@ -705,8 +717,8 @@
     {
       "id": "SP-064",
       "title": "CI actions report deprecated Node.js runtime targets",
-      "status": "implemented: workflow runtime verification pending",
-      "work": "b6ee20e: checkout v5 and upload-artifact v6 declare Node 24; updated all three ScenePath workflows. Official action metadata and release notes checked; hosted runners require version >=2.327.1. No assertion or job scope changed.",
+      "status": "implemented: checkout runtime verified; artifact runtime pending",
+      "work": "b6ee20e: checkout v5 and upload-artifact v6 declare Node 24; updated all three ScenePath workflows. Official action metadata and release notes checked; hosted runners require version >=2.327.1. No assertion or job scope changed. Inspection run 46877424649 successfully ran checkout v5 without the old Node 20 action warning. upload-artifact v6 runtime remains unverified.",
       "next_checks": [
         "Review supported action versions and compatibility before upgrading.",
         "Keep workflow maintenance separate from product behaviour fixes.",

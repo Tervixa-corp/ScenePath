@@ -83,3 +83,23 @@ investigation. Existing assertions have not been weakened or removed.
 
 These changes were merged by PR #4 at the owner's explicit request, with failed/
 incomplete CI disclosed. Merging does not establish correct cold-start audio.
+
+## PDF remediation follow-up
+
+Commit `01359a8` separates reopened-stream probing from an advancing master
+clock. A zero-frame retry leaves both monitors on wall time; the stream has a
+bounded callback grace period, delayed recovery cannot rewind the displayed
+frame, and stop clears probing/retry state. Initial playback keeps its existing
+preroll contract; physical cold-start audio and A/V alignment remain open.
+
+Focused run [46875247832](https://github.com/Tervixa-corp/ScenePath/actions/runs/46875247832)
+**passed**: 13 recovery library tests, 11 Source integration tests and 3 Program
+clock tests. Inspection run 46877564424 independently surfaced all three runner
+summaries. Existing stalled-clock integration assertions were not edited.
+The recovery fake now advances frames when it claims to be ticking; the delayed
+callback regression explicitly keeps frames at zero until recovery is requested.
+
+The original dedicated-run cause was also recovered via inspection run
+46875258678: its 13 library tests passed, then Source stalled-clock integration
+failed. The earlier missing-log diagnosis is superseded by that evidence.
+See `docs/PDF-REMEDIATION-PROGRESS.md` for current full-UI and other PDF topics.

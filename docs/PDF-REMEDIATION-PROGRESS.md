@@ -14,10 +14,10 @@ This is a follow-up ledger, not a claim that all 64 topics are fixed. The attach
 
 Local: 11 Python tests pass; `git diff --check` passes. Cargo/native tools are absent in the current sandbox.
 
-Fresh runs (pending at this ledger update):
-- Audio recovery: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875247832
-- UI at audio commit: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875253570
-- UI including shape shortcuts: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875414336
+Fresh runs:
+- **PASSED:** Audio recovery at `01359a8`: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875247832 — 13 library recovery cases, 11 Source cases and 3 Program-clock cases, zero failures. Counts surfaced by inspection run 46877564424.
+- **Pending:** UI at audio commit: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875253570
+- **Pending:** UI including shape shortcuts: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875414336
 
 Recovered old audio diagnostics: https://github.com/Tervixa-corp/ScenePath/actions/runs/46875258678 confirmed 13 library recovery tests passed, then Source integration failed. The earlier unknown failure cause is therefore diagnosed, not silently waived.
 
@@ -26,8 +26,8 @@ Recovered old audio diagnostics: https://github.com/Tervixa-corp/ScenePath/actio
 | ID | Topic | Current status |
 |---|---|---|
 | SP-001 | Cold-start audio can become silent | open: native reproduction required |
-| SP-002 | Stalled-clock integration regressions after retry change | implemented: CI pending |
-| SP-003 | Dedicated audio recovery gate is red | diagnosed; rerun pending |
+| SP-002 | Stalled-clock integration regressions after retry change | fixed: focused regressions pass; full UI pending |
+| SP-003 | Dedicated audio recovery gate is red | closed for focused gate at 01359a8 |
 | SP-004 | Software-rendered playback drops frames | open: not completed in this batch |
 | SP-005 | Libraries panel has no asset-library implementation | open: not completed in this batch |
 | SP-006 | Sequence geometry controls are partly read-only | open: not completed in this batch |
@@ -88,7 +88,7 @@ Recovered old audio diagnostics: https://github.com/Tervixa-corp/ScenePath/actio
 | SP-061 | Shared editing and integrated review lack equivalent evidence | open: not completed in this batch |
 | SP-062 | New assisted-editing capabilities are not equivalent | open: not completed in this batch |
 | SP-063 | Final-tree format, lint and complete platform gates are incomplete | open: not completed in this batch |
-| SP-064 | CI actions report deprecated Node.js runtime targets | implemented: workflow runtime verification pending |
+| SP-064 | CI actions report deprecated Node.js runtime targets | implemented: checkout runtime verified; artifact runtime pending |
 
 ## Validation commands
 
@@ -101,7 +101,9 @@ cargo test --locked -p filmcraft-ui-egui --test it playback_clock_ui:: -- --test
 cargo test --locked -p filmcraft-ui-egui --test it keyboard_ui::shape_tools_accept_custom_keyboard_bindings
 ```
 
-The Cargo commands are queued in hosted CI, not represented as locally executed.
+The audio Cargo commands passed in hosted CI at `01359a8`, not locally. Shape-shortcut and full UI acceptance remain pending at this update.
+
+Node 24 checkout validation: inspection run 46877424649 passed using checkout v5. Artifact action v6 metadata declares Node 24, but its upload path has not yet been exercised in a fresh run.
 
 ## Remaining scope
 
