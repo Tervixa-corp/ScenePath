@@ -34,6 +34,16 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def enable_accessibility():
+    # A bare virtual desktop has no screen reader to enable AT-SPI. Merely reading
+    # the registry otherwise succeeds with an empty desktop and never activates AccessKit.
+    from gi.repository import Gio, GLib
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    bus.call_sync("org.a11y.Bus", "/org/a11y/bus", "org.freedesktop.DBus.Properties", "Set",
+                  GLib.Variant("(ssv)", ("org.a11y.Status", "IsEnabled", GLib.Variant("b", True))),
+                  None, Gio.DBusCallFlags.NONE, 5000, None)
+
+
 def a11y_tree():
     import pyatspi
     root = pyatspi.Registry.getDesktop(0)
@@ -292,6 +302,7 @@ def main():
                 require(app.poll() is None, f"native app exited during startup ({app.returncode}); see desktop.log")
                 require(time.monotonic() < deadline, "native app control startup timed out")
                 time.sleep(.5)
+        enable_accessibility()
         d.call("ui.resize", {"width": 1600, "height": 1000})
         d.call("ui.focus")
         imported = d.cmd("file.import", paths=[str(source), str(music_file)])
@@ -314,6 +325,15 @@ def main():
                               "stats": d.call("perf.stats")}
         d.call("ui.playback", {"action": "stop"})
         require(report["playback"]["advanced"], "native playback did not advance")
+        require(playing["playback"]["audioClock"]
+                and report["playback"]["stats"]["playback"]["audio"]["callbacks"] > 1,
+                "native audio did not sustain callbacks on its device clock")
+        tree = json.loads((out / "before-accessibility.json").read_text())
+        nodes = tree.get("nodes", [])
+        native_app = any(n.get("role") == "application" and n.get("name") == "scenepath"
+                         and n.get("children", 0) > 0 for n in nodes)
+        report["accessibility"] = {"native_application_found": native_app, "recorded_nodes": len(nodes)}
+        require(native_app, "AT-SPI did not expose the native ScenePath application")
         for tool in TOOLS:
             try:
                 report["tools"][tool] = exercise(d, tool, items[1])
