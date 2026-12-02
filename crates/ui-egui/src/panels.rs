@@ -7,7 +7,6 @@ pub mod clip_dialogs;
 pub mod clip_mismatch;
 pub mod color_dialogs;
 pub mod dialogs;
-pub mod offline_help;
 pub mod effect_controls;
 pub mod effects;
 pub mod essential_sound;
@@ -495,4 +494,5 @@ pub mod custom_colors;
 pub mod marker_properties;
 
 pub mod markers_panel;
+pub mod offline_help;
 pub mod palette_manager;

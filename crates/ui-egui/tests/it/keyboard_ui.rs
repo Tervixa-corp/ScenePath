@@ -440,7 +440,6 @@ fn shape_tools_accept_custom_keyboard_bindings() {
     }
 }
 
-
 /// Local help must remain usable when no browser hook exists and must not edit the project.
 #[test]
 fn offline_help_opens_without_a_browser_and_closes_by_keyboard() {

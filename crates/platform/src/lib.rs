@@ -30,12 +30,12 @@
 
 // Used by the Windows (and, for `biplanar`, Linux) decoders; compiled everywhere so their tests run
 // on every system.
+#[cfg(target_os = "windows")]
+pub mod amf;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 mod annexb;
 #[cfg_attr(not(any(target_os = "windows", target_os = "linux")), allow(dead_code))]
 mod biplanar;
-#[cfg(target_os = "windows")]
-pub mod amf;
 pub mod cursor;
 #[cfg(target_os = "macos")]
 pub mod hardware_encode;
