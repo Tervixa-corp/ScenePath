@@ -231,11 +231,11 @@ fn main() -> eframe::Result {
             return Ok(());
         }
         Ok(Cli::Version) => {
-            tell(&format!("filmcraft {}\n", version_text()), false);
+            tell(&format!("ScenePath {}\n", version_text()), false);
             return Ok(());
         }
         Err(e) => {
-            tell(&format!("filmcraft: {e}\n\n{}", args::USAGE), true);
+            tell(&format!("scenepath: {e}\n\n{}", args::USAGE), true);
             std::process::exit(2);
         }
     };
