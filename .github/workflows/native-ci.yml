@@ -524,7 +524,7 @@ jobs:
           done
       - name: Test UI job outcomes
         if: ${{ !cancelled() }}
-        run: cargo test --locked -p filmcraft-ui-egui --lib panels::events::tests::
+        run: 'cargo test --locked -p filmcraft-ui-egui --lib panels::events::tests::'
       - name: Test UI collections, duration controls and help
         if: ${{ !cancelled() }}
         shell: bash
